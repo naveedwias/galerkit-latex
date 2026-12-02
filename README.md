@@ -10,6 +10,7 @@ LaTeX sources (and compiled PDFs) of the reports written alongside the galerkit 
 | `convection_diffusion/bjk16_reproduction/` | `bjk16_reproduction.pdf` | reproduction of Barrenechea, John & Knobloch, SINUM 54 (2016), Section 8 |
 | `convection_diffusion/kn23_reproduction/` | `kn23_reproduction.pdf` | SMUAS method of Knobloch, Numer. Algorithms 94 (2023): implementation check, algorithm, reproduction of the results |
 | `convection_diffusion/anisotropic_afc/` | `anisotropic_afc.pdf` | algebraic stabilizations on anisotropic (Shishkin) meshes: accuracy, nonlinear solvers, DMP mesh conditions (galerkit branch `feature/anisotropic-afc`) |
+| `convection_diffusion/spacetime_afc/paper/` | (not built yet) | paper draft: space-time algebraic flux correction for cGP(k)/dG(k), relaxed bounds, consistent-mass correction, inactivity theorems (galerkit branch `feature/afc-variational-time`) |
 | `navier_stokes/3d/numerical_example_3d.tex` | (not built: needs the `siunitx` package) | 3D Navier-Stokes numerical example |
 
 Each reproduction study is self-contained in its own folder (`*.tex`, `tables/`, `figures/`, PDF).
@@ -21,4 +22,5 @@ default destinations are the folders above):
 - SV estimator: `examples/convection_diffusion/sv_numerics/make_figures.py`, `make_exp36_figures.py`
 - BJK16: `examples/convection_diffusion/2d/bjk16_reproduction/make_report.py`
 - Kn23: `examples/convection_diffusion/2d/kn23_reproduction/make_report.py`
+- space-time AFC: `examples/convection_diffusion/2d/afc_variational_time/analysis/plot_convergence.py`, `plot.py`, `plot_rb3d.py` (branch `feature/afc-variational-time`)
 - anisotropic meshes: `examples/convection_diffusion/2d/anisotropic_afc/make_report.py` (branch `feature/anisotropic-afc`)

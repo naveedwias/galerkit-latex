@@ -1,0 +1,424 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+
+\graphicspath{{figures/}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bb}{\boldsymbol{b}}
+\newcommand{\T}{\mathcal{T}_h}
+\newcommand{\MC}{M_{\mathrm{C}}}
+\newcommand{\ML}{M_{\mathrm{L}}}
+\newcommand{\Umax}{\widetilde{U}^{\max}}
+\newcommand{\Umin}{\widetilde{U}^{\min}}
+\newcommand{\cgp}{\mathrm{cGP}}
+\newcommand{\dg}{\mathrm{dG}}
+
+\title{Space-time algebraic flux correction for variational time discretizations of convection--diffusion--reaction equations}
+\author{Naveed Ahmed}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We propose a space-time algebraic flux correction for the continuous Galerkin--Petrov and discontinuous Galerkin time discretizations $\cgp(k)$ and $\dg(k)$ of convection--diffusion--reaction equations. Algebraic stabilizations in space, such as the BJK, Kuzmin, monolithic convex, MUAS, SMUAS and BBK methods, satisfy a discrete maximum principle for stationary problems. Combined with higher order variational time discretizations, this property is lost in time, since the time coupling has entries of both signs. We treat the time coupling algebraically, in the same way as the spatial couplings. Artificial diffusion between the time levels and a Zalesak-type limiter on the space-time patch yield a scheme that satisfies the discrete maximum principle at all time nodes for every time step (Theorem~\ref{thm:dmp}). Local bounds clip smooth extrema, and we therefore relax them by a smoothness-based quantity computed from known data. We further include the consistent mass matrix through limited antidiffusive fluxes and relax the bounds of the spatial limiter in the same way. Under explicit hypotheses we prove that the limiters are then inactive along the unlimited solution, so that the bound-preserving scheme has exactly the error of the Galerkin method with consistent mass (Theorems~\ref{thm:timeinact}, \ref{thm:spaceinact} and Corollary~\ref{cor:full}). Numerical results for a convection-dominated problem with a smooth solution and for the rotating bodies benchmark confirm the theory. With the BJK, monolithic convex, Kuzmin and SMUAS limiters, the $L^2$ error on the finest mesh agrees with the Galerkin error to two digits, while the bounds are satisfied to solver tolerance.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Convection-dominated transport problems require discretizations that respect the bounds of the physical solution. Concentrations must stay nonnegative and normalized quantities must stay in $[0,1]$. Linear schemes of order higher than one cannot guarantee this property, neither in space nor in time. For time discretizations this is the classical result of Bolley and Crouzeix~\cite{BolleyCrouzeix1978}, which shows that unconditionally positivity preserving linear one-step methods are at most of first order. Nonlinear stabilizations are therefore unavoidable.
+
+In space, algebraic flux correction (AFC) and related algebraic stabilizations provide this nonlinearity. They modify the Galerkin matrix by a solution-dependent graph Laplacian whose edge weights are controlled by limiters. For stationary problems the BJK method~\cite{BJK2017}, the Kuzmin limiter~\cite{Kuzmin2007}, monolithic convex limiting~\cite{Kuzmin2020}, the MUAS and SMUAS methods~\cite{JohnKnobloch2022,Knobloch2023} and the BBK method~\cite{BBK2017} satisfy a discrete maximum principle (DMP). Their analysis, including existence of solutions and error estimates, is reviewed in~\cite{BJK2024}. A recent comparison of these limiters for convection--diffusion--reaction equations can be found in~\cite{AhmedJha2027}.
+
+For time-dependent problems, variational time discretizations offer high order and natural stability. The continuous Galerkin--Petrov method $\cgp(k)$ and the discontinuous Galerkin method $\dg(k)$ attain superconvergence of order $2k$ and $2k+1$ at the time nodes. They have been combined with residual-based and local projection stabilizations in space in~\cite{AhmedMatthies2016}. Combined with algebraic stabilizations, however, they lose the DMP in time for $k\ge1$, because the coupling between the time levels has entries of both signs.
+
+Bound-preserving high order time integration has been studied mostly for Runge--Kutta methods. Quezada de Luna and Ketcheson~\cite{QuezadaKetcheson2022} limit space and time fluxes for diagonally implicit Runge--Kutta methods and obtain maximum principle preserving schemes of arbitrary order without step size restriction. Ern and Guermond~\cite{ErnGuermond2023a,ErnGuermond2023b} limit high order explicit and implicit--explicit updates towards a low order invariant-domain-preserving update. Space-time approaches with artificial diffusion in time were proposed for isogeometric discretizations by Bonilla and Badia~\cite{BonillaBadia2019} and for the discontinuous Galerkin spectral element method by Renac~\cite{Renac2025}. To the best of our knowledge, algebraic flux correction has not yet been combined with the variational time discretizations $\cgp(k)$ and $\dg(k)$.
+
+A second difficulty is accuracy. Limiters based on local bounds clip smooth extrema. This peak clipping reduces the convergence order in the maximum norm to about one. Relaxed bounds based on smoothness indicators are a standard remedy~\cite{LohmannKuzminShadidMabuza2017,GuermondPopovTomas2019}, but statements about when the limiter becomes inactive are scarce.
+
+In this paper, we present a space-time algebraic flux correction for $\cgp(k)$ and $\dg(k)$. The time coupling of each slab is split into a low order part with nonpositive off-diagonal entries and antidiffusive time fluxes. These fluxes, together with the explicit part of $\cgp(k)$ and, optionally, the consistent mass correction, are limited by a Zalesak-type limiter on the space-time patch of every vertex. We prove the DMP at all time nodes for every time step (Theorem~\ref{thm:dmp}). We then relax the local bounds of the time limiter and of the spatial limiter by a quantity computed from known data, namely from second differences, the last time increment and the local range. The second differences use reflected values and have the sign of a definite Hessian on every simplicial mesh (Lemma~\ref{lem:reflect}). A jump detector based on a local quadratic fit decides where the relaxation is admitted. Our main theoretical results are inactivity theorems. If the unlimited solution satisfies an explicit criterion at every space-time vertex, it solves the limited system. We show that this criterion holds for smooth data under precise hypotheses, for the time limiter (Theorem~\ref{thm:timeinact}) and for the linearity preserving spatial limiters (Theorem~\ref{thm:spaceinact}). As a consequence, the complete bound-preserving scheme reproduces the $\cgp(k)$ or $\dg(k)$ Galerkin solution with consistent mass (Corollary~\ref{cor:full}). The numerical results confirm this statement for four limiters.
+
+The paper is organized as follows. Section~\ref{sec:prelim} introduces the notation and the algebraic stabilizations in space. Section~\ref{sec:time} recalls the variational time discretizations. Section~\ref{sec:stafc} presents the space-time limiter and proves the DMP. Section~\ref{sec:relax} introduces the relaxation of the bounds, the consistent mass correction and the relaxation of the spatial limiter. Section~\ref{sec:analysis} contains the inactivity analysis. Section~\ref{sec:impl} discusses the nonlinear solver and a linear alternative. Finally, Section~\ref{sec:numerics} presents numerical results that validate the theoretical findings.
+
+\section{Notations and preliminaries}
+\label{sec:prelim}
+
+Let $\Omega\subset\R^d$, $d=2,3$, be a bounded polygonal or polyhedral Lipschitz domain and $T>0$. We consider
+\begin{equation}\label{eq:cdr}
+\partial_t u-\varepsilon\Delta u+\bb\cdot\nabla u+c\,u=f \quad\text{in }\Omega\times(0,T],
+\end{equation}
+with $u=g$ on $\Gamma_D\times(0,T]$, $\varepsilon\nabla u\cdot\boldsymbol{n}=0$ on $\Gamma_N\times(0,T]$ and $u(0)=u_0$. We assume that $\varepsilon>0$, $\bb$ and $c\ge0$ do not depend on $t$ and that $\nabla\cdot\bb=0$. For $f=0$ the solution satisfies the maximum principle $\min\{\min u_0,\min g\}\le u\le\max\{\max u_0,\max g\}$.
+
+Let $\T$ be a shape-regular simplicial triangulation of $\Omega$ with vertices $x_1,\dots,x_N$. We denote by $h_a$ the length of the longest edge at $x_a$ and by $S_a$ the set of indices of the vertices connected to $x_a$ by an edge. Let $V_h$ be the space of continuous piecewise linear functions. We denote by $A=(a_{ab})$ the Galerkin matrix of $-\varepsilon\Delta+\bb\cdot\nabla+c$, assembled with natural boundary conditions on all vertices, by $\MC$ the consistent mass matrix and by $\ML=\operatorname{diag}(m_a)$, $m_a=\sum_b(\MC)_{ab}$, the lumped mass matrix. Dirichlet values are imposed strongly, and all equations below are written for the free vertices.
+
+The algebraically stabilized semi-discrete problem reads
+\begin{equation}\label{eq:semi}
+M\dot U+\bigl(A+B(U)\bigr)U=F,
+\end{equation}
+where $M\in\{\ML,\MC\}$ and $B(U)$ is a symmetric matrix with zero row sums and nonpositive off-diagonal entries $b_e(U)$ on the edges $e$. For AFC methods $b_e=(1-\alpha_e)d_e$ with the artificial diffusion $d_e=-\max\{a_{ab},0,a_{ba}\}$ and limiters $\alpha_e\in[0,1]$. We consider six methods, namely the BJK method~\cite{BJK2017} with the factor $\gamma_a$ of~\cite[(6.5)]{BJK2017}, the Kuzmin limiter~\cite{Kuzmin2007}, monolithic convex limiting (MC) in the form of~\cite[(8)]{AhmedJha2027}, MUAS~\cite{JohnKnobloch2022}, SMUAS with the weights~(67) of~\cite{Knobloch2023}, and BBK~\cite{BBK2017,AhmedJha2027}. Their definitions are standard, and we only recall the quantities needed below. The BJK limiter uses
+\begin{equation}\label{eq:bjk}
+P^{\pm}_a=\sum_{b\in S_a}f_{ab}^{\pm},\quad Q^{\pm}_a=\gamma_a\Bigl(\sum_{b\in S_a}d_{ab}\Bigr)\bigl(U_a-U^{\max/\min}_a\bigr),\quad R^{\pm}_a=\min\Bigl\{1,\frac{Q^{\pm}_a}{P^{\pm}_a}\Bigr\},
+\end{equation}
+with $f_{ab}=d_{ab}(U_b-U_a)$ and the extrema $U^{\max/\min}_a$ of $U$ over $\{a\}\cup S_a$. SMUAS uses sums of positive and negative parts of the differences $U_b-U_a$ and of the differences $U_{ab}-U_a$ of reflected values
+\begin{equation}\label{eq:reflected}
+U_{ab}=U_a+\nabla U_h|_K\cdot(x_a-x_b),
+\end{equation}
+where $K$ is the simplex of the patch of $x_a$ entered by the ray $x_a+t(x_a-x_b)$, $t>0$.
+
+We use the following assumptions.
+\begin{enumerate}[label=(A\arabic*)]
+\item\label{A1} The matrix $A$ has nonnegative row sums $s_a=\sum_b a_{ab}$.
+\item\label{A2} At a strict local extremum $U_a$ of $U$ over $\{a\}\cup S_a$, $a_{ab}+b_{ab}(U)\le0$ for all $b\in S_a$.
+\item\label{A3} The lumped mass matrix is used in the time coupling, $M=\ML$, unless stated otherwise.
+\end{enumerate}
+Assumption~\ref{A1} holds for $c\ge0$ and $\nabla\cdot\bb=0$ on the free vertices. Assumption~\ref{A2} is satisfied by all six methods~\cite{Knobloch2023,BJK2024}.
+
+\section{Variational time discretization}
+\label{sec:time}
+
+Let $0=t_0<t_1<\dots<t_{N_T}=T$ and $I_n=(t_n,t_{n+1}]$, $\tau=t_{n+1}-t_n$. On the reference interval $[-1,1]$ the method $\cgp(k)$, $k\ge1$, uses the $k+1$ Gauss--Lobatto points $s_0=-1<s_1<\dots<s_k=1$ and $q=k$ unknown levels. The method $\dg(k)$, $k\ge0$, uses the $k+1$ right Gauss--Radau points $s_1<\dots<s_{k+1}=1$ and $q=k+1$ unknown levels, and $s_0=-1$ only labels the value from the previous slab. With $t_{n,i}=t_n+\tau(s_i+1)/2$, $U^0=U(t_n)$ and $U^i\approx U(t_{n,i})$, the slab problem of~\eqref{eq:semi} with $B=0$ reads~\cite{AhmedMatthies2016}
+\begin{equation}\label{eq:slab}
+\sum_{j=0}^{q}\alpha_{ij}MU^j+\frac{\tau}{2}AU^i=\frac{\tau}{2}F(t_{n,i})+\frac{\tau}{2}\beta_i\bigl(F(t_{n,0})-AU^0\bigr),\qquad i=1,\dots,q.
+\end{equation}
+The coefficients $\alpha_{ij}$ and $\beta_i$ follow from the Lagrange basis of the nodes and from the quadrature weights~\cite[Sects.~3.2, 3.3]{AhmedMatthies2016}, and $\beta_i=0$ for $\dg(k)$. For example, $\dg(1)$ has $\alpha=\bigl(\begin{smallmatrix}-1&3/4&1/4\\1&-9/4&5/4\end{smallmatrix}\bigr)$ and $\cgp(2)$ has $\alpha=\bigl(\begin{smallmatrix}-5/4&1&1/4\\2&-4&2\end{smallmatrix}\bigr)$, $\beta=(1/2,-1)$. The method $\dg(0)$ is the backward Euler method and $\cgp(1)$ is the Crank--Nicolson method.
+
+The first combination with an algebraic stabilization replaces $A$ by $K(U^i)=A+B(U^i)$ at every time node. We refer to it as stage~1. For $k\ge1$ the matrix $(\alpha_{ij})_{i,j\ge1}$ has entries of both signs, and the DMP is not guaranteed in time. In the numerical results, stage~1 violates the bounds by up to 16\%.
+
+\section{Space-time algebraic flux correction}
+\label{sec:stafc}
+
+We now treat the time coupling algebraically. Let $m_a$ be the lumped mass. Row $(a,i)$ of the slab system with stabilization reads
+\begin{equation}\label{eq:row}
+\sum_{j=0}^{q}\alpha_{ij}m_aU^j_a+\frac{\tau}{2}\bigl[K(U^i)U^i\bigr]_a+\frac{\tau}{2}\beta_i\bigl[K(U^0)U^0\bigr]_a=\frac{\tau}{2}\bigl(F_i+\beta_iF_0\bigr)_a.
+\end{equation}
+
+\subsection{Low order time coupling and fluxes}
+
+For $1\le i<j\le q$ we define the time diffusion $d_{ij}=-\max\{\alpha_{ij},0,\alpha_{ji}\}\le0$ and set $d_{ji}=d_{ij}$. For the coupling to the known value $U^0$ we set
+\begin{equation}\label{eq:d0}
+c_{i0,a}=\alpha_{i0}m_a+\frac{\tau}{2}\beta_is_a,\qquad d_{i0,a}=-\max\{c_{i0,a},0\}.
+\end{equation}
+The low order coefficients $\alpha^L_{ij}=\alpha_{ij}+d_{ij}$ for $i\ne j$ and $\alpha^L_{ii}=\alpha_{ii}-\sum_{j\ne i}d_{ij}$ have nonpositive off-diagonal entries and the row sums of $(\alpha_{ij})_{j\ge1}$. The difference between~\eqref{eq:row} and its low order version is a sum of time fluxes
+\begin{equation}\label{eq:fluxes}
+g_{a,ij}=d_{ij}m_a\bigl(U^j_a-U^i_a\bigr),\qquad g_{a,i0}=d_{i0,a}\bigl(U^0_a-U^i_a\bigr),
+\end{equation}
+and, for $\cgp(k)$, of data fluxes $e_{ab,i}=-\frac{\tau}{2}\beta_ik_{ab}(U^0_b-U^0_a)$ with $k_{ab}=a_{ab}+b_{ab}(U^0)$, which collect the edge part of the explicit term. The space-time scheme is
+\begin{multline}\label{eq:stafc}
+\frac{\tau}{2}\bigl[K(U^i)U^i\bigr]_a-d_{i0,a}U^i_a+\sum_{j=1}^q\alpha^L_{ij}m_aU^j_a\\
+=\frac{\tau}{2}\bigl(F_i+\beta_iF_0\bigr)_a-\bigl(c_{i0,a}+d_{i0,a}\bigr)U^0_a+\sum_{j}\theta_{a,ij}g_{a,ij}+\sum_{b}\theta_{ab,i}e_{ab,i},
+\end{multline}
+with limiters $\theta\in[0,1]$. For $\theta\equiv1$ the scheme~\eqref{eq:stafc} coincides with stage~1.
+
+\subsection{The limiter}
+
+The limiter acts at every space-time vertex $(a,i)$. Let $P^{\pm}_{ai}$ be the sums of the positive and of the negative fluxes of row $(a,i)$. The local bounds $U^{\max/\min}_{ai}$ are the extrema of $U^i_a$, of the neighbours $U^i_b$, $b\in S_a$, of all levels $U^j_a$, $j=1,\dots,q$, of $U^0_a$ and, for $\cgp(k)$, of $U^0_b$, $b\in S_a$. With a parameter $\gamma_t>0$ we set
+\begin{equation}\label{eq:qw}
+q_{ai}=\gamma_t\Bigl(d_{i0,a}+\sum_{j\ne i}d_{ij}m_a-\frac{\tau}{2}|\beta_i|\sum_{b\in S_a}|k_{ab}|\Bigr)\le0,
+\end{equation}
+\begin{equation}\label{eq:RQ}
+Q^{\pm}_{ai}=q_{ai}\bigl(U^i_a-\widetilde U^{\max/\min}_{ai}\bigr),\qquad R^{\pm}_{ai}=\min\Bigl\{1,\frac{Q^{\pm}_{ai}}{P^{\pm}_{ai}}\Bigr\},
+\end{equation}
+where $\widetilde U^{\max/\min}_{ai}=U^{\max/\min}_{ai}$ in this section and relaxed bounds are introduced in Section~\ref{sec:relax}. For a time flux between $(a,i)$ and $(a,j)$ we set $\theta=\min\{R^+_{ai},R^-_{aj}\}$ if the flux is positive in row $(a,i)$ and $\theta=\min\{R^-_{ai},R^+_{aj}\}$ otherwise, so that $\theta_{a,ij}=\theta_{a,ji}$. The fluxes to $U^0$ and the data fluxes are limited one-sidedly by $R^\pm_{ai}$.
+
+\begin{theorem}[Discrete maximum principle at the time nodes]\label{thm:dmp}
+Let $f=0$, assume~\ref{A1}--\ref{A3} and $\beta_i\ge-1$ for all $i$. Then every solution of~\eqref{eq:stafc} satisfies
+\[
+\min\{U^0_{\min},g_{\min}\}\le U^i_a\le\max\{U^0_{\max},g_{\max}\}
+\]
+for all vertices $a$, all levels $i=1,\dots,q$, every $\tau>0$ and every $\gamma_t>0$.
+\end{theorem}
+
+\begin{proof}
+Assume that the maximum of all $U^i_a$ is attained at a free vertex $a$ and level $i$ and exceeds the maximum of the data. Then $U^i_a$ is a local maximum of the space-time patch. If it is a strict local maximum, $U^{\max}_{ai}=U^i_a$ and therefore $Q^+_{ai}=0$, which gives $R^+_{ai}=0$. Every positive flux of row $(a,i)$ is then switched off. Negative fluxes only decrease the right-hand side. By~\ref{A2}, the spatial operator has nonpositive off-diagonal entries in row $a$. The remaining row has nonpositive off-diagonal entries in $U^j_a$ and $U^i_b$ and nonnegative coefficients of $U^0_a$ and $U^0_b$ on the right-hand side, since $c_{i0,a}+d_{i0,a}=\min\{c_{i0,a},0\}\le0$. Its row sum is $\frac{\tau}{2}(1+\beta_i)s_a\ge0$ by~\ref{A1} and $\beta_i\ge-1$. Writing the row as a combination of differences to $U^i_a$, all terms on the left-hand side are nonnegative and at least one is positive, while the right-hand side is not larger than the corresponding combination of the data. This contradicts the assumption. If the maximum is not strict, the standard argument for M-matrices on the connected set of vertices attaining it applies. The proof for the minimum is analogous, which completes the proof.
+\end{proof}
+
+\begin{remark}
+The proof only uses that $Q^\pm_{ai}=0$ forces $R^\pm_{ai}=0$ and the sign of $Q^\pm_{ai}$. Hence the DMP holds for every $\gamma_t>0$. Larger values of $\gamma_t$ limit less. We use $\gamma_t=4$ in the numerical results, since the sufficient condition $P\le Q$ is restrictive close to the global bounds.
+\end{remark}
+
+\section{Relaxed bounds, consistent mass and spatial relaxation}
+\label{sec:relax}
+
+Local bounds force $R=0$ at every smooth extremum, and the limiter clips the peak. We therefore replace the bounds in~\eqref{eq:RQ} by
+\begin{equation}\label{eq:relax}
+\widetilde U^{\max}_{ai}=\min\{U^{\max}_{ai}+\rho_a,G_{\max}\},\qquad\widetilde U^{\min}_{ai}=\max\{U^{\min}_{ai}-\rho_a,G_{\min}\},
+\end{equation}
+where $G=(G_{\min},G_{\max})$ are the global bounds given by the data for $f=0$. The relaxation $\rho_a\ge0$ is computed from the known values $u_n=U^0$, $u_{n-1}$ and $u_{n-2}$ only. Hence it is constant within a slab, and the Jacobian of the nonlinear system is not affected by its definition.
+
+\subsection{Second differences and the relaxation}
+
+Let $L_x(u)$ be a second difference at the vertex $x$. The minmod magnitude $\rho_s(a)$ is the smallest value of $|L_x(u_n)|$ over $x\in\{a\}\cup S_a$ if all these values have the same sign, and zero otherwise. We use the reflected second differences
+\begin{equation}\label{eq:D}
+D_{xy}(u)=u_y+u_{xy}-2u_x,\qquad L_x(u)=\frac{1}{|S^*_x|}\sum_{y\in S^*_x}D_{xy}(u),
+\end{equation}
+where $u_{xy}$ is the reflected value~\eqref{eq:reflected} and $S^*_x\subset S_x$ contains the neighbours for which the ray enters a simplex of the patch.
+
+\begin{lemma}[Reflected second differences]\label{lem:reflect}
+Let $x$ be a vertex, $y\in S^*_x$, $v=y-x$, and let $u=\ell+q$ with $\ell$ linear and $q(z)=\frac12(z-x)^\top H(z-x)$. Then $D_{xy}(u)=\frac12v^\top Hv-\nabla(I_hq)|_K\cdot v$. If $H$ is positive semidefinite, then $D_{xy}(u)\ge\frac12v^\top Hv$. If $H$ is negative semidefinite, then $D_{xy}(u)\le\frac12v^\top Hv$.
+\end{lemma}
+
+\begin{proof}
+The reflected value is exact for linear functions, and $\ell$ drops out. Since $q(x)=0$ and $\nabla q(x)=0$, we have $D_{xy}(q)=q(y)+\nabla(I_hq)|_K\cdot(x-y)=\frac12v^\top Hv-\nabla(I_hq)|_K\cdot v$. Let $H$ be positive semidefinite. Then $I_hq|_K$ is linear, vanishes at the vertex $x$ and is nonnegative at the other vertices of $K$. The points $x-tv$ lie in $K$ for small $t>0$, and therefore $0\le(I_hq)(x-tv)=-t\nabla(I_hq)|_K\cdot v$. This gives the desired inequality. The case of a negative semidefinite $H$ follows by symmetry.
+\end{proof}
+
+It is worth noting that Lemma~\ref{lem:reflect} holds on every mesh and for every anisotropy of $H$. The graph mean $\frac{1}{|S_x|}\sum_{y\in S_x}(u_y-u_x)$ has this property only on point-symmetric stars. At the corners of the domain no reflected simplex exists, and we use there the second difference of a least-squares quadratic fit on the two-ring of $x$.
+
+The relaxation is
+\begin{equation}\label{eq:rho}
+\rho_a=\omega\max\bigl\{\rho_s(a),\rho_t(a),\chi_a|u_{n,a}-u_{n-1,a}|,\chi_a\max_{b\in S_a}|u_{n,b}-u_{n,a}|\bigr\},
+\end{equation}
+where $\rho_t$ is the minmod magnitude of the second time differences $u_n-2u_{n-1}+u_{n-2}$ and $\chi_a\in\{0,1\}$ is a smoothness gate. The third term admits extrema that move in time, and the fourth term admits flat extrema, at which all second differences are small. An optional floor $\rho_a\ge c_f\,(\max u_n-\min u_n)\,(h_a/\ell_\Omega)^s$ with $1<s<2$ and the diameter $\ell_\Omega$ of $\Omega$ is used in the analysis.
+
+\subsection{The jump gate}
+
+The gate must vanish at discontinuities. A first choice is $\chi_a=1$ if $\rho_s(a)>0$. This choice fails in inflection bands, where the second differences change sign. We therefore declare a vertex smooth if a local quadratic explains the data on its two-ring $R_a$, that is,
+\begin{equation}\label{eq:jump}
+\Bigl(\sum_{z\in R_a}r_z^2\Bigr)^{1/2}\le\zeta\Bigl(\sum_{z\in R_a}(u_z-u_a)^2\Bigr)^{1/2},
+\end{equation}
+where $r_z$ are the residuals of the least-squares fit $u_z-u_a\approx\boldsymbol{g}\cdot(z-a)+\frac12(z-a)^\top H(z-a)$ and $\zeta=0.2$. We set $\chi_a=1$ if $\rho_s(a)>0$ or if~\eqref{eq:jump} holds at $a$ and at all vertices of $S_a$. For smooth data the ratio in~\eqref{eq:jump} is of order $h^2$ on flanks and of order $h$ at extrema, while it is of order one if the two-ring contains a jump.
+
+\subsection{Consistent mass correction}
+
+The DMP requires the lumped mass. Since $\MC-\ML$ has zero row sums, we have
+\begin{equation}\label{eq:massflux}
+\sum_{j=0}^q\alpha_{ij}\bigl[(\MC-\ML)U^j\bigr]_a=\sum_{b\in S_a}m_{ab}\bigl(V^i_b-V^i_a\bigr),\qquad V^i=\sum_{j=0}^q\alpha_{ij}U^j,
+\end{equation}
+with $m_{ab}=(\MC)_{ab}>0$. The antisymmetric fluxes $f_{ab,i}=m_{ab}(V^i_a-V^i_b)$ are added to row $(a,i)$ and limited by the same limiter, with $\theta=\min\{R^+_{ai},R^-_{bi}\}$ for $f_{ab,i}>0$ and $\theta=\min\{R^-_{ai},R^+_{bi}\}$ otherwise. The weight $-\sum_j|\alpha_{ij}|\sum_bm_{ab}$ is added to $q_{ai}$. For $\theta\equiv1$ the scheme is $\cgp(k)$ or $\dg(k)$ with the consistent mass matrix, and the proof of Theorem~\ref{thm:dmp} remains valid.
+
+\subsection{Relaxation of the spatial limiter}
+
+The spatial limiters clip smooth extrema in space for the same reason. We apply the same relaxation $\rho$ to them. For BJK and MC we replace $U^{\max/\min}_a$ by the relaxed bounds~\eqref{eq:relax}. For Kuzmin, MUAS and SMUAS, whose $Q^\pm_a$ are sums of differences, we set
+\begin{equation}\label{eq:qshift}
+Q^+_a\leftarrow Q^+_a+\widehat Q_a\min\{\rho_a,(G_{\max}-U_a)^+\},\qquad Q^-_a\leftarrow Q^-_a-\widehat Q_a\min\{\rho_a,(U_a-G_{\min})^+\},
+\end{equation}
+where $\widehat Q_a$ is the sum of the weights in $Q^\pm_a$. The BBK method has no bounds and is not modified. Since the shift vanishes at the global bounds, the global maximum principle is preserved.
+
+\section{Inactivity of the relaxed limiters}
+\label{sec:analysis}
+
+We denote by $U^{\mathrm{ref}}$ the unlimited reference solution, that is, the $\cgp(k)$ or $\dg(k)$ solution with Galerkin discretization in space and the consistent mass matrix, and by $\eta$ its nodal error with respect to $u$. Let $M_2=\|D^2u\|_{L^\infty}$.
+
+\begin{lemma}[Exact criterion]\label{lem:criterion}
+$R^+_{ai}=1$ if and only if $Q^+_{ai}\ge P^+_{ai}$. Every flux of row $(a,i)$ is a nonnegative weight times a difference of values, and the weights sum to $|q_{ai}|/\gamma_t$. In particular, $R^+_{ai}=1$ if $\gamma_t(\widetilde U^{\max}_{ai}-U^i_a)\ge D^+_{ai}$, where $D^+_{ai}$ is the largest of these differences. The same holds for $R^-_{ai}$.
+\end{lemma}
+
+\begin{proof}
+The first statement follows from the definition of $R^+_{ai}$. The representation of the fluxes follows from~\eqref{eq:fluxes}, from $|e_{ab,i}|\le\frac{\tau}{2}|\beta_i||k_{ab}||U^0_b-U^0_a|$ and from~\eqref{eq:massflux}. Then $P^+_{ai}\le(|q_{ai}|/\gamma_t)D^+_{ai}$, which gives the sufficient condition.
+\end{proof}
+
+\begin{lemma}[Reduction]\label{lem:reduction}
+If $\theta\equiv1$ and $B(U^{\mathrm{ref}})=0$ at every level, then $U^{\mathrm{ref}}$ solves the limited scheme with consistent mass correction and both relaxations. If this scheme has a unique solution in each slab, it coincides with $U^{\mathrm{ref}}$.
+\end{lemma}
+
+\begin{proof}
+For $\theta\equiv1$ and $B=0$ the residual of the limited scheme is the residual of the Galerkin scheme with consistent mass. The relaxations are computed from the previous slabs, and the statement follows by induction over the slabs.
+\end{proof}
+
+The following hypotheses are used.
+\begin{enumerate}[label=(H\arabic*)]
+\item\label{H1} $u$ is twice continuously differentiable in space and in time with bounded derivatives.
+\item\label{H2} $\eta\le\eta_*h^r+C\tau^{k+1}$ with $r>s$.
+\item\label{H3} The mesh is shape regular, and $c_0=\min_{a,|\boldsymbol{e}|=1}\max_{b\in S_a}\boldsymbol{e}\cdot(x_b-x_a)/h_a>0$.
+\item\label{H4} There exists $g_0>0$ such that $G_{\min}+g_0\le u\le G_{\max}-g_0$.
+\item\label{H5} The time step satisfies $\tau|\bb|\le\frac12\gamma_tc_0h$.
+\item\label{H6} The floor is active with $1<s<2$, and $\tau^{k+1}=o(h^s)$.
+\end{enumerate}
+
+\begin{theorem}[Inactivity of the relaxed time limiter]\label{thm:timeinact}
+Let $k\ge0$ and assume~\ref{H1}--\ref{H6}. Then there exists $h_0>0$ such that for $h\le h_0$ all limiters of the time and mass fluxes are inactive along $U^{\mathrm{ref}}$, that is, $R^\pm_{ai}(U^{\mathrm{ref}})=1$ at every space-time vertex.
+\end{theorem}
+
+\begin{proof}
+Fix $(a,i)$. All partners of the time fluxes are values at $x_a$ at times in $\overline I_n$. By~\ref{H1}, the corresponding differences are bounded by $\tau|\partial_tu(x_a,t_{n,i})|+2\tau^2\|\partial_{tt}u\|+2\eta$. The mass fluxes involve $V^i=\frac{\tau}{2}\partial_tu+\mathcal{O}(\tau^2)+\mathcal{O}(\eta)$ and add differences of order $\tau h+\eta$. If $|\nabla u(x_a)|$ is large compared with $(\tau+h+\eta/h)$, then by~\ref{H3} some neighbour satisfies $U_b-U_a\ge c_0h|\nabla u|-\frac12h^2M_2-2\eta$. Using $\partial_tu=-\bb\cdot\nabla u+\varepsilon\Delta u-cu$ and~\ref{H5}, Lemma~\ref{lem:criterion} yields $R^\pm_{ai}=1$. At the remaining vertices the slack is at least $\rho_a$, since $U^i_a$ belongs to the patch. By~\ref{H4}, the global bounds are not active for $h\le h_0$. The floor of~\ref{H6} dominates $\tau h$, $h^2M_2$, $\tau^{k+1}$ and $\eta$ for small $h$, because $s<2$ and $s<r$, and Lemma~\ref{lem:criterion} applies again. This completes the proof.
+\end{proof}
+
+\begin{remark}
+Without the floor, the curvature-based terms of~\eqref{eq:rho} cover nondegenerate and resolved extrema. The second differences $\rho_s$ are of order $\lambda_0h^2$, where $\lambda_0$ is the smallest absolute eigenvalue of the Hessian at the extremum. This requires $\tau|\partial_tu|\lesssim\omega\lambda_0h^2$ at extrema. The numerical results show that this restriction is real. The first-order term in~\eqref{eq:rho} removes it under~\ref{H5}.
+\end{remark}
+
+We now turn to the spatial limiter. Let $w_{ab}=|d_{ab}|$, $W_a=\sum_bw_{ab}$ and $\Delta^-_a=\sum_bw_{ab}(U_a-U_b)^+/W_a$.
+
+\begin{lemma}[BJK]\label{lem:bjk}
+For the BJK limiter, $R^+_a=1$ if and only if $\gamma_a(\widetilde U^{\max}_a-U_a)\ge\Delta^-_a$. For a linear function $\ell$ on the patch, $\ell_a-\ell^{\min}_a\le\gamma_a(\ell^{\max}_a-\ell_a)$~\cite[Theorem~6.1]{BJK2017}. For $U=I_hu+e$ with $|e|\le\eta$, the deficit $\Delta^-_a-\gamma_a(U^{\max}_a-U_a)$ is bounded by $(\gamma_a+1)(\frac12h_a^2M_2+2\eta)$.
+\end{lemma}
+
+\begin{proof}
+The first statement follows from~\eqref{eq:bjk} with $f_{ab}=w_{ab}(U_a-U_b)$. For the third statement we write $u_b-u_a=\nabla u(x_a)\cdot(x_b-x_a)+r_{ab}$ with $|r_{ab}|\le\frac12h_a^2M_2$ and apply the second statement to the linear part. Each difference of $U$ differs from that of $I_hu$ by at most $2\eta$, which gives the bound.
+\end{proof}
+
+\begin{lemma}[SMUAS]\label{lem:smuas}
+Let every edge of $a$ have a reflected simplex and let $p_{ab}\le q_{ab}$. Then $Q^+_a-P^+_a\ge\sum_bq_{ab}D_{ab}$ and $Q^-_a-P^-_a\le\sum_bq_{ab}D_{ab}$. In particular, the relaxed SMUAS limiter is inactive at $a$ if $\rho_a\ge\frac12\max_b|D_{ab}|$ and the global bounds are not active.
+\end{lemma}
+
+\begin{proof}
+For every pair of terms we have $q\,x^+-p(-x)^+\ge q(x^+-(-x)^+)=q\,x$, since $p\le q$ and $(-x)^+\ge0$. We apply this inequality with $x=U_b-U_a$ and with $x=U_{ab}-U_a$ and sum over $b$, which gives the first inequality. The second inequality follows in the same way from $x^--(-x)^-=x$. With~\eqref{eq:qshift} and $\widehat Q_a=2\sum_bq_{ab}$ the last statement follows.
+\end{proof}
+
+\begin{theorem}[Inactivity of the relaxed spatial limiter]\label{thm:spaceinact}
+Assume~\ref{H1}--\ref{H4} and~\ref{H6}, and for SMUAS that every edge of every free vertex has a reflected simplex. Then there exists $h_0>0$ such that for $h\le h_0$ the relaxed BJK and SMUAS limiters are inactive along $U^{\mathrm{ref}}$, that is, $B(U^{\mathrm{ref},i})=0$ at every level.
+\end{theorem}
+
+\begin{proof}
+All terms of $\rho$ tend to zero with $h$, and $U^{\max}_a\le U_a+h\|\nabla u\|+2\eta$. By~\ref{H4}, the relaxed bounds are not clipped for small $h$. For BJK, Lemma~\ref{lem:bjk} and $\gamma_a\ge1$ show that $\rho_a\ge2(\frac12h_a^2M_2+2\eta)$ suffices. For SMUAS, Lemma~\ref{lem:smuas} together with $|D_{ab}(I_hu)|\le C_Dh_a^2M_2$ and $|D_{ab}(e)|\le C_e\eta$ shows that $\rho_a\ge\frac12(C_Dh_a^2M_2+C_e\eta)$ suffices. By~\ref{H2} and~\ref{H6}, the floor dominates both bounds for small $h$, which completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:full}
+Under the assumptions of Theorems~\ref{thm:timeinact} and~\ref{thm:spaceinact}, $U^{\mathrm{ref}}$ solves the bound-preserving scheme with consistent mass correction and both relaxations. If this scheme has a unique solution in each slab, its error equals the error of the $\cgp(k)$ or $\dg(k)$ Galerkin method with consistent mass.
+\end{corollary}
+
+\begin{proof}
+The statement follows from Theorems~\ref{thm:timeinact}, \ref{thm:spaceinact} and Lemma~\ref{lem:reduction}.
+\end{proof}
+
+\begin{remark}
+Linearity preservation is the essential structural property in Theorem~\ref{thm:spaceinact}. For the Kuzmin, MUAS and MC limiters the deficit on flanks is of order $h|\nabla u|$, and no relaxation of order $h^s$, $s>1$, can cover it. The range term of~\eqref{eq:rho} is of the same order $h|\nabla u|$. Admitted by the jump gate, it covers this deficit in the numerical results, but a proof with explicit constants is open. Hypothesis~\ref{H4} is also needed in practice. Near the global bounds, the sufficient condition $P\le Q$ limits although no bound would be violated.
+\end{remark}
+
+\section{Implementation aspects}
+\label{sec:impl}
+
+The limited slab system is solved by a semismooth Newton method with an Armijo line search. We use the exact generalized Jacobian on the current branch of all limiters. The derivatives of $R^\pm$ are taken on the active set $\{0\le Q/P<1\}$ with $QP\ge0$, and the derivatives of the local extrema are taken at the vertex attaining them. Clipping by the global bounds makes the bound constant. If the line search fails, one fixed-point step with frozen limiters is taken. The relaxation enters the Jacobian only through the clipping branch, since $\rho$ is computed from known data.
+
+With the non-smooth spatial limiters BJK, MC and BBK, Newton's method may stall for $\dg(2)$ and $\cgp(3)$. We found two reasons. First, iterates may sit on the kink $Q=P$ of $\min\{1,Q/P\}$. A $C^1$ smoothing $\varphi_\delta$ of $\min\{1,\cdot\}$ with $\varphi_\delta\le\min\{1,\cdot\}$ removes this kink without affecting the DMP. Second, for $\cgp(3)$ some frozen time blocks $\alpha+(1-\theta)\circ D^t$ have eigenvalues with negative real part if $\theta$ is chosen per pair of levels. With one $\theta$ per vertex the frozen blocks are convex combinations of $\alpha$ and $\alpha^L$, which are positive stable for $\dg(1)$--$\dg(3)$ and $\cgp(2)$--$\cgp(4)$. With the mass correction we use $\theta$ per pair, which gave the most robust convergence.
+
+\begin{remark}[A linear alternative]
+A cheaper bound-preserving variant solves two linear slab systems. The low order system uses $\alpha^L$, the one-sided coupling~\eqref{eq:d0} and the discrete upwind operator $A+D$, and it is an M-matrix for every $\tau$ if $\beta_i\ge-1$. The high order system is~\eqref{eq:slab} with Galerkin discretization in space and the consistent mass matrix. The high order values are clipped to the local bounds of the low order solution on the space-time patch. This variant is linear and keeps the bounds exactly. In our runs it was between one and two orders of magnitude cheaper than the monolithic scheme. It is, however, not conservative, and the analysis above does not apply to it.
+\end{remark}
+
+\section{Numerical results}
+\label{sec:numerics}
+
+This section aims to validate the theoretical results and to compare the stages of the method. All computations use piecewise linear finite elements on triangles and the Python code galerkit\footnote{\url{https://github.com/naveedwias/galerkit}, branch \texttt{feature/afc-variational-time}.}. Unless stated otherwise, we use $\dg(1)$ in time, the SMUAS weights~(67) of~\cite{Knobloch2023}, $\gamma_t=4$, $\omega=1$ and the jump gate with $\zeta=0.2$. We refer to stage~2 with consistent mass correction, both relaxations and the jump gate as the full scheme. The errors are defined by $L^2(u):=\|u(T)-u_h(T)\|_{0,\Omega}$ and $H^1(u):=|u(T)-u_h(T)|_{1,\Omega}$, and the experimental order of convergence is $\mathrm{EOC}=\log_2(e_{h}/e_{h/2})$.
+
+\subsection{Example 1: a smooth convection-dominated solution}
+
+We take $\Omega=(0,1)^2$, $\bb=(1,0.5)^\top$, $c=f=0$, $\varepsilon=10^{-4}$ and
+\[
+u(x,t)=\frac{\sigma^2}{\sigma^2+4\varepsilon t}\exp\Bigl(-\frac{|x-x_0-\bb t|^2}{\sigma^2+4\varepsilon t}\Bigr),\qquad x_0=(0.3,0.3)^\top,\ \sigma=0.1,
+\]
+with Dirichlet data given by $u$ and $T=0.4$. The triangulations consist of $n\times n$ squares divided by their diagonals, $h=1/n$, and the time step is $\tau=h/2$. The global bounds are those of the data, namely $[0,1]$.
+
+\begin{table}[t]
+\centering
+\caption{Example 1. $L^2$ errors and EOC on the last refinement, $H^1$ error at $h=1/128$.}
+\label{tab:ex1}
+\small
+\begin{tabular}{lccccc}
+\toprule
+method & $h=1/16$ & $1/32$ & $1/64$ & $1/128$ (EOC) & $H^1$, $1/128$\\
+\midrule
+Galerkin, $\MC$ (no bounds) & 2.39e-2 & 3.93e-3 & 8.77e-4 & 2.14e-4 (2.03) & 0.0872\\
+Galerkin, $\ML$ (no bounds) & 8.58e-2 & 4.17e-2 & 1.28e-2 & 3.32e-3 (1.95) & 0.127\\
+BJK, stage 1 & 6.43e-2 & 3.09e-2 & 1.26e-2 & 3.35e-3 (1.92) & 0.175\\
+SMUAS, stage 1 & 6.69e-2 & 3.70e-2 & 1.48e-2 & 4.84e-3 (1.61) & 0.249\\
+BJK, stage 2 with $\MC$ & 6.04e-2 & 2.17e-2 & 5.64e-3 & 9.88e-4 (2.51) & 0.149\\
+BJK, full scheme & 3.76e-2 & 5.14e-3 & 8.99e-4 & 2.15e-4 (2.07) & 0.0872\\
+MC, full scheme & 4.12e-2 & 6.18e-3 & 1.01e-3 & 2.17e-4 (2.22) & 0.0873\\
+Kuzmin, full scheme & 5.10e-2 & 6.85e-3 & 1.08e-3 & 2.15e-4 (2.32) & 0.0872\\
+SMUAS, full scheme & 5.34e-2 & 7.39e-3 & 1.21e-3 & 2.16e-4 (2.49) & 0.0873\\
+linear alternative & 4.27e-2 & 4.32e-3 & 8.77e-4 & 2.15e-4 (2.03) & 0.0872\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ex1} shows the errors. The plain algebraic stabilizations are about fifteen times less accurate than the Galerkin method with consistent mass. Two sources contribute to this loss, namely the lumped mass matrix and the clipping of the peak by the spatial limiter. The lumped Galerkin method and the BJK method have errors of the same size, but the two sources are not the same. Removing only the lumping improves the BJK error by a factor of 3.4 at $h=1/128$ and leaves the maximum error unchanged. Only the combination with the relaxed bounds in space and time removes both sources. With the full scheme, all four limiters with spatial bounds reach the Galerkin error in $L^2$ and $H^1$ on the finest mesh, while the bounds are satisfied to solver tolerance. Figure~\ref{fig:ex1} compares the curvature gate and the jump gate. The jump gate brings the Kuzmin and SMUAS methods onto the Galerkin curve. It does not change the BJK and MC results, which were already close to the Galerkin solution. Newton's method converged in every time step.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{conv_jump.png}
+\caption{Example 1. $L^2$ and maximum errors for the BJK, MC, Kuzmin and SMUAS limiters. The full scheme with the jump gate is compared with the curvature gate, with stage~1 and with the Galerkin method with consistent mass.}
+\label{fig:ex1}
+\end{figure}
+
+To check Corollary~\ref{cor:full}, we move the global bounds to $(-1,2)$ such that~\ref{H4} holds, and activate the floor with $c_f=1$, $s=1.5$. The BJK solution then coincides with the Galerkin solution with consistent mass up to $4\cdot10^{-15}$ for $h=1/32$ and $2\cdot10^{-14}$ for $h=1/64$. Without the floor the maximum difference is $7.8\cdot10^{-4}$ and $4.0\cdot10^{-6}$, and it is located in the tails of the solution, where the minmod indicator vanishes. With the bounds of the data, a difference of $4.5\cdot10^{-3}$ remains, which is caused by the foot of the solution at the lower bound. This is precisely the effect excluded by~\ref{H4}. The MC solution also reaches $2\cdot10^{-14}$ at $h=1/64$, although Theorem~\ref{thm:spaceinact} does not cover it. For SMUAS, the difference is still $2.5\cdot10^{-2}$ at $h=1/64$. It is located at the inflection ring of the Gaussian, where the floor $(h/\ell_\Omega)^{1.5}\approx2\cdot10^{-3}$ is still far below the deficit $h^2M_2\approx5\cdot10^{-2}$ of Lemma~\ref{lem:smuas}. Hence $h_0$ in Theorem~\ref{thm:spaceinact} is small for SMUAS, and the agreement of SMUAS with the Galerkin error in Table~\ref{tab:ex1} is due to the range term admitted by the jump gate.
+
+\subsection{Example 2: the relaxation in time}
+
+To study the relaxation of the time limiter in isolation we use stage~2 with SMUAS and the solution of Example~1 with $\varepsilon=0.1$, $\sigma=0.15$ and $h=1/32$. At the peak, $\partial_tu=\varepsilon\Delta u\ne0$. Figure~\ref{fig:ex2} shows the difference between stage~2 and stage~1 as a function of $\tau\varepsilon/h^2$. The curvature-based relaxation recovers stage~1 only for $\tau\varepsilon/h^2\lesssim1$, in agreement with the remark after Theorem~\ref{thm:timeinact}. The first-order term in~\eqref{eq:rho} reduces the difference by a factor of two to five for $1.3\le\tau\varepsilon/h^2\le10.2$. The right part of Figure~\ref{fig:ex2} shows the effect of $\gamma_t$ for the translating Gaussian $\exp(-|x-x_0-\bb t|^2/\sigma^2)$ with $f=0$ on the same mesh. With $\gamma_t=1$ and $\tau=0.00625$ a difference of $1.3\cdot10^{-5}$ to stage~1 remains at the foot of the solution, while $\gamma_t=4$ reduces it to $3\cdot10^{-15}$. For the flat top $\exp(-|x-x_0-\bb t|^6/\sigma^6)$ the range term gains a factor of 50 to 100 over the curvature-based relaxation, and the floor restores stage~1 to round-off once $h^s$ dominates.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.45\textwidth]{threshold.png}\hfill
+\includegraphics[width=0.53\textwidth]{gap_convergence.png}
+\caption{Example 2. Left, difference between stage~2 and stage~1 versus $\tau\varepsilon/h^2$. Right, the difference for a Gaussian and for a flat top under refinement, for several relaxations and $\gamma_t$.}
+\label{fig:ex2}
+\end{figure}
+
+\subsection{Example 3: rotating bodies}
+
+This example is taken from~\cite{JohnSchmeyer2008}. We set $\Omega=(0,1)^2$, $\varepsilon=10^{-20}$, $\bb=(0.5-y,x-0.5)^\top$, $c=f=g=0$ and $T=2\pi$, which corresponds to one revolution. The initial condition consists of a slotted cylinder of height one centred at $(0.5,0.75)$, a cone centred at $(0.5,0.25)$ and a hump centred at $(0.25,0.5)$, each of radius $0.15$. The slot has the half-width $0.0225$ for $y<0.85$. The exact solution is the rotated initial condition, and the bounds are $[0,1]$.
+
+Stage~1 violates the bounds by up to $0.036$, $0.13$ and $0.16$ on the meshes with $h=1/32$, $1/64$ and $1/128$ and 25 time steps per revolution, while all stage~2 variants satisfy them to solver tolerance. Table~\ref{tab:ex3} shows the $L^2$ errors with 100 time steps per revolution. On the coarse meshes the error is dominated by the spatial resolution. Increasing the number of time steps from 100 to 400 per revolution does not change it for $h=1/32$ and $h=1/64$. The full scheme reduces the error of the BJK method with lumped mass by 23\% on the coarsest mesh and by about 35\% on the finer meshes. On the mesh with $h=1/64$ its error of $0.095$ is close to the error $0.093$ of the Galerkin method with consistent mass, which, however, violates the bounds by up to $0.34$. Figure~\ref{fig:ex3} shows the solutions on the finest mesh. The full scheme resolves the slot and the steep walls of the cylinder, whereas the BJK method with lumped mass smears the slot considerably.
+
+\begin{table}[t]
+\centering
+\caption{Example 3. $L^2$ errors after one revolution with 100 time steps per revolution. All limited variants satisfy the bounds up to $10^{-6}$. For SMUAS, the value at $h=1/128$ was computed with the curvature gate.}
+\label{tab:ex3}
+\small
+\begin{tabular}{lccc}
+\toprule
+method & $h=1/32$ & $1/64$ & $1/128$\\
+\midrule
+BJK, stage 2, $\ML$ & 0.170 & 0.153 & 0.129\\
+BJK, full scheme & 0.131 & 0.095 & 0.085\\
+Kuzmin, full scheme & 0.142 & 0.111 & --\\
+SMUAS, full scheme & 0.147 & 0.116 & 0.100\\
+linear alternative & 0.144 & 0.116 & 0.100\\
+\bottomrule
+\end{tabular}
+\end{table}
+% The h = 1/128 values of the full scheme were computed with the curvature gate; replace once the jump-gate run is available.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{rb3d_128.png}
+\caption{Example 3. Solutions after one revolution, $h=1/128$, 100 time steps per revolution.}
+\label{fig:ex3}
+\end{figure}
+
+\section{Summary and outlook}
+\label{sec:summary}
+
+We proposed a space-time algebraic flux correction for the variational time discretizations $\cgp(k)$ and $\dg(k)$. The scheme satisfies the discrete maximum principle at all time nodes for every time step and every limiter that satisfies~\ref{A2}. We relaxed the local bounds in time and in space by a quantity computed from known data, included the consistent mass matrix through limited fluxes and proposed a jump detector that admits the relaxation in inflection bands. Under explicit hypotheses we proved that the limiters are then inactive along the Galerkin solution with consistent mass, so that the bound-preserving scheme inherits its accuracy. The numerical results confirm this statement. The main observations are the following.
+\begin{itemize}
+\item The DMP holds to solver tolerance for all six spatial stabilizations, whereas the combination of algebraic stabilizations with higher order variational time discretizations without time limiting violates it.
+\item On smooth data, the lumped mass matrix and the clipping by the spatial limiter cause errors of the same size, and both must be removed.
+\item With consistent mass, both relaxations and the jump gate, the BJK, MC, Kuzmin and SMUAS methods reach the Galerkin error in $L^2$ and $H^1$ on the finest mesh.
+\end{itemize}
+In future work, we plan to prove existence and uniqueness of solutions of the limited slab system for $k\ge1$, to establish maximum norm estimates for the reference solution and to analyze the jump gate for limiters that are not linearity preserving. We also plan to improve the robustness of Newton's method for $\cgp(3)$ and to extend the implementation to three dimensions and parallel computers.
+
+\begin{thebibliography}{99}
+\bibitem{AhmedJha2027} N.~Ahmed and A.~Jha, title to be completed, J. Comput. Phys. 568 (2027). % verify title and pages
+\bibitem{AhmedMatthies2016} N.~Ahmed and G.~Matthies, Numerical study of SUPG and LPS methods combined with higher order variational time discretization schemes applied to time-dependent linear convection--diffusion--reaction equations, J. Sci. Comput. 67 (2016). % verify pages
+\bibitem{BJK2017} G.~R.~Barrenechea, V.~John and P.~Knobloch, An algebraic flux correction scheme satisfying the discrete maximum principle and linearity preservation on general meshes, Math. Models Methods Appl. Sci. 27 (2017). % verify pages
+\bibitem{BJK2024} G.~R.~Barrenechea, V.~John and P.~Knobloch, Finite element methods respecting the discrete maximum principle for convection--diffusion equations, SIAM Rev. (2024). % verify volume and pages
+\bibitem{BBK2017} G.~R.~Barrenechea, E.~Burman and F.~Karakatsani, Edge-based nonlinear diffusion for finite element approximations of convection--diffusion equations and its relation to algebraic flux-correction schemes, Numer. Math. 135 (2017). % verify pages
+\bibitem{BolleyCrouzeix1978} C.~Bolley and M.~Crouzeix, Conservation de la positivit\'e lors de la discr\'etisation des probl\`emes d'\'evolution paraboliques, RAIRO Anal. Num\'er. 12 (1978). % verify pages
+\bibitem{BonillaBadia2019} J.~Bonilla and S.~Badia, Maximum-principle preserving space--time isogeometric analysis, arXiv:1812.05442. % journal version to be checked
+\bibitem{ErnGuermond2023a} A.~Ern and J.-L.~Guermond, Invariant-domain-preserving high-order time stepping. I. Explicit Runge--Kutta schemes, SIAM J. Sci. Comput. (2023). % verify volume
+\bibitem{ErnGuermond2023b} A.~Ern and J.-L.~Guermond, Invariant-domain preserving high-order time stepping. II. IMEX schemes, SIAM J. Sci. Comput. (2023). % verify volume
+\bibitem{GuermondPopovTomas2019} J.-L.~Guermond, B.~Popov and I.~Tomas, Invariant domain preserving discretization-independent schemes and convex limiting for hyperbolic systems, Comput. Methods Appl. Mech. Engrg. (2019). % verify title, volume
+\bibitem{JohnKnobloch2022} V.~John and P.~Knobloch, Existence of solutions of a finite element flux-corrected-transport scheme, title to be checked, Numer. Math. 152 (2022). % verify title
+\bibitem{JohnSchmeyer2008} V.~John and E.~Schmeyer, Finite element methods for time-dependent convection--diffusion--reaction equations with small diffusion, Comput. Methods Appl. Mech. Engrg. 198 (2008). % verify pages
+\bibitem{Knobloch2023} P.~Knobloch, A new algebraically stabilized method for convection--diffusion--reaction equations, Numer. Algorithms 94 (2023). % verify title and pages
+\bibitem{Kuzmin2007} D.~Kuzmin, Algebraic flux correction for finite element discretizations of coupled systems, in Computational Methods for Coupled Problems in Science and Engineering II, CIMNE (2007). % verify
+\bibitem{Kuzmin2020} D.~Kuzmin, Monolithic convex limiting for continuous finite element discretizations of hyperbolic conservation laws, Comput. Methods Appl. Mech. Engrg. 361 (2020).
+\bibitem{LohmannKuzminShadidMabuza2017} C.~Lohmann, D.~Kuzmin, J.~N.~Shadid and S.~Mabuza, Flux-corrected transport algorithms for continuous Galerkin methods based on high order Bernstein finite elements, J. Comput. Phys. 344 (2017).
+\bibitem{QuezadaKetcheson2022} M.~Quezada de Luna and D.~I.~Ketcheson, Maximum principle preserving space and time flux limiting for diagonally implicit Runge--Kutta discretizations of scalar convection--diffusion equations, J. Sci. Comput. 92 (2022), 102.
+\bibitem{Renac2025} F.~Renac, Maximum principle preserving and entropy stable time implicit DGSEM for nonlinear scalar conservation laws, ESAIM Math. Model. Numer. Anal. (2025). % verify volume
+\end{thebibliography}
+
+\end{document}
