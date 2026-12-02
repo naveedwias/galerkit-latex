@@ -361,11 +361,11 @@ To study the relaxation of the time limiter in isolation we use stage~2 with SMU
 
 This example is taken from~\cite{JohnSchmeyer2008}. We set $\Omega=(0,1)^2$, $\varepsilon=10^{-20}$, $\bb=(0.5-y,x-0.5)^\top$, $c=f=g=0$ and $T=2\pi$, which corresponds to one revolution. The initial condition consists of a slotted cylinder of height one centred at $(0.5,0.75)$, a cone centred at $(0.5,0.25)$ and a hump centred at $(0.25,0.5)$, each of radius $0.15$. The slot has the half-width $0.0225$ for $y<0.85$. The exact solution is the rotated initial condition, and the bounds are $[0,1]$.
 
-Stage~1 violates the bounds by up to $0.036$, $0.13$ and $0.16$ on the meshes with $h=1/32$, $1/64$ and $1/128$ and 25 time steps per revolution, while all stage~2 variants satisfy them to solver tolerance. Table~\ref{tab:ex3} shows the $L^2$ errors with 100 time steps per revolution. On the coarse meshes the error is dominated by the spatial resolution. Increasing the number of time steps from 100 to 400 per revolution does not change it for $h=1/32$ and $h=1/64$. The full scheme reduces the error of the BJK method with lumped mass by 23\% on the coarsest mesh and by about 35\% on the finer meshes. On the mesh with $h=1/64$ its error of $0.095$ is close to the error $0.093$ of the Galerkin method with consistent mass, which, however, violates the bounds by up to $0.34$. Figure~\ref{fig:ex3} shows the solutions on the finest mesh. The full scheme resolves the slot and the steep walls of the cylinder, whereas the BJK method with lumped mass smears the slot considerably.
+Stage~1 violates the bounds by up to $0.036$, $0.13$ and $0.16$ on the meshes with $h=1/32$, $1/64$ and $1/128$ and 25 time steps per revolution, while all stage~2 variants satisfy them to solver tolerance. Table~\ref{tab:ex3} shows the $L^2$ errors with 100 time steps per revolution. On the coarse meshes the error is dominated by the spatial resolution. Increasing the number of time steps from 100 to 400 per revolution does not change it for $h=1/32$ and $h=1/64$. The full scheme reduces the error of the BJK method with lumped mass by 23\% on the coarsest mesh and by about 35\% on the finer meshes. On the mesh with $h=1/64$ its error of $0.095$ is close to the error $0.093$ of the Galerkin method with consistent mass, which, however, violates the bounds by up to $0.34$. On the finest mesh, the jump gate reduces the SMUAS error from $0.100$ with the curvature gate to $0.088$, which is close to the BJK error and below the error of the linear alternative. Figure~\ref{fig:ex3} shows the solutions on the finest mesh. The full scheme resolves the slot and the steep walls of the cylinder, whereas the BJK method with lumped mass smears the slot considerably.
 
 \begin{table}[t]
 \centering
-\caption{Example 3. $L^2$ errors after one revolution with 100 time steps per revolution. All limited variants satisfy the bounds up to $10^{-6}$. For SMUAS, the value at $h=1/128$ was computed with the curvature gate.}
+\caption{Example 3. $L^2$ errors after one revolution with 100 time steps per revolution. All limited variants satisfy the bounds up to $5\cdot10^{-7}$. For BJK, the value at $h=1/128$ was computed with the curvature gate, which gives the same errors as the jump gate on the coarser meshes.}
 \label{tab:ex3}
 \small
 \begin{tabular}{lccc}
@@ -375,12 +375,11 @@ method & $h=1/32$ & $1/64$ & $1/128$\\
 BJK, stage 2, $\ML$ & 0.170 & 0.153 & 0.129\\
 BJK, full scheme & 0.131 & 0.095 & 0.085\\
 Kuzmin, full scheme & 0.142 & 0.111 & --\\
-SMUAS, full scheme & 0.147 & 0.116 & 0.100\\
+SMUAS, full scheme & 0.147 & 0.116 & 0.088\\
 linear alternative & 0.144 & 0.116 & 0.100\\
 \bottomrule
 \end{tabular}
 \end{table}
-% The h = 1/128 values of the full scheme were computed with the curvature gate; replace once the jump-gate run is available.
 
 \begin{figure}[t]
 \centering
