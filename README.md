@@ -10,6 +10,7 @@ LaTeX sources (and compiled PDFs) of the reports written alongside the galerkit 
 | `convection_diffusion/bjk16_reproduction/` | `bjk16_reproduction.pdf` | reproduction of Barrenechea, John & Knobloch, SINUM 54 (2016), Section 8 |
 | `convection_diffusion/kn23_reproduction/` | `kn23_reproduction.pdf` | SMUAS method of Knobloch, Numer. Algorithms 94 (2023): implementation check, algorithm, reproduction of the results |
 | `convection_diffusion/anisotropic_afc/` | `anisotropic_afc.pdf` | algebraic stabilizations on anisotropic (Shishkin) meshes: accuracy, nonlinear solvers, DMP mesh conditions (galerkit branch `feature/anisotropic-afc`) |
+| `convection_diffusion/variational_time_adaptive/` | `variational_time_adaptive.pdf` | space-time adaptive cGP/dG time discretizations with SUPG and AFC (ParMooN branch `supg-variational-adaptive`): Ahmed & John (2015) Example 1, time-node maximum principle, equal-cost comparison, solutions and meshes |
 | `navier_stokes/3d/numerical_example_3d.tex` | (not built: needs the `siunitx` package) | 3D Navier-Stokes numerical example |
 
 Each reproduction study is self-contained in its own folder (`*.tex`, `tables/`, `figures/`, PDF).
