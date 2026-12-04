@@ -74,7 +74,11 @@ We did not repeat the timings. The solve counts are a machine-independent measur
 
 ### 10. Effectivity of the time indicator
 
-[EFF]
+We agree that one scheme, one tolerance and 13 slabs were too thin. We checked the effectivity on every second to every 30th slab of adaptive runs over the full interval [0, T], for all four schemes and TOLT = 10⁻², 10⁻³ and 10⁻⁴. That gives 7 to 69 checked slabs per run and 460 in total, including all four maxima of the speed. These runs use P₁-SUPG on a fixed mesh with h = 1/64. The results are in the new Figure "effull" and Table "effull".
+
+The referee's observation holds in general. On every checked slab of all twelve runs the indicator is smaller than the error. The effectivity tends to one as TOLT decreases (median 1.00, 0.99, 0.95 and 0.91 at TOLT = 10⁻⁴), which confirms asymptotic exactness along whole runs. For TOLT ≤ 10⁻³ the local error exceeds the indicator by at most 4 % (dG(1)), 8 % (dG(2)), 23 % (cGP(2)) and 39 % (cGP(3)). For TOLT = 10⁻² this factor reaches 2.4 for cGP(3). The underestimation is largest at the maxima of the speed.
+
+We state in the text that TOLT bounds the local error only up to these factors. We also note that the factor θ = 0.8 of the controller affects only the proposed step, not the acceptance test, so it does not cover the gap. We recommend a tolerance in the asymptotic range or an acceptance test with a safety factor, and dG(1) or dG(2) when the local error must be bounded reliably. One point needed correcting. In the earlier Q₂ sweep at the speed maximum the cGP indicators overestimated the error, while here they underestimate it. The sign of the bias for large τ therefore depends on the spatial discretization, and the text now says so.
 
 ## Minor points
 
