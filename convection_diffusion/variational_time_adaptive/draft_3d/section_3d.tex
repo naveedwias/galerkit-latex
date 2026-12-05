@@ -1,0 +1,307 @@
+% ===========================================================================
+% A three-dimensional example: section draft, to be \input into the paper after the
+% two-dimensional results (it uses the macros, labels and references of the paper).
+% Data: ParMooN-2026 branch supg-variational-adaptive, scripts/condor/README_tcd3d.md.
+% ===========================================================================
+\section{A three-dimensional example}\label{sec:3d}
+
+This section applies the space-time adaptive method to a transport problem in three dimensions.
+The problem has a smooth temporal dynamics and a solution with interior layers. We use it to
+separate the spatial from the temporal error, to test the start value after a mesh change of
+\cref{sec:ritz} on unstructured meshes, and to compare adaptive with uniform meshes at equal cost.
+
+\subsection{Problem and reference solution}\label{sec:3d-problem}
+The domain is $\Omega=(0,1)^3$. A species enters through the inlet
+$\Gamma_{\mathrm{in}}=\{0\}\times(\frac58,\frac68)\times(\frac58,\frac68)$ and leaves through the
+outlet $\Gamma_{\mathrm{out}}=\{1\}\times(\frac38,\frac48)\times(\frac48,\frac58)$~\cite{JS09}. The
+convection is $\bb=(1,-\frac14,-\frac18)^T$. It points from the centre of the inlet to the centre of
+the outlet. The diffusion is $\eps=10^{-6}$, and $f=0$. The reaction is $c=1$ in the tube of radius
+$0.1$ around the line $g$ through the two centres and $c=0$ outside of it. At the inlet we prescribe
+\[
+  u_{\mathrm{in}}(t)=\begin{cases}\sin(\pi t/2), & t\in[0,1],\\ 1, & t\in(1,2],\\
+  \sin(\pi(t-1)/2), & t\in(2,3],\end{cases}
+\]
+at the outlet a homogeneous Neumann condition, and $u=0$ on the rest of the boundary. The initial
+value is $u_0=0$ and $T=3$. The geometry is shown in \cref{fig:3d-geometry}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_geometry.png}
+  \caption{Three-dimensional example. Inlet, outlet, the tube of the reaction and the centre of the
+  outlet, on the uniform hexahedral mesh with $h=1/32$.}
+  \label{fig:3d-geometry}
+\end{figure}
+
+No exact solution is known. For $\eps=0$ the problem can be solved along the characteristics. They
+are straight lines parallel to $\bb$, that is, parallel to the axis $g$ of the reaction tube. Each
+point of the inlet has the distance at most $\sqrt2/16\approx0.088<0.1$ from $g$, so $c=1$ along
+every characteristic that starts at the inlet. A characteristic from $(0,y_0,z_0)$ reaches $x=1$ at
+$(1,y_0-\frac14,z_0-\frac18)$. The inlet is thus mapped onto the outlet, and the plume touches no
+Dirichlet boundary. Since $b_1=1$, a particle at $x$ has left the inlet at the time $t-x$. We obtain
+\begin{equation}\label{eq:3d-u0}
+  u^0(t,\mathbf x)=\begin{cases} e^{-x}\,u_{\mathrm{in}}(t-x), &
+  (y+\frac x4,\,z+\frac x8)\in(\frac58,\frac68)^2,\ t\ge x,\\ 0, & \text{otherwise}.\end{cases}
+\end{equation}
+\status{proved} At the centre of the outlet, $u^0=e^{-1}u_{\mathrm{in}}(t-1)$, which is
+$e^{-1}\approx0.368$ on $(2,3)$. We measure the errors against $u^0$. It jumps across the lateral
+surface of the plume. For $\eps>0$ the jump is smoothed over a layer of the width
+$\sqrt{2\eps x}\approx1.4\cdot10^{-3}$. With the area $0.58$ of this surface and the jump $0.37$,
+the $L^2$ difference between $u^0$ and the solution for $\eps=10^{-6}$ is at most about
+$10^{-2}$.\status{plausible, an estimate} The $L^2$ error and the streamline part
+$\sum_K\delta_K\|\bb\cdot\nabla(u^0-u_h)\|_K^2$ of the SUPG norm are well defined, since $\bb$ is
+tangent to the surface of the jump. In the term $\eps|u^0-u_h|_1^2$ we use the gradient of $u^0$
+away from the jump. With $\eps=10^{-6}$ this term is small. Cells cut by the surface of the jump
+are integrated with 512 points, the others with 64.
+\draftnote{Errors of about $10^{-2}$ against $u^0$ are near the difference between $u^0$ and the
+solution for $\eps=10^{-6}$. The finest run (E3) reaches $0.0094$ at $T$.}
+
+\subsection{Adaptivity in three dimensions}\label{sec:3d-method}
+We use $P_2$ on tetrahedra, SUPG with $\delta_K=0.25\,h_K$, and the cGP($k$) and dG($k$)
+discretizations of \cref{sec:slab}. The slab systems are solved by GMRES with a block
+Gauss--Seidel preconditioner whose diagonal blocks are approximated by ILU(0). A sparse LU
+factorization of the block systems does not fit into memory for the meshes of this
+section.\status{checked} On a coarse mesh, GMRES with the relative residual $10^{-10}$ reproduces
+the solutions of the direct solver to ten digits.\status{checked}
+
+The refinement of three-dimensional meshes in our code is restricted. Hanging nodes on hexahedra
+are not supported by the numbering of the degrees of freedom, and the conforming closure on
+tetrahedra fails after the second refinement step.\status{checked} We therefore regenerate the
+mesh at every adaptation with gmsh~\cite{GR09}. The estimator of \cref{sec:space-est} is evaluated
+on the tetrahedra with the same weights. Its jump terms run over the faces, and Neumann faces carry
+the flux $\eps\nabla u_h\cdot\mathbf n$. The cells are marked by the bulk criterion with
+$\theta=0.7$, and the cells with the smallest $1\,\%$ of $\eta^2$ are marked for coarsening. Marked
+cells get half, coarsened cells twice their mean edge length, and the other cells keep it. The
+target size at a vertex is the minimum over its cells, bounded by $h_{\min}$ and $h_{\max}=1/8$.
+gmsh builds the new mesh from this size field. The inlet and the outlet are part of the geometry, so
+that the mesh resolves the change of the boundary condition. The solution and its discrete time
+derivative are transferred to the new nodes by point location in the old mesh, and the start value
+is computed by \eqref{eq:ritz}. Unless stated otherwise, the mesh is adapted after every accepted
+step, there is no stopping tolerance, $h_{\min}=1/96$, $\tau_{\max}=0.3$, $\TOLT=10^{-3}$, and the
+initial mesh is uniform with $h=1/16$. We call this the setting E2.
+
+\subsection{Start value after a mesh change}\label{sec:3d-transfer}
+\Cref{sec:ritz} explains the small steps after a mesh change by a transient. The interpolated start
+value is not consistent with the discrete problem on the new mesh. We measure this by the mismatch
+$\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$ of the discrete time
+derivative at every mesh change. \Cref{fig:3d-transfer} and \cref{tab:3d-transfer} compare the
+interpolation with the start value \eqref{eq:ritz} for cGP(2), dG(2) and cGP(3). Here the mesh is
+adapted every second step with $\tau_{\max}=0.1$, and the local time error is checked on every
+slab as in \cref{sec:effectivity}.
+
+\begin{table}[t]
+\centering
+\caption{Three-dimensional example, start value after a mesh change. Mesh adapted every second
+step, $\tau_{\max}=0.1$, $\TOLT=10^{-3}$. Median of the mismatch of the discrete time derivative,
+accepted steps, median step and median effectivity of the time indicator over all checked
+slabs (first slab after a mesh change, other slabs), and the time-averaged errors.}
+\label{tab:3d-transfer}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Scheme & start value & mismatch & steps & median $\tau$ & effectivity & mean $L^2$ & mean SUPG\\
+\midrule
+cGP(2) & interpolation & 3.0   & 104 & 0.027 & 1.61, 1.41 & 0.0183 & 0.0317\\
+cGP(2) & \eqref{eq:ritz} & 0.079 & 36 & 0.1 & 0.64, 0.62 & 0.0181 & 0.0308\\
+dG(2)  & interpolation & 5.9   & 39  & 0.088 & 0.67, 0.56 & 0.0183 & 0.0309\\
+dG(2)  & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.69, 0.72 & 0.0179 & 0.0305\\
+cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
+  \caption{Start value after a mesh change. Step over $t$, where dots mark the first slab after a
+  change. Mismatch of the discrete time derivative, circles for the interpolation and squares
+  after \eqref{eq:ritz}. Checked local time error against $\tau$. Effectivity of the time
+  indicator, filled for the first slab after a change. SUPG-norm and $L^2$ error against $u^0$.}
+  \label{fig:3d-transfer}
+\end{figure}
+
+The interpolation gives a mismatch of $300$ to $600\,\%$ in the median. The start value
+\eqref{eq:ritz} reduces it to $8\,\%$.\status{checked} The large values near $t=2$ are partly an
+effect of the normalization, since $d_{\mathrm{tr}}$ is small when the inflow is constant. With
+interpolation, cGP(2) needs $104$ steps of the median length $0.027$. Its local time error is
+large on these slabs, and its indicator overestimates it by the factor $1.4$ to $2.1$. With
+\eqref{eq:ritz} the same scheme runs at $\tau_{\max}$ and needs $36$ steps.\status{checked}
+dG(2) sees the same mismatch, but its indicator is based on the jump at $t_{n-1}$ and stays below
+$\TOLT$. It takes $39$ steps with interpolation and $36$ with \eqref{eq:ritz}.\status{checked} The
+errors are the same within $3\,\%$ for all five runs.\status{checked} The start value
+\eqref{eq:ritz} thus changes the cost and not the accuracy, and it removes the disadvantage of
+cGP after a mesh change. We use it in all other runs of this section.
+
+\subsection{Spatial and temporal error}\label{sec:3d-split}
+To separate the two errors we repeat a run with the same sequence of meshes and a much smaller
+$\TOLT$. The repeated run switches to the stored meshes at the same times and hits all time
+instants of the original run. It transfers the solution as the original run does. Repeating a run
+with its own tolerance reproduces it to $10^{-8}$.\status{checked} \Cref{fig:3d-split} and
+\cref{tab:3d-split} show the result for dG(2), $\tau_{\max}=0.3$ and $\TOLT=10^{-4}$ (run A),
+repeated with $\TOLT=10^{-6}$ (run B) and $\TOLT=10^{-5}$ (run C).
+
+\begin{table}[t]
+\centering
+\caption{Spatial and temporal error of dG(2) with $\tau_{\max}=0.3$, $\TOLT=10^{-4}$ (A), and the
+same sequence of meshes with $\TOLT=10^{-6}$ (B) and $10^{-5}$ (C). The differences of the
+solutions are computed on a regular grid of $65^3$ points.}
+\label{tab:3d-split}
+\begin{tabular}{lr}
+\toprule
+steps of A, B, C & 20, 108, 48\\
+$L^2$ and SUPG-norm error at $T$, A and B & 0.0141, 0.0202 (equal to four digits)\\
+error of A over error of B at the steps of A & 0.9994--1.0000 ($L^2$), 0.9973--1.0001 (SUPG)\\
+$\|u_A-u_B\|_{L^2}$ at $T$ & $4.6\cdot10^{-5}$\\
+$\max_t\|u_A-u_B\|_{L^2}/\|u_B\|_{L^2}$ & $4.6\cdot10^{-3}$\\
+$\|u_C-u_B\|_{L^2}$ at $T$ & $6.1\cdot10^{-6}$\\
+sum of the local time errors of A & $8.5\cdot10^{-4}$\\
+effectivity of $\eta_t$, 20 slabs & median 0.80, range $[0.67,1.00]$\\
+largest local time error over $\TOLT$ & 0.87\\
+$\eta$ over the SUPG-norm error ($t>0.2$) & median 5.6, range $[4.9,6.0]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_split.png}
+  \caption{Spatial and temporal error of dG(2). The top row shows the errors of A and B against
+  $u^0$, their ratio at the steps of A, and the spatial estimator over the SUPG-norm error. The
+  bottom row shows the indicator and the checked local time error against $\tau$, the
+  effectivity on every slab, and the time error of A.}
+  \label{fig:3d-split}
+\end{figure}
+
+Run C differs from B by $6\cdot10^{-6}$ at $T$, so B is converged in time.\status{checked} The
+error of A agrees with that of B to $0.3\,\%$ at every step of A. The time error of A at $T$ is
+$4.6\cdot10^{-5}$, that is, $0.3\,\%$ of its $L^2$ error.\status{checked} The error is thus
+spatial, and $\TOLT=10^{-4}$ is smaller than necessary on these meshes. The time error does not
+accumulate. It is of the size of one local error and not of their sum $8.5\cdot10^{-4}$. Errors
+committed early are damped by the reaction and leave through the outlet.\status{checked for the
+sizes, the reason is plausible} The indicator underestimates the local error on $85\,\%$ of the
+slabs, by at most the factor $1/0.67\approx1.5$. Since the controller aims at $0.8\,\TOLT$, every
+local error stays below $\TOLT$.\status{checked} The spatial estimator overestimates the SUPG-norm
+error by the factor $5$ to $6$, which drifts only slowly in time.\status{checked, indicative since
+$u^0$ has a jump}
+
+\subsection{Adaptive and uniform meshes}\label{sec:3d-results}
+Since the error is spatial, the spatial setting decides the accuracy. \Cref{tab:3d-settings} varies
+it for dG(2). With $\tau_{\max}=0.3$ there are only $18$ steps. If the mesh is adapted every second
+step, the size of a cell can be halved at most nine times, and neither the stopping tolerance nor
+$h_{\min}$ changes much.\status{checked} Adapting after every step lets the mesh follow the
+estimator. A stopping tolerance on $\eta/|||u_h|||$ then lets the mesh swing, since coarsening goes
+on after the refinement has stopped (run E0).\status{checked} Without it (E2, E3) the error falls
+with the number of degrees of freedom.
+
+\begin{table}[t]
+\centering
+\caption{dG(2), $\tau_{\max}=0.3$, $\TOLT=10^{-3}$, start value \eqref{eq:ritz}. Uniform meshes and
+adaptive meshes with different spatial settings. Largest number of degrees of freedom, their sum
+over the steps, errors at $T$ and averaged over $(0,T)$, and the wall time.}
+\label{tab:3d-settings}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Run & adapt every & $h_{\min}$ & max dofs & sum of dofs & $L^2(T)$ & mean $L^2$ & mean SUPG & wall (s)\\
+\midrule
+uniform $h=1/32$ & -- & -- & 168\,916 & $6.08\cdot10^{6}$ & 0.0168 & 0.0220 & 0.0344 & 756\\
+S0 (stop at 2.3) & 2 & 1/64 & 25\,971 & $2.52\cdot10^{5}$ & 0.0144 & 0.0206 & 0.0364 & 41\\
+E0 (stop at 2.3) & 1 & 1/64 & 26\,838 & $2.75\cdot10^{5}$ & 0.0158 & 0.0185 & 0.0318 & 85\\
+E1 (stop at 1.8) & 1 & 1/96 & 52\,863 & $4.24\cdot10^{5}$ & 0.0126 & 0.0161 & 0.0277 & 213\\
+E2 & 1 & 1/96 & 59\,083 & $4.74\cdot10^{5}$ & 0.0117 & 0.0159 & 0.0277 & 262\\
+E3 ($\theta=0.8$) & 1 & 1/128 & 170\,274 & $9.76\cdot10^{5}$ & 0.0094 & 0.0137 & 0.0238 & 1335\\
+\bottomrule
+\end{tabular}}
+\end{table}
+\draftnote{The uniform run in \cref{tab:3d-settings} used $\tau_{\max}=0.1$. It is being repeated
+with $\tau_{\max}=0.3$ (run T2), together with $h=1/16$ and dG(1).}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/ex3d_err_dofs.png}
+  \caption{dG(2), time-averaged $L^2$ and SUPG-norm error against the largest number of degrees of
+  freedom. Squares mark uniform and circles adaptive meshes. The dotted line has the slope of
+  $h^{1/2}$.}
+  \label{fig:3d-err-dofs}
+\end{figure}
+
+The time-averaged errors decrease like $N^{-0.14}$, about $h^{0.43}$
+(\cref{fig:3d-err-dofs}).\status{checked} This is close to $h^{1/2}$, the rate of a discrete
+solution that smears a jump over one cell.\status{plausible} The adaptive run E2 has a $28\,\%$
+smaller time-averaged $L^2$ error than the uniform mesh with $h=1/32$, with a third of its degrees
+of freedom and $8\,\%$ of their sum over the steps. E3 has the same number of degrees of freedom as
+the uniform mesh and a $38\,\%$ smaller error.\status{checked} Its wall time is larger, since each of
+its $18$ mesh changes calls gmsh, locates $1.7\cdot10^5$ points and solves \eqref{eq:ritz} on the new
+mesh.\status{checked}
+
+\Cref{fig:3d-mesh} shows the adaptive mesh of E2. The refinement follows the front of the plume
+until $t\approx1$ and then covers the whole plume and the outlet. Away from the plume the mesh
+stays at $h_{\max}$. On the cross section the plume keeps the square shape of the inlet with a
+sharp edge.\status{checked in the figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_mesh_dg2.png}
+  \caption{dG(2), setting E2. The left column shows $u_h$ on the plane through the inlet and the
+  outlet with the cut of the mesh, the middle column the cut of the mesh coloured by the mean
+  edge length, and the right column $u_h$ on the cross section $x=0.5$. The rows show
+  $t=0.51$, $1.11$, $2.01$ and $3$.}
+  \label{fig:3d-mesh}
+\end{figure}
+
+\subsection{Comparison of the time discretizations}\label{sec:3d-schemes}
+\Cref{tab:3d-schemes} and \cref{fig:3d-schemes} compare the four schemes with the setting E2. The
+local time error is checked on every slab.
+
+\begin{table}[t]
+\centering
+\caption{Setting E2 for the four schemes, $\TOLT=10^{-3}$. Steps, median step, largest number of
+degrees of freedom, errors, and median and minimum of the effectivity of the time indicator over
+all slabs except the first. The wall time includes the check of every slab.}
+\label{tab:3d-schemes}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Scheme & steps & median $\tau$ & max dofs & $L^2(T)$ & mean $L^2$ & mean SUPG & effectivity & wall (s)\\
+\midrule
+dG(1)  & 19 & 0.175 & 64\,519 & 0.0115 & 0.0154 & 0.0265 & 0.93, 0.73 & 875\\
+dG(2)  & 18 & 0.192 & 59\,083 & 0.0117 & 0.0159 & 0.0277 & 0.77, 0.56 & 842\\
+cGP(2) & 18 & 0.192 & 60\,733 & 0.0115 & 0.0158 & 0.0275 & 0.74, 0.49 & 897\\
+cGP(3) & 18 & 0.192 & 60\,733 & 0.0116 & 0.0158 & 0.0272 & 0.56, 0.39 & 1010\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_schemes.png}
+  \caption{Setting E2 for the four schemes. Step over $t$, mismatch of the start value, checked
+  local time error against $\tau$, effectivity of the time indicator, and the errors against
+  $u^0$.}
+  \label{fig:3d-schemes}
+\end{figure}
+
+The four schemes give the same errors within $3\,\%$.\status{checked} At $\TOLT=10^{-3}$ the number
+of steps is fixed by the start, where the step doubles from $10^{-3}$, and by $\tau_{\max}$. The
+order of the scheme therefore does not matter here. The effectivity of the indicator decreases with
+the order. It is close to one for dG(1) and as small as $0.39$ for cGP(3).\status{checked} The same
+ordering was observed in two dimensions (\cref{sec:effectivity}).
+\draftnote{Order comparison at $\TOLT=10^{-4}$ with the setting E2 (run T1, four schemes, check of
+every slab) to be added. With the earlier setting (remeshing every second step, stopping tolerance
+2.3, $h_{\min}=1/64$) $\TOLT=10^{-4}$ gave 44, 26, 20 and 19 steps for dG(1), cGP(2), dG(2) and
+cGP(3).}
+
+\subsection{Summary of the three-dimensional results}\label{sec:3d-summary}
+\begin{itemize}
+\item The interpolated start value after a mesh change is inconsistent with the discrete problem.
+  The start value \eqref{eq:ritz} reduces the mismatch of its time derivative from $300$--$600\,\%$
+  to $8\,\%$ and the steps of cGP(2) from $104$ to $36$ at the same accuracy.
+\item On the adaptive meshes the error is spatial. The time error of dG(2) at $\TOLT=10^{-4}$ is
+  $0.3\,\%$ of the total error, and it does not accumulate over the steps.
+\item The time indicator underestimates the local time error by up to the factor $1.5$ for dG(2)
+  and $2.6$ for cGP(3), and it is nearly exact for dG(1).
+\item Adapting the mesh after every step gives a $28$ to $38\,\%$ smaller error than the uniform
+  mesh with $h=1/32$ at a third of its or the same number of degrees of freedom. The error decreases
+  like $h^{1/2}$, as for a smeared jump.
+\item The mesh changes are not free in three dimensions. For large meshes the remeshing, the
+  transfer and the solve of \eqref{eq:ritz} dominate the wall time.
+\end{itemize}
