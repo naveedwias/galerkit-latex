@@ -203,7 +203,8 @@ over the steps, errors at $T$ and averaged over $(0,T)$, and the wall time.}
 \toprule
 Run & adapt every & $h_{\min}$ & max dofs & sum of dofs & $L^2(T)$ & mean $L^2$ & mean SUPG & wall (s)\\
 \midrule
-uniform $h=1/32$ & -- & -- & 168\,916 & $6.08\cdot10^{6}$ & 0.0168 & 0.0220 & 0.0344 & 756\\
+uniform $h=1/16$ & -- & -- & 25\,971 & $4.67\cdot10^{5}$ & 0.0232 & 0.0311 & 0.0470 & 28\\
+uniform $h=1/32$ & -- & -- & 168\,916 & $3.04\cdot10^{6}$ & 0.0168 & 0.0223 & 0.0346 & 670\\
 S0 (stop at 2.3) & 2 & 1/64 & 25\,971 & $2.52\cdot10^{5}$ & 0.0144 & 0.0206 & 0.0364 & 41\\
 E0 (stop at 2.3) & 1 & 1/64 & 26\,838 & $2.75\cdot10^{5}$ & 0.0158 & 0.0185 & 0.0318 & 85\\
 E1 (stop at 1.8) & 1 & 1/96 & 52\,863 & $4.24\cdot10^{5}$ & 0.0126 & 0.0161 & 0.0277 & 213\\
@@ -212,8 +213,6 @@ E3 ($\theta=0.8$) & 1 & 1/128 & 170\,274 & $9.76\cdot10^{5}$ & 0.0094 & 0.0137 &
 \bottomrule
 \end{tabular}}
 \end{table}
-\draftnote{The uniform run in \cref{tab:3d-settings} used $\tau_{\max}=0.1$. It is being repeated
-with $\tau_{\max}=0.3$ (run T2), together with $h=1/16$ and dG(1).}
 
 \begin{figure}[t]
   \centering
@@ -226,10 +225,12 @@ with $\tau_{\max}=0.3$ (run T2), together with $h=1/16$ and dG(1).}
 
 The time-averaged errors decrease like $N^{-0.14}$, about $h^{0.43}$
 (\cref{fig:3d-err-dofs}).\status{checked} This is close to $h^{1/2}$, the rate of a discrete
-solution that smears a jump over one cell.\status{plausible} The adaptive run E2 has a $28\,\%$
+solution that smears a jump over one cell.\status{plausible} The adaptive run E2 has a $29\,\%$
 smaller time-averaged $L^2$ error than the uniform mesh with $h=1/32$, with a third of its degrees
-of freedom and $8\,\%$ of their sum over the steps. E3 has the same number of degrees of freedom as
-the uniform mesh and a $38\,\%$ smaller error.\status{checked} Its wall time is larger, since each of
+of freedom and $16\,\%$ of their sum over the steps. E3 has the same number of degrees of freedom
+as the uniform mesh, a third of their sum and a $39\,\%$ smaller error.\status{checked} The
+uniform meshes give the same errors with dG(1) and dG(2), and the adaptive runs E2 with dG(1) and
+dG(2) are reproduced by the scripts of the repository.\status{checked} Its wall time is larger, since each of
 its $18$ mesh changes calls gmsh, locates $1.7\cdot10^5$ points and solves \eqref{eq:ritz} on the new
 mesh.\status{checked}
 
@@ -285,10 +286,42 @@ of steps is fixed by the start, where the step doubles from $10^{-3}$, and by $\
 order of the scheme therefore does not matter here. The effectivity of the indicator decreases with
 the order. It is close to one for dG(1) and as small as $0.39$ for cGP(3).\status{checked} The same
 ordering was observed in two dimensions (\cref{sec:effectivity}).
-\draftnote{Order comparison at $\TOLT=10^{-4}$ with the setting E2 (run T1, four schemes, check of
-every slab) to be added. With the earlier setting (remeshing every second step, stopping tolerance
-2.3, $h_{\min}=1/64$) $\TOLT=10^{-4}$ gave 44, 26, 20 and 19 steps for dG(1), cGP(2), dG(2) and
-cGP(3).}
+With $\TOLT=10^{-4}$ the order matters (\cref{tab:3d-schemes-4}, \cref{fig:3d-schemes-4}). dG(1)
+needs $44$ steps, cGP(2) $33$, cGP(3) $23$ and dG(2) $21$, at the same errors within
+$2\,\%$.\status{checked} Compared with $\TOLT=10^{-3}$ the time-averaged errors are about
+$9\,\%$ smaller for all schemes. This is not the time error, which is $0.3\,\%$ of the total
+(\cref{sec:3d-split}). With more steps the mesh is adapted more often and follows the plume more
+closely.\status{plausible} The effectivity of the indicator again falls with the order, from
+$0.96$ for dG(1) to $0.47$ for cGP(3) in the median. The cGP schemes need more steps than dG(2)
+and underestimate their local time error the most. Among the four schemes, dG(2) is the most
+efficient here, and dG(1) has the most reliable indicator.\status{checked}
+
+\begin{table}[t]
+\centering
+\caption{Setting E2 for the four schemes, $\TOLT=10^{-4}$. Steps (rejected), median step, errors,
+and median and minimum of the effectivity over all slabs except the first. The wall time includes
+the check of every slab.}
+\label{tab:3d-schemes-4}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Scheme & steps & median $\tau$ & $L^2(T)$ & mean $L^2$ & mean SUPG & effectivity & wall (s)\\
+\midrule
+dG(1)  & 44 (1) & 0.068 & 0.0114 & 0.0143 & 0.0241 & 0.96, 0.77 & 2540\\
+dG(2)  & 21 (0) & 0.146 & 0.0113 & 0.0145 & 0.0248 & 0.75, 0.57 & 1186\\
+cGP(2) & 33 (0) & 0.097 & 0.0112 & 0.0143 & 0.0241 & 0.53, 0.49 & 2190\\
+cGP(3) & 23 (0) & 0.155 & 0.0112 & 0.0145 & 0.0248 & 0.47, 0.39 & 1611\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ex3d_schemes_tol1e-4.png}
+  \caption{Setting E2 for the four schemes with $\TOLT=10^{-4}$. Step over $t$, mismatch of the
+  start value, checked local time error against $\tau$, effectivity of the time indicator, and
+  the errors against $u^0$.}
+  \label{fig:3d-schemes-4}
+\end{figure}
 
 \subsection{Summary of the three-dimensional results}\label{sec:3d-summary}
 \begin{itemize}
@@ -297,9 +330,11 @@ cGP(3).}
   to $8\,\%$ and the steps of cGP(2) from $104$ to $36$ at the same accuracy.
 \item On the adaptive meshes the error is spatial. The time error of dG(2) at $\TOLT=10^{-4}$ is
   $0.3\,\%$ of the total error, and it does not accumulate over the steps.
-\item The time indicator underestimates the local time error by up to the factor $1.5$ for dG(2)
+\item The time indicator underestimates the local time error by up to the factor $1.8$ for dG(2)
   and $2.6$ for cGP(3), and it is nearly exact for dG(1).
-\item Adapting the mesh after every step gives a $28$ to $38\,\%$ smaller error than the uniform
+\item With $\TOLT=10^{-4}$ the schemes need $44$ (dG(1)), $33$ (cGP(2)), $23$ (cGP(3)) and $21$
+  (dG(2)) steps at the same errors. dG(2) is the most efficient scheme here.
+\item Adapting the mesh after every step gives a $29$ to $39\,\%$ smaller error than the uniform
   mesh with $h=1/32$ at a third of its or the same number of degrees of freedom. The error decreases
   like $h^{1/2}$, as for a smeared jump.
 \item The mesh changes are not free in three dimensions. For large meshes the remeshing, the
