@@ -978,6 +978,20 @@ The measured exponents agree with this prediction (\cref{fig:timestudy,tab:times
 error at $T$, and an estimate of that error requires duality~\cite{BBBK} or global error
 estimation~\cite{LV07}.
 
+\begin{remark}[The exponents of \cref{tab:timestudy}]
+\new{The indicator $r_n$ behaves like the local $L^2(L^2)$ error, $r_n\approx C\tau^{k+1}$. Since the
+controller keeps $r_n\approx\TOLT$, we get $\tau\sim\TOLT^{1/(k+1)}$ and $N\sim\TOLT^{-1/(k+1)}$, that
+is, $p=k+1$. At the time nodes both families superconverge, with $q=2k+1$ for dG($k$) and $q=2k$ for
+cGP($k$)~\cite{EJT85,AM15}. Hence the error at $T$ behaves like
+$\tau^q\sim\TOLT^{\,q/(k+1)}$. For dG(1), for example, $\tau\sim\TOLT^{1/2}$ and the nodal error is of
+order three, which gives $a=\frac32$. In the same way we get $a=\frac53$ for dG(2), $\frac43$ for
+cGP(2) and $\frac32$ for cGP(3). Since $q>k+1$, the error at $T$ decreases faster than
+$\TOLT$.\status{proved, given the nodal orders} For adaptive steps the argument assumes that the
+profile of the step keeps its shape as $\TOLT$ changes, so that only its scale follows
+$\TOLT^{1/(k+1)}$.\status{plausible} The larger $p=4.68$ of cGP(3) comes from the run with
+$\TOLT=10^{-4}$, which takes only 58 steps and is still pre-asymptotic.\status{checked}}
+\end{remark}
+
 \subsection{Spatial adaptivity and the remeshing transient}\label{sec:hump}
 \paragraph{Hump with a layer of fixed width.}
 Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
