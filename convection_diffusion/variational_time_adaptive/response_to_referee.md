@@ -11,7 +11,7 @@ Two corrections go beyond the requests and we want to state them plainly.
 
 ### 1. TOL and the accumulated indicator
 
-We agree with the referee's analysis. The revised Section "Time error at the final time" now gives the heuristic error ∼ TOL^{q/(k+1)} with the nodal order q, as equation (tolexp). Over the last two decades of TOL the measured exponents are 1.50, 1.66, 1.33 and 1.47 against the predictions 1.50, 1.67, 1.33 and 1.50. They are listed in the revised table next to the exponents p of the step counts (2.01, 3.11, 3.09, 4.68 against k+1). We state that cGP(3) is still pre-asymptotic at TOL = 10⁻⁴ with 58 steps, and we restrict all rate statements to the asymptotic range. The exponents of the reproduction of Ahmed and John are now marked as pre-asymptotic.
+We agree with the referee's analysis. The revised Section "Time error at the final time" now gives the heuristic error ∼ TOL^{q/(k+1)} with the nodal order q, as equation (tolexp). Over the last two decades of TOL the measured exponents are 1.50, 1.66, 1.33 and 1.47 against the predictions 1.50, 1.67, 1.33 and 1.50. They are listed in the revised table next to the exponents p of the step counts (2.01, 3.11, 3.09, 4.68 against k+1). We state that cGP(3) is still pre-asymptotic at TOL = 10⁻⁴ with 58 steps, and we restrict all rate statements to the asymptotic range. The exponents of the fixed-mesh runs (Section "Time steps on a fixed mesh") are now marked as pre-asymptotic.
 
 We removed the accumulated indicator as an error measure. The text now states that TOL is a local control parameter for the slab error in L²(Iₙ;L²(Ω)) and that Σrₙ = c·N·TOL with c ∈ [0.28, 0.64] for TOL ≤ 10⁻⁴. It therefore carries no information beyond the number of steps. The right panel of the figure now shows the error against TOL with the predicted slopes instead of Σrₙ.
 
@@ -78,7 +78,7 @@ We agree that one scheme, one tolerance and 13 slabs were too thin. We checked t
 
 The referee's observation holds in general. On every checked slab of all twelve runs the indicator is smaller than the error. The effectivity tends to one as TOLT decreases (median 1.00, 0.99, 0.95 and 0.91 at TOLT = 10⁻⁴), which confirms asymptotic exactness along whole runs. For TOLT ≤ 10⁻³ the local error exceeds the indicator by at most 4 % (dG(1)), 8 % (dG(2)), 23 % (cGP(2)) and 39 % (cGP(3)). For TOLT = 10⁻² this factor reaches 2.4 for cGP(3). The underestimation is largest at the maxima of the speed.
 
-We state in the text that TOLT bounds the local error only up to these factors. We also note that the factor θ = 0.8 of the controller affects only the proposed step, not the acceptance test, so it does not cover the gap. We recommend a tolerance in the asymptotic range or an acceptance test with a safety factor, and dG(1) or dG(2) when the local error must be bounded reliably. One point needed correcting. In the earlier Q₂ sweep at the speed maximum the cGP indicators overestimated the error, while here they underestimate it. The sign of the bias for large τ therefore depends on the spatial discretization, and the text now says so.
+We state in the text that TOLT bounds the local error only up to these factors. We also note that the factor θ = 0.8 of the controller affects only the proposed step, not the acceptance test, so it does not cover the gap. We recommend a tolerance in the asymptotic range or an acceptance test with a safety factor, and dG(1) or dG(2) when the local error must be bounded reliably. We also repeated the single-slab sweep with P₁ on the same mesh (Table "eff", Figure "eff"), so that all effectivity results use the spatial discretization of the rest of the paper. At the maximum of the speed all four indicators underestimate for large τ, by at most a factor 1/0.75, and the effectivity lies between 0.98 and 1.00 from τ = 5·10⁻⁴ on. The single slabs and the whole runs therefore agree. The earlier Q₂ sweep, in which the cGP indicators overestimated the error at large τ, has been removed.
 
 ## Minor points
 
@@ -93,7 +93,7 @@ We state in the text that TOLT bounds the local error only up to these factors. 
 
 ## Points carried over from the first report
 
-- The step-count gap to Ahmed and John (2015) is unchanged. We now mark the exponents of that comparison as pre-asymptotic and refer to the time study for the asymptotic values p = k+1.
+- We removed the comparison of step counts with Ahmed and John (2015). Section "Time steps on a fixed mesh" now reports our runs only. Its exponents are marked as pre-asymptotic, and we refer to the time study for the asymptotic values p = k+1.
 - The conditions (T1) and (T2) are checked numerically for k ≤ 3, and the homogeneity proposition is still marked as unproved for some limiters. Both remain on our list of open items.
 - Mass. On the identical mesh the mass changes by −0.04 % for AFC and −0.07 % for SUPG with dG(1), through the boundary of the square. The gain of +1.6 % of SUPG in the adaptive run therefore comes from the interpolation after mesh changes. The loss of −0.15 % of AFC in the adaptive run is not explained by the conservative transfer, which changes the mass by only 6·10⁻⁵ relative to it. We have not found its cause and mark it as open in the text.
 - The Ritz damping ω = 0.1 and the speed-up are now given with solve counts.

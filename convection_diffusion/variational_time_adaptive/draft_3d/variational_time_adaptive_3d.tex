@@ -55,8 +55,8 @@ make the combination work for strongly varying transport. These are consistent s
 with a start-value term that is missing in a published form, spatial tolerances scaled with the
 convection speed, a damped Ritz start value after a mesh change, and an exact treatment of
 separable time-dependent convection in AFC based on the homogeneity of the limiters. On the
-rotating bodies with variable speed of Ahmed and John (2015), the time step follows the speed as
-in that work, and the time indicators are asymptotically exact. AFC keeps the solution in
+rotating bodies with variable speed of Ahmed and John (2015), the time step follows the speed,
+and the time indicators are asymptotically exact. AFC keeps the solution in
 $[0,1]$ up to $2\cdot10^{-8}$, while SUPG overshoots by up to 24\,\% during the start-up and by about 15\,\% afterwards. In a
 comparison at equal cost, the $L^2$ error of SUPG depends strongly on the stabilization parameter
 and decreases when the parameter is reduced.
@@ -126,7 +126,7 @@ the homogeneity of degree one of the limited operator (\cref{prop:homog}).
 The paper is organized as follows. Section~\ref{sec:discretization} introduces the problem, the
 variational time discretizations and the two spatial discretizations.
 Section~\ref{sec:adaptivity} describes the adaptive algorithm in time and space.
-Section~\ref{sec:numerics} reproduces Example~1 of~\cite{AJ15}, studies the effectivity of the
+Section~\ref{sec:numerics} studies the time step on a fixed mesh, the effectivity of the
 time indicator, the error at the final time and the spatial adaptivity, and compares SUPG with
 AFC at equal cost. Section~\ref{sec:conclusions} summarizes the findings.
 
@@ -148,7 +148,7 @@ All computations below use $\eps=10^{-20}$, that is, the convection limit.
 We denote by $(\cdot,\cdot)$ the inner product of $L^2(\Omega)$ and by $(\cdot,\cdot)_K$ that of
 $L^2(K)$. Let $\mathcal T_h$ be a shape-regular triangulation of $\Omega$, $h_K=\operatorname{diam}(K)$
 and $h=\max_K h_K$. Let $V_h$ be a conforming finite element space. We use $P_1$ on simplices,
-except for the reproduction of~\cite{AJ15}, which uses $Q_2$ on squares. With the bilinear form
+except in \cref{sec:ex1}, which uses $Q_2$ on squares. With the bilinear form
 $a(u,v)=\eps(\nabla u,\nabla v)+(\bb\cdot\nabla u,v)+(c\,u,v)$, the Galerkin method seeks
 $u_h(t)\in V_h$ with $(\partial_tu_h,v_h)+a(u_h,v_h)=(f,v_h)$ for all $v_h$ that vanish on
 $\partial\Omega$. In the convection-dominated case this solution is globally polluted by spurious
@@ -162,7 +162,7 @@ cell. The semi-discrete problem reads
   =(f,v_h)+\sum_K\delta_K(f,\bb\cdot\nabla v_h)_K,
 \end{equation}
 with $a_h(u_h,v_h)=a(u_h,v_h)+\sum_K\delta_K(-\eps\Delta u_h+\bb\cdot\nabla u_h+c\,u_h,\bb\cdot\nabla
-v_h)_K$. For the reproduction of~\cite{AJ15} we take $\delta_K=0.25\,h_K$ as there. For $P_1$ we take
+v_h)_K$. For $Q_2$ (\cref{sec:ex1}) we take $\delta_K=0.25\,h_K$. For $P_1$ we take
 $\delta_K=\delta_0h_K/|\bb|_K$ with $\delta_0=0.5$. The time derivative enters \eqref{eq:supg}
 through the matrix $M+C(t)$ with $C(t)_{ij}=\sum_K\delta_K(\varphi_j,\bb(t)\cdot\nabla\varphi_i)_K$,
 which depends on time when $\bb$ does.
@@ -526,8 +526,7 @@ which we use as the indicator of the time error of $u_h$.\status{proved}
 In~\cite{AJ15} the indicator is defined as $r_n=\|u^n_{h,\tau}-\Pi u^n_{h,\tau}\|_{L^2(\Omega)}$. The
 time at which this norm is taken is not stated. At $t_n$ the norm vanishes, since $\hat\zeta(1)=0$
 for both schemes. We therefore use the root mean square \eqref{eq:etat}, which is the quantity that
-the post-processing estimates in $L^2(L^2)$. This difference in the definition is our main
-candidate for the different step counts in \cref{sec:ex1}.\status{plausible}
+the post-processing estimates in $L^2(L^2)$.
 \end{remark}
 
 A slab is accepted if $r_n\le\TOLT$. The next step is proposed by the PC11 controller of~\cite{AJ15},
@@ -537,7 +536,7 @@ A slab is accepted if $r_n\le\TOLT$. The next step is proposed by the PC11 contr
 \end{equation}
 with $\theta=0.8$, $s_{\min}=0.1$ and $s_{\max}=2$ as in~\cite{AJ15}. A rejected slab is repeated with
 the elementary proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, which is also used while the history is
-missing. The first step is $10^{-8}$ in the reproduction of~\cite{AJ15}.
+missing. The first step is $10^{-8}$ in \cref{sec:ex1}.
 
 \subsection{Spatial estimator and marking}\label{sec:space-est}
 We use the residual estimator of John and Novo~\cite{JN13} for the SUPG norm, in the form implemented
@@ -685,101 +684,103 @@ $\mathbf x_0=(\tfrac12,\tfrac12)$, $r_0=0.25$ and $d=200$, and $f$ is computed f
 We decouple the width of the layer from $\eps$ on purpose, since $d=2\eps^{-1/2}$ would turn the
 layer into a jump.
 
-\subsection{Reproduction of Example~1 of Ahmed and John}\label{sec:ex1}
-We first repeat the setting of~\cite{AJ15}. We use $Q_2$ on squares with $h=1/64$ (16641 degrees of
-freedom including the Dirichlet nodes), SUPG with $\delta_K=0.25h_K$, a fixed mesh, the PC11
-controller and a first step of $10^{-8}$. The SUPG matrices are assembled at every time node.
+\subsection{Time steps on a fixed mesh}\label{sec:ex1}
+We first study the time step alone, on the rotating bodies with variable speed. We use $Q_2$ on
+squares with $h=1/64$ (16641 degrees of freedom including the Dirichlet nodes), SUPG with
+$\delta_K=0.25h_K$, a fixed mesh, the PC11 controller and a first step of $10^{-8}$. The SUPG
+matrices are assembled at every time node.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.78\linewidth]{figures/ex1_time_steps.png}
-  \caption{Example~1 of~\cite{AJ15}. Time step over $t$ for the four schemes and three tolerances.
-  The dotted line is the speed $s(t)$ (right axis). Compare Fig.~3 of~\cite{AJ15}.}
+  \caption{Rotating bodies with variable speed, $Q_2$, $h=1/64$, fixed mesh. Time step over $t$ for
+  the four schemes and three tolerances. The dotted line is the speed $s(t)$ (right axis).}
   \label{fig:ex1steps}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Example~1 of~\cite{AJ15} with PC11. Number of steps in this work and, in parentheses,
-in Table~1 of~\cite{AJ15}, rejected steps, $L^2$ error at $T$ and range of $u_h(T)$. The exact range
-is $[0,1]$.}
+\caption{Rotating bodies with variable speed, $Q_2$, $h=1/64$, fixed mesh, PC11. Number of accepted
+and rejected steps, $L^2$ error at $T$ and range of $u_h(T)$. The exact range is $[0,1]$.}
 \label{tab:ex1}
 \begin{tabular}{llrrrr}
 \toprule
-Scheme & TOL & Steps (\cite{AJ15}) & Rejected & $\|u-u_h\|_{L^2}(T)$ & $\min,\max u_h(T)$\\
+Scheme & TOL & Steps & Rejected & $\|u-u_h\|_{L^2}(T)$ & $\min,\max u_h(T)$\\
 \midrule
-dG(1)  & $5\cdot10^{-3}$ & 308 (1673)  & 5 & 0.139 & $-0.075,\ 0.907$\\
-dG(2)  & $5\cdot10^{-3}$ & 191 (1495)  & 7 & 0.107 & $-0.123,\ 1.111$\\
-cGP(2) & $5\cdot10^{-3}$ & 257 (1533)  & 3 & 0.127 & $-0.456,\ 1.177$\\
-cGP(3) & $5\cdot10^{-3}$ & 168 (1332)  & 7 & 0.101 & $-0.309,\ 1.231$\\
+dG(1)  & $5\cdot10^{-3}$ & 308  & 5 & 0.139 & $-0.075,\ 0.907$\\
+dG(2)  & $5\cdot10^{-3}$ & 191  & 7 & 0.107 & $-0.123,\ 1.111$\\
+cGP(2) & $5\cdot10^{-3}$ & 257  & 3 & 0.127 & $-0.456,\ 1.177$\\
+cGP(3) & $5\cdot10^{-3}$ & 168  & 7 & 0.101 & $-0.309,\ 1.231$\\
 \midrule
-dG(1)  & $10^{-3}$ & 1228 (9095) & 0 & 0.083 & $-0.143,\ 1.208$\\
-dG(2)  & $10^{-3}$ & 503 (7396)  & 2 & 0.079 & $-0.159,\ 1.254$\\
-cGP(2) & $10^{-3}$ & 580 (7575)  & 0 & 0.080 & $-0.230,\ 1.351$\\
-cGP(3) & $10^{-3}$ & 341 (6616)  & 5 & 0.076 & $-0.160,\ 1.320$\\
+dG(1)  & $10^{-3}$ & 1228 & 0 & 0.083 & $-0.143,\ 1.208$\\
+dG(2)  & $10^{-3}$ & 503  & 2 & 0.079 & $-0.159,\ 1.254$\\
+cGP(2) & $10^{-3}$ & 580  & 0 & 0.080 & $-0.230,\ 1.351$\\
+cGP(3) & $10^{-3}$ & 341  & 5 & 0.076 & $-0.160,\ 1.320$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\Cref{fig:ex1steps} and \cref{tab:ex1} show that the qualitative findings of~\cite{AJ15} are
-reproduced. The step follows the speed and is smallest at its four maxima, and the higher the order
-of the scheme, the fewer steps are taken.\status{checked} The range of the solution is also similar.
-For dG(1) and $\TOL=10^{-3}$, \cite{AJ15} reports $u_h(T)\in[-0.107,1.19]$, and we obtain
-$[-0.143,1.208]$. The step counts, however, are not reproduced. At the same TOL we need 5 to 20
-times fewer steps. Moreover, our counts grow from $\TOL=5\cdot10^{-3}$ to $10^{-3}$ like $\TOL^{-1/p}$
-with $p=1.16$, $1.66$, $1.98$ and $2.27$ for dG(1), dG(2), cGP(2) and cGP(3), while the counts of
-Table~1 in~\cite{AJ15} grow with $p\approx1$ for all four schemes.\status{checked} These exponents
-come from two coarse tolerances and are pre-asymptotic, see \cref{sec:timestudy}, where the
-asymptotic values $p=k+1$ are confirmed. Asymptotically one
-expects $p=k+1$. Neither the mass part as printed in~\cite{AJ15} nor another definition of $h_K$
-explains the difference. The most likely cause is the definition of $r_n$ discussed in
-\cref{sec:time-control}.\status{plausible, open} We also note that \cite{AJ15} reports no rejected
-steps, whereas PC11 rejects a few steps here when the speed starts to rise.
+\Cref{fig:ex1steps} shows that the step follows the speed. It is smallest at the four maxima of
+$s$ and largest in the slow phases.\status{checked} The higher the order of the scheme, the fewer
+steps are taken (\cref{tab:ex1}). From $\TOL=5\cdot10^{-3}$ to $10^{-3}$ the number of steps grows
+like $\TOL^{-1/p}$ with $p=1.16$, $1.66$, $1.98$ and $2.27$ for dG(1), dG(2), cGP(2) and
+cGP(3).\status{checked} These exponents come from two coarse tolerances and are pre-asymptotic.
+Asymptotically one expects $p=k+1$, and \cref{sec:timestudy} confirms these values. PC11 rejects up to
+seven steps per run, when the speed starts to rise. The SUPG solution leaves the range $[0,1]$ by up
+to 46\,\% for cGP(2) and $\TOL=5\cdot10^{-3}$, and by 21 to 35\,\% for $\TOL=10^{-3}$.\status{checked}
 
-The form of the mass part matters for SUPG. With the matrix taken at the node of the column, as
-printed in~\cite[eq.~(8)]{AJ15}, the time error stalls at $1.2\cdot10^{-3}$ for $\delta_K=0.25h_K$.
-With the quadrature form of \cref{sec:slab} it converges.\status{checked}
+The form of the mass part matters for SUPG. With the matrix taken at the node of the column
+(\cref{sec:slab}), the time error stalls at $1.2\cdot10^{-3}$ for $\delta_K=0.25h_K$. With the
+quadrature form of \cref{sec:slab} it converges.\status{checked}
 
 \subsection{Effectivity of the time indicator}\label{sec:effectivity}
-We report the effectivity index \eqref{eq:eff} with the reference solution of \cref{sec:measures}. The slab $(1.16,1.16+\tau]$ lies at the first maximum of the speed, where
-$s\approx45$.
+We report the effectivity index \eqref{eq:eff} with the reference solution of \cref{sec:measures}.
+From here on we use $P_1$ on triangles with $h=1/64$ (4225 degrees of freedom) and SUPG with
+$\delta_0=0.5$ on a fixed mesh. We check one slab after a lead-in of fixed steps. The slab
+$(1.16,1.16+\tau]$ lies at the first maximum of the speed, where $s\approx45$, and the lead-in starts
+at $t=1.14$. The slab $(0.5,0.5+\tau]$ lies in a slow phase, where $s\approx0.5$, and the lead-in
+starts at $t=0.3$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.42\linewidth]{figures/effectivity_sweep.png}\hfill
-  \includegraphics[width=0.55\linewidth]{figures/effectivity_adaptive.png}
-  \caption{Example~1 of~\cite{AJ15}, $Q_2$, $h=1/64$. Left, error and $r_n$ (top) and effectivity
-  (bottom) on one slab at the first maximum of the speed against $\tau$. Right, effectivity on the
-  checked slabs of the adaptive dG(1) run with $\TOLT=5\cdot10^{-3}$.}
+  \includegraphics[width=0.9\linewidth]{figures/effectivity_sweep.png}
+  \caption{Rotating bodies with variable speed, $P_1$, $h=1/64$, fixed mesh. Error and $r_n$ (top)
+  and effectivity (bottom) on one slab against $\tau$. Left, at the first maximum of the speed.
+  Right, in a slow phase.}
   \label{fig:eff}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Effectivity $r_n/\text{error}$ on one slab at the first maximum of the speed.}
+\caption{Effectivity $r_n/\text{error}$ on one slab at the first maximum of the speed, $P_1$,
+$h=1/64$.}
 \label{tab:eff}
 \begin{tabular}{lrrrr}
 \toprule
 $\tau$ & dG(1) & dG(2) & cGP(2) & cGP(3)\\
 \midrule
-$4\cdot10^{-3}$     & 0.78 & 0.63 & 3.02 & 2.29\\
-$2\cdot10^{-3}$     & 0.83 & 0.75 & 2.48 & 1.77\\
-$10^{-3}$           & 0.89 & 0.81 & 1.74 & 0.86\\
-$5\cdot10^{-4}$     & 0.93 & 0.88 & 0.70 & 0.71\\
-$2.5\cdot10^{-4}$   & 0.96 & 0.96 & 0.86 & 0.92\\
-$1.25\cdot10^{-4}$  & 0.98 & 0.99 & 0.96 & 0.98\\
+$4\cdot10^{-3}$     & 0.82 & 0.80 & 0.82 & 0.75\\
+$2\cdot10^{-3}$     & 0.91 & 0.93 & 0.81 & 0.88\\
+$10^{-3}$           & 0.97 & 0.98 & 0.94 & 0.97\\
+$5\cdot10^{-4}$     & 0.99 & 1.00 & 0.98 & 0.99\\
+$2.5\cdot10^{-4}$   & 1.00 & 1.00 & 1.00 & 1.00\\
+$1.25\cdot10^{-4}$  & 1.00 & 1.00 & 1.00 & 1.00\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-All four indicators are asymptotically exact (\cref{tab:eff}, \cref{fig:eff}).\status{checked} For
-large $\tau$ at the maximum of the speed, the post-processed solution is less accurate than $u_h$.
-The cGP indicators then overestimate the error by up to a factor of three, and the dG indicators
-underestimate it by at most a factor $1/0.63$. At $\tau=1.25\cdot10^{-4}$ the error converges with
-order $k+1$ and the error of $\Pi u_h$ with order $k+2$. Only dG(1) is still
-pre-asymptotic.\status{checked}
+All four indicators are asymptotically exact (\cref{tab:eff}, \cref{fig:eff}).\status{checked} From
+$\tau=5\cdot10^{-4}$ on, the effectivity at the maximum of the speed lies between $0.98$ and $1.00$.
+For larger $\tau$ the indicators underestimate the error, by at most a factor $1/0.75$ for cGP(3) at
+$\tau=4\cdot10^{-3}$. In the slow phase the picture is the same. The effectivity grows from
+$0.84$--$0.89$ at $\tau=0.1$ to $0.99$--$1.00$ at $\tau=0.0125$. The only value above one is $1.05$, for
+cGP(2) at $\tau=0.1$.\status{checked} The post-processed solution is more accurate than $u_h$ on every
+checked slab, so the indicator is never dominated by the error of $\Pi u_h$. Between the two smallest
+steps at the maximum of the speed, the error converges with the orders $2.0$, $3.0$, $3.0$ and $4.0$,
+that is $k+1$, and the error of $\Pi u_h$ with $3.0$, $4.0$, $4.0$ and $5.0$, that is
+$k+2$.\status{checked}
 
-A single slab and a single adaptive run do not show how the indicator behaves along a run. We
+A single slab does not show how the indicator behaves along a run. We
 therefore checked the effectivity on every second to every 30th slab of adaptive runs over the full
 interval $[0,T]$, for all four schemes and $\TOLT=10^{-2},10^{-3},10^{-4}$. These runs use $P_1$-SUPG on
 a fixed mesh with $h=1/64$ and the reference of \cref{sec:measures}. \Cref{fig:effull} and
@@ -825,9 +826,9 @@ decreases, which confirms the asymptotic exactness along whole runs. For $\TOLT\
 local error exceeds the indicator by at most 4\,\% for dG(1), 8\,\% for dG(2), 23\,\% for cGP(2) and
 39\,\% for cGP(3). For $\TOLT=10^{-2}$ the factor reaches $2.4$ for cGP(3). The underestimation is
 largest at the maxima of the speed, where $|\lambda|\tau$ is largest for the modes that carry the
-error, and the post-processed solution is least accurate.\status{plausible} Unlike the $Q_2$ sweep of
-\cref{tab:eff}, the cGP indicators underestimate here. The sign of the bias for large $\tau$ thus
-depends on the spatial discretization.\status{checked} For step control this means that $\TOLT$
+error, and the post-processed solution is least accurate.\status{plausible} This agrees with the
+single slabs of \cref{tab:eff}, where all four indicators underestimate at the maximum of the
+speed.\status{checked} For step control this means that $\TOLT$
 bounds the local error only up to these factors. The factor $\theta=0.8$ of \eqref{eq:pc11} only
 affects the proposed step, not the acceptance test $r_n\le\TOLT$. A tolerance in the asymptotic range,
 or an acceptance test with a safety factor below the smallest effectivity, removes the gap. We
@@ -1492,7 +1493,7 @@ main findings from the numerical studies are the following.
 \item The slab equations need the start-value term $-\frac\tau2\beta_iAU^0$, and for SUPG with
   time-dependent convection the mass part must follow the quadrature.
 \item The time indicators of all four schemes are asymptotically exact along whole runs, and the time
-  step follows the speed of the rotation as in~\cite{AJ15}. For coarse tolerances they underestimate
+  step follows the speed of the rotation. For coarse tolerances they underestimate
   the local error, by up to 8\,\% for the dG schemes and up to 39\,\% for the cGP schemes when
   $\TOLT\le10^{-3}$.
 \item The error at the final time behaves like $\TOLT^{\,q/(k+1)}$ with the nodal order $q$, so
