@@ -7,8 +7,8 @@
 
 This section applies the space-time adaptive method to a transport problem in three dimensions.
 The problem has a smooth temporal dynamics and a solution with interior layers. We use it to
-separate the spatial from the temporal error, to test the start value after a mesh change of
-\cref{sec:ritz} on unstructured meshes, and to compare adaptive with uniform meshes at equal cost.
+separate the spatial from the temporal error, to test the damped Ritz start value \eqref{eq:ritz}
+after a mesh change on unstructured meshes, and to compare adaptive with uniform meshes at equal cost.
 
 \subsection{Problem and reference solution}\label{sec:3d-problem}
 The domain is $\Omega=(0,1)^3$. A species enters through the inlet
@@ -80,7 +80,7 @@ step, there is no stopping tolerance, $h_{\min}=1/96$, $\tau_{\max}=0.3$, $\TOLT
 initial mesh is uniform with $h=1/16$. We call this the setting E2.
 
 \subsection{Start value after a mesh change}\label{sec:3d-transfer}
-\Cref{sec:ritz} explains the small steps after a mesh change by a transient. The interpolated start
+The small steps after a mesh change come from a transient (\cref{sec:hump}). The interpolated start
 value is not consistent with the discrete problem on the new mesh. We measure this by the mismatch
 $\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$ of the discrete time
 derivative at every mesh change. \Cref{fig:3d-transfer} and \cref{tab:3d-transfer} compare the
