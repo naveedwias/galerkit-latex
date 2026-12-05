@@ -112,11 +112,9 @@ together with the spatial fluxes, yielding a maximum principle at the time nodes
 including the start-value term, and show that this term is needed for consistency
 (\cref{prop:u0}).} The spatial tolerances are scaled with the convection speed; in the tested
 setting, this scaling keeps the mesh nearly uniform as the speed varies by a factor of 100
-(\cref{sec:speed}). We also identify a remeshing transient that can increase the number of time
+\new{(\cref{eq:speedtol}, \cref{sec:speedresults})}. We also identify a remeshing transient that can increase the number of time
 steps by up to an order of magnitude and suppress it with a damped Ritz start value on the new
-mesh (\cref{sec:ritz}). For AFC with separable convection
-$\bb(\mathbf x,t)=s(t)\bb_0(\mathbf x)$, we further exploit the degree-one homogeneity of the
-limited operator to account for the time-dependent speed exactly (\cref{prop:homog}).
+mesh \new{(\cref{eq:ritz}, \cref{sec:hump})}.
 
 The remainder of the paper is organized as follows. Section~\ref{sec:discretization} presents the
 model problem and the temporal and spatial discretizations. Section~\ref{sec:adaptivity}
@@ -668,7 +666,7 @@ $\alpha_K=48\,\delta_K$ whenever $h_K^2/\eps\ge24\,\delta_K$. The flux-jump term
 \eqref{eq:etaK} is retained; if it is negligible in a run, the estimator is approximated by
 $\eta_K^2\approx48\,\delta_K\|R_K\|_K^2$.
 Since $R_K$ scales like $|\bb|$ in the convection limit, $\eta_K$ grows like $|\bb|^{1/2}$ for
-$\delta_K=\delta_0h_K/|\bb|_K$, in agreement with \cref{sec:speed}.
+$\delta_K=\delta_0h_K/|\bb|_K$, \new{which motivates the speed-scaled tolerances \eqref{eq:speedtol} below}.
 
 Cells with $\eta_K>\TOL_1$ are refined and cells with $\eta_K<\TOL_2$ are coarsened, with a
 conforming closure and a maximal refinement level of 7 unless stated otherwise. For AFC, we reuse
@@ -1072,7 +1070,8 @@ no general saving in work from \eqref{eq:speedtol}, only a mesh that does not fo
 To separate the stabilization from the spatial adaptivity, we first compare the methods on the
 rotating bodies with variable speed on the same uniform mesh $h=1/128$
 (16641 unknowns) with the same adaptive time control, $\TOLT=10^{-3}$. AFC is used in the
-configuration S2-MR with the treatment of separable convection from \cref{sec:afc-time}. Besides
+configuration S2-MR\new{, with the operator assembled once and scaled with the speed $s(t)$ at every
+time node}. Besides
 $L^2(T)$ we report the
 error restricted to the disk of radius $0.2$ around each body, the peaks of the cone and the hump, the
 mean of $u_h$ over the slot of the cylinder (exact value $0$), and the growth of the error from the
