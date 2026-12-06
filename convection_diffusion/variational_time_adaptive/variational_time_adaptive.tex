@@ -937,7 +937,7 @@ including rejected steps.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
-  \caption{Time error at $T=1.6$ for the rotating bodies with variable speed, $P_1$-SUPG, $h=1/32$,
+  \caption{Time error at $T=1.6$\newg{, $\|u_{h,\tau}(T)-u_{h,\mathrm{ref}}(T)\|_{L^2(\Omega)}$,} for the rotating bodies with variable speed, $P_1$-SUPG, $h=1/32$,
   fixed mesh. Left, error against the number of stage blocks solved, adaptive (solid) and uniform
   (dotted). Right, error against $\TOLT$ (solid) and the predicted slope
   $\TOLT^{(\text{nodal order})/(k+1)}$ of \eqref{eq:tolexp} (dotted).}
