@@ -27,6 +27,7 @@
 \newtheorem{lemma}[proposition]{Lemma}
 
 \newcommand{\new}[1]{{\color{red}#1}}% revised text in red
+\newcommand{\newg}[1]{{\color{green!50!black}#1}}% added text in green
 \newcommand{\bb}{\mathbf b}
 \newcommand{\TOL}{\mathrm{TOL}}
 \newcommand{\TOLT}{\mathrm{TOL}_t}
@@ -966,6 +967,11 @@ With uniform steps one expects the nodal superconvergence orders $2k+1$ for dG($
 cGP($k$)~\cite{EJT85,AM15}. These orders are achieved (\cref{tab:timestudy}).\status{checked} At equal
 time error, adaptive steps save a factor of 5 to 6.5 for all four schemes, and cGP(3) is the cheapest
 scheme.\status{checked}
+\newg{The wall time gives the same ranking. At a time error of $10^{-6}$ the adaptive runs take
+$6.7$~s with cGP(3), $13.7$~s with dG(2), $17.2$~s with cGP(2) and $68$~s with dG(1) on one
+core.\status{checked, one run per point} On this mesh the wall time per step hardly depends on the
+number of stage blocks, so counting stage blocks rather overestimates the cost of the schemes
+with three blocks.\status{checked}}
 
 The error at $T$ is not proportional to $\TOLT$. The controller keeps $r_n\approx\TOLT$, and $r_n$ is
 of order $k+1$, so $N\sim\TOLT^{-1/(k+1)}$ and an error of nodal order $q$ behaves like
