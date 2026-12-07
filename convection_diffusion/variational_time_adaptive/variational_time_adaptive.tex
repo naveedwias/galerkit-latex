@@ -1012,8 +1012,9 @@ $T$ are measured in the SUPG norm and in $L^2$ (\cref{sec:measures}).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{Hump example, cGP(2), $\TOLT=10^{-5}$. SUPG-norm error (left) and $L^2$ error (middle) at
-  $T$ against the number of nodes, and SUPG-norm error against wall time (right). The numbers of
+  \caption{Hump example, cGP(2), $\TOLT=10^{-5}$. \new{The errors $\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$ (left)
+  and $\|u(T)-u_h(T)\|_{L^2}$ (middle) against the number $N$ of spatial degrees of freedom at $T$,
+  and $\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$ against the wall time (right).} The numbers of
   steps and solves are given in \cref{tab:hump}. Uniform meshes are compared with adaptive meshes that are changed with
   interpolation after every step or every 20th step, and with adaptive meshes that use the damped
   Ritz start value~\eqref{eq:ritz}.}
@@ -1028,7 +1029,7 @@ solve of \eqref{eq:ritz} per mesh change. All runs are shown in \cref{fig:spaces
 \label{tab:hump}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
 \toprule
-Run & nodes at $T$ & steps (rej.) & solves & SUPG err. & $L^2$ err. & wall\\
+Run & \new{$N$ at $T$} & steps (rej.) & solves & \new{$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$} & \new{$\|u(T)-u_h(T)\|_{L^2}$} & wall\\
 \midrule
 uniform $h=1/128$ & 16641 & 25 (1) & 26 & 0.0622 & $1.1\cdot10^{-3}$ & 97 s\\
 uniform $h=1/256$ & 66049 & 25 (0) & 25 & 0.0219 & $2.2\cdot10^{-4}$ & 460 s\\
@@ -1042,7 +1043,7 @@ adaptive, $\TOL_1=1.25\cdot10^{-3}$, damped Ritz, every step & 14285 & 29 (0) & 
 For $P_1$, SUPG converges with order $\frac32$ in the SUPG norm, and for a layer of fixed width one
 expects adaptivity to gain a constant factor, not a rate. Both are observed (\cref{fig:spacestudy}).
 Uniform and adaptive meshes converge with the same rates, and the adaptive meshes need 6 to 8 times
-fewer nodes.\status{checked}
+fewer \new{spatial degrees of freedom}.\status{checked}
 
 The number of time steps, however, grows from 25 to more than 200 when the solution is interpolated
 after a mesh change (\cref{tab:hump}). Every change starts a transient that the time indicator
