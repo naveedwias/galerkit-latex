@@ -1361,7 +1361,7 @@ time intervals (first time interval after a mesh change, other time intervals), 
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrr}
 \toprule
-Scheme & start value & mismatch & steps & median $\tau$ & effectivity & mean $L^2$ & mean SUPG\\
+Scheme & start value & mismatch & steps & median $\tau$ & effectivity & \new{mean $\|u^0-u_h\|_{L^2}$} & \new{mean $\|u^0-u_h\|_{\mathrm{SUPG}}$}\\
 \midrule
 cGP(2) & interpolation & 3.0   & 104 & 0.027 & 1.61, 1.41 & 0.0183 & 0.0317\\
 cGP(2) & \eqref{eq:ritz} & 0.079 & 36 & 0.1 & 0.64, 0.62 & 0.0181 & 0.0308\\
@@ -1378,7 +1378,7 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
   \caption{Start value after a mesh change. Step over $t$, where dots mark the first time interval after a
   change. Mismatch of the discrete time derivative, circles for the interpolation and squares
   after \eqref{eq:ritz}. Checked local time error against $\tau$. Effectivity of the time
-  indicator, filled for the first time interval after a change. SUPG-norm and $L^2$ error against $u^0$.}
+  indicator, filled for the first time interval after a change. \new{The errors $\|u^0-u_h\|_{\mathrm{SUPG}}$ and $\|u^0-u_h\|_{L^2}$ over $t$.}}
   \label{fig:3d-transfer}
 \end{figure}
 
@@ -1404,7 +1404,7 @@ solutions are computed on a regular grid of $65^3$ points.}
 \begin{tabular}{lr}
 \toprule
 steps of A, B, C & 20, 108, 48\\
-$L^2$ and SUPG-norm error at $T$, A and B & 0.0141, 0.0202 (equal to four digits)\\
+\new{$\|u^0-u_h\|_{L^2}$ and $\|u^0-u_h\|_{\mathrm{SUPG}}$ at $T$}, A and B & 0.0141, 0.0202 (equal to four digits)\\
 error of A over error of B at the steps of A & 0.9994--1.0000 ($L^2$), 0.9973--1.0001 (SUPG)\\
 $\|u_A-u_B\|_{L^2}$ at $T$ & $4.6\cdot10^{-5}$\\
 $\max_t\|u_A-u_B\|_{L^2}/\|u_B\|_{L^2}$ & $4.6\cdot10^{-3}$\\
@@ -1412,7 +1412,7 @@ $\|u_C-u_B\|_{L^2}$ at $T$ & $6.1\cdot10^{-6}$\\
 sum of the local time errors of A & $8.5\cdot10^{-4}$\\
 effectivity of $\eta_t$, 20 time intervals & median 0.80, range $[0.67,1.00]$\\
 largest local time error over $\TOLT$ & 0.87\\
-$\eta$ over the SUPG-norm error ($t>0.2$) & median 5.6, range $[4.9,6.0]$\\
+\new{$\eta/\|u^0-u_h\|_{\mathrm{SUPG}}$} ($t>0.2$) & median 5.6, range $[4.9,6.0]$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1421,7 +1421,7 @@ $\eta$ over the SUPG-norm error ($t>0.2$) & median 5.6, range $[4.9,6.0]$\\
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_split.png}
   \caption{Spatial and temporal error of dG(2). The top row shows the errors of A and B against
-  $u^0$, their ratio at the steps of A, and the spatial estimator over the SUPG-norm error. The
+  $u^0$, their ratio at the steps of A, and the spatial estimator over \new{$\|u^0-u_h\|_{\mathrm{SUPG}}$}. The
   bottom row shows the indicator and the checked local time error against $\tau$, the
   effectivity on every time interval, and the time error of A.}
   \label{fig:3d-split}
@@ -1433,7 +1433,7 @@ $0.3\,\%$ of its total error, at every step and at $T$ (\cref{tab:3d-split}).\st
 does not accumulate, since errors committed early are damped by the reaction and leave through the
 outlet.\status{checked for the sizes, the reason is plausible} The time indicator underestimates the
 local error by at most a factor of $1.5$, but every local error stays below $\TOLT$.\status{checked}
-The spatial estimator overestimates the SUPG-norm error by a factor of $5$ to $6$, nearly constant in
+The spatial estimator overestimates \new{$\|u^0-u_h\|_{\mathrm{SUPG}}$} by a factor of $5$ to $6$, nearly constant in
 time.\status{checked, indicative since $u^0$ has a jump}
 
 \subsection{Adaptive and uniform meshes}\label{sec:3d-results}
@@ -1449,7 +1449,7 @@ over the steps, errors at $T$ and averaged over $(0,T)$, and the wall time.}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrrrr}
 \toprule
-Run & adapt every & $h_{\min}$ & max dofs & sum of dofs & $L^2(T)$ & mean $L^2$ & mean SUPG & wall (s)\\
+Run & adapt every & $h_{\min}$ & max dofs & sum of dofs & \new{$\|u^0-u_h\|_{L^2}$$(T)$} & \new{mean $\|u^0-u_h\|_{L^2}$} & \new{mean $\|u^0-u_h\|_{\mathrm{SUPG}}$} & wall (s)\\
 \midrule
 uniform $h=1/16$ & -- & -- & 25\,971 & $4.67\cdot10^{5}$ & 0.0232 & 0.0311 & 0.0470 & 28\\
 uniform $h=1/32$ & -- & -- & 168\,916 & $3.04\cdot10^{6}$ & 0.0168 & 0.0223 & 0.0346 & 670\\
@@ -1465,7 +1465,7 @@ E3 ($\theta=0.8$) & 1 & 1/128 & 170\,274 & $9.76\cdot10^{5}$ & 0.0094 & 0.0137 &
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/ex3d_err_dofs.png}
-  \caption{dG(2), time-averaged $L^2$ and SUPG-norm error against the largest number of degrees of
+  \caption{dG(2), \new{time averages of $\|u^0-u_h\|_{L^2}$ and $\|u^0-u_h\|_{\mathrm{SUPG}}$} against the largest number of degrees of
   freedom. Squares mark uniform and circles adaptive meshes. The dotted line has the slope of
   $h^{1/2}$.}
   \label{fig:3d-err-dofs}
@@ -1537,7 +1537,7 @@ the check of every time interval.}
 \label{tab:3d-schemes-4}
 \begin{tabular}{lrrrrrrr}
 \toprule
-Scheme & steps & median $\tau$ & $L^2(T)$ & mean $L^2$ & mean SUPG & effectivity & wall (s)\\
+Scheme & steps & median $\tau$ & \new{$\|u^0-u_h\|_{L^2}$$(T)$} & \new{mean $\|u^0-u_h\|_{L^2}$} & \new{mean $\|u^0-u_h\|_{\mathrm{SUPG}}$} & effectivity & wall (s)\\
 \midrule
 dG(1)  & 44 (1) & 0.068 & 0.0114 & 0.0143 & 0.0241 & 0.96, 0.77 & 2540\\
 dG(2)  & 21 (0) & 0.146 & 0.0113 & 0.0145 & 0.0248 & 0.75, 0.57 & 1186\\
