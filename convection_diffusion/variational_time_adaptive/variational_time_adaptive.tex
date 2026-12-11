@@ -1037,19 +1037,7 @@ $I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-For the rotating bodies the situation is different. There $f=0$, so $R_K=-d_h-\bb\cdot\nabla u_h$,
-and $d_h$ is computed from the same discrete equation as $u_h$. The residual therefore nearly
-vanishes, and $\eta$ measures the error with respect to the steady problem with right-hand side
-$-d_h$ rather than the error to $u$. After the start-up, the SUPG runs of \cref{sec:afc} give
-$I^h_{\mathrm{eff}}$ with medians between $0.46$ and $0.98$, so the estimator underestimates the
-error by up to a factor of two. The index decreases as $\TOL_1$ is reduced, from $0.98$ for
-$\TOL_1=6\cdot10^{-3}$ to $0.46$ for $\TOL_1=1.875\cdot10^{-4}$ on level 8, so the underestimation
-grows with the refinement. In addition, $\bb\cdot\nabla u$ is not square integrable for the
-discontinuous solution, and the SUPG-norm error is evaluated pointwise at the quadrature points.
-\status{checked (values), plausible (explanation)} The marking uses only the distribution of the
-$\eta_K$, so the meshes can still follow the bodies, but $\TOL_1$ does not control the size of the
-error in this case.\status{plausible}}
+}
 
 % REMOVED (weak result, one sentence after eq:speedtol instead):
 % \subsection{Speed-scaled tolerances}\label{sec:speedresults}
@@ -1235,6 +1223,19 @@ With $\delta_0=0.1$ SUPG indeed reaches the error of the best AFC run in a quart
 but with larger oscillations (\cref{tab:tuned}).\status{checked, one run per point} In the $L^2$ norm,
 a tuned SUPG is therefore at least as accurate as AFC and cheaper. The case for AFC is the physical
 admissibility of the solution.
+
+\new{For these SUPG runs the spatial estimator behaves differently from the hump example (\cref{tab:effh}). Here $f=0$, so $R_K=-d_h-\bb\cdot\nabla u_h$,
+and $d_h$ is computed from the same discrete equation as $u_h$. The residual therefore nearly
+vanishes, and $\eta$ measures the error with respect to the steady problem with right-hand side
+$-d_h$ rather than the error to $u$. After the start-up, the SUPG runs of \cref{fig:equalcost} give
+$I^h_{\mathrm{eff}}$ with medians between $0.46$ and $0.98$, so the estimator underestimates the
+error by up to a factor of two. The index decreases as $\TOL_1$ is reduced, from $0.98$ for
+$\TOL_1=6\cdot10^{-3}$ to $0.46$ for $\TOL_1=1.875\cdot10^{-4}$ on level 8, so the underestimation
+grows with the refinement. In addition, $\bb\cdot\nabla u$ is not square integrable for the
+discontinuous solution, and the SUPG-norm error is evaluated pointwise at the quadrature points.
+\status{checked (values), plausible (explanation)} The marking uses only the distribution of the
+$\eta_K$, so the meshes can still follow the bodies, but $\TOL_1$ does not control the size of the
+error in this case.\status{plausible}}
 
 \begin{table}[t]
 \centering
