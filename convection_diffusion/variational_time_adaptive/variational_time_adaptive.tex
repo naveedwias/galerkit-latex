@@ -1324,6 +1324,10 @@ $\delta_K$ is the longest edge of $K$.}
 the transported species and then covers the tube, while the mesh stays coarse away from it. Each
 mesh change requires a call to gmsh, the transfer of the solution and a solve of \eqref{eq:ritz},
 so the saving in wall time is smaller than the saving in degrees of freedom.\status{checked}}
+\new{At $t=3$ the inflow has dropped to zero, and $u^0=e^{-x}\sin(\pi x/2)$ along the tube,
+with the maximum $0.45$ at $x\approx0.64$. The pale band in the last row of \cref{fig:3d-mesh}
+is therefore the exact profile and not a damping by the scheme.\status{proved for $u^0$, checked
+against the figure to about $0.05$}}
 
 \begin{figure}[tbp]
   \centering
