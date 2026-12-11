@@ -1320,6 +1320,19 @@ $\sum_K\eta_K^2$ are refined, and the cells with the smallest $\eta_K$ that toge
 $1\,\%$ of it are coarsened. The size field uses the mean edge length of the cells, and $h_K$ in
 $\delta_K$ is the longest edge of $K$.}
 
+\new{\Cref{fig:3d-mesh} shows the solution and the mesh of the setting E2. The refinement follows
+the transported species and then covers the tube, while the mesh stays coarse away from it. Each
+mesh change requires a call to gmsh, the transfer of the solution and a solve of \eqref{eq:ritz},
+so the saving in wall time is smaller than the saving in degrees of freedom.\status{checked}}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/adaptive_E2_dg2_slices.pdf}
+  \caption{\new{Setting E2, dG(2), at $t=1$, $2$ and $3$ (rows). Left $u_h$ on the plane through
+  the inlet and the outlet, right the cut of the mesh with this plane.}}
+  \label{fig:3d-mesh}
+\end{figure}
+
 \begin{table}[t]
 \centering
 \caption{\new{Settings of the three-dimensional runs. Initial mesh $h=1/16$, $h_{\max}=1/8$.}}
@@ -1486,14 +1499,7 @@ of \texttt{tcd3d\_transfer\_decay.sub} (mesh changed every 10th step) decide thi
 %
 % HIDDEN \subsubsection{Adaptive and uniform meshes}\label{sec:3d-results}
 %
-% HIDDEN \paragraph{Mesh evolution and cost:} \new{Each mesh change requires a call to gmsh, transfer of the solution, and a solve of \eqref{eq:ritz}, reducing the wall-time savings relative to the savings in degrees of freedom. \Cref{fig:3d-mesh} shows refinement following the transported concentration region and then covering it, while the mesh remains coarse away from it.\status{checked}}
-%
-% HIDDEN \begin{figure}[t]
-% HIDDEN   \centering
-% HIDDEN   \includegraphics[width=\textwidth]{figures/adaptive_E2_dg2_slices_2.pdf}
-% HIDDEN   \caption{Setting E2. Left: $u_h$ on the plane through the inlet and outlet, with the mesh cut. Middle: the mesh cut coloured by mean edge length. Right: $u_h$ on the cross-section $x=0.5$. Rows correspond to $t=0.51$, $1.11$, $2.01$, and $3$; the solution colour scale runs from $0$ (blue) to $1$ (red).}
-% HIDDEN   \label{fig:3d-mesh}
-% HIDDEN \end{figure}
+% HIDDEN (paragraph and fig:3d-mesh moved to sec:3d-method)
 
 \subsubsection{Comparison of the time discretizations}\label{sec:3d-schemes}
 
