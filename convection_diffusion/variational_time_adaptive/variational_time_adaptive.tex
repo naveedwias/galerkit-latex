@@ -284,14 +284,7 @@ the mass part also depends on time. The Gauss--Lobatto or Gauss--Radau quadratur
 \]
 We use this form in all computations. A simpler choice takes the matrix at the node of the
 column, $\sum_j\alpha_{ij}\bigl(M+C(t_j)\bigr)U^j$, but this form does not follow from the
-quadrature of \eqref{eq:supg}.
-The difference matters when $C(t)$ changes with the speed. We tested both forms on the rotating
-bodies with variable speed of \cref{sec:examples}, with $P_1$, $h=1/32$, $\delta_K=0.25h_K$, cGP(2)
-and $T=1.6$. With the matrix at the node of the column, the time error at $T$ stalls at
-$1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$ with 1600 steps, with
-order $3.9$.\status{checked} For $\delta_K=\delta_0h_K/|\bb|_K$, which we use in all other
-computations, the two forms coincide on this example. The matrix $C(t)$ then depends only on the
-direction of $\bb$, and the direction does not change with the speed.\status{proved, checked}
+quadrature of \eqref{eq:supg}\new{, see the test in \cref{sec:examples}}.
 
 \subsection{Algebraic flux correction in space}\label{sec:afc-space}
 For $P_1$ elements, AFC is formulated on the vertices and edges of the mesh. Let $A=(a_{ij})$ be the
@@ -674,30 +667,15 @@ $\alpha_K=48\,\delta_K$ whenever $h_K^2/\eps\ge24\,\delta_K$. The flux-jump term
 \eqref{eq:etaK} is retained; if it is negligible in a run, the estimator is approximated by
 $\eta_K^2\approx48\,\delta_K\|R_K\|_K^2$.
 Since $R_K$ scales like $|\bb|$ in the convection limit, $\eta_K$ grows like $|\bb|^{1/2}$ for
-$\delta_K=\delta_0h_K/|\bb|_K$, which motivates the speed-scaled tolerances \eqref{eq:speedtol} below.
+$\delta_K=\delta_0h_K/|\bb|_K$, which motivates the speed-scaled tolerances \new{of \cref{sec:examples}}.
 
 Cells with $\eta_K>\TOL_1$ are refined and cells with $\eta_K<\TOL_2$ are coarsened, with a
-conforming closure and a maximal refinement level of 7 unless stated otherwise. For AFC, we reuse
+conforming closure and a maximal refinement level. For AFC, we reuse
 the same residual quantity only as a heuristic marking indicator: $u_h$ is the AFC solution,
 $d_h=u_h'(t_n)$ is the time derivative from the last interval, and $\delta_K$ is computed from the same
 formula as for SUPG. This use has not been shown to provide a reliable or efficient AFC error
 estimate.\status{plausible}
 
-% \subsection{Speed-scaled tolerances}\label{sec:speed}
-For $\eps\to0$, $c=0$ and $\delta_K=\delta_0h_K/|\bb|$, the streamline part of the SUPG norm of a
-fixed error $e$ is
-\[
-  \delta_K\|\bb\cdot\nabla e\|_K^2=\delta_0h_K|\bb|\,\|\hat{\bb}\cdot\nabla e\|_K^2,\qquad
-  \hat\bb=\bb/|\bb| .
-\]
-It therefore grows like $|\bb|^{1/2}$, while the semi-discrete problem written in the rotation angle
-$\Theta(t)=\int_0^ts$ does not depend on the speed.\status{proved} Fixed tolerances thus refine the
-mesh whenever the speed rises. We use
-\begin{equation}\label{eq:speedtol}
-  \TOL_{1,2}(t)=\TOL_{1,2}\Bigl(\frac{\max|\bb(t)|}{\max|\bb(t_0)|}\Bigr)^{p},\qquad p=\tfrac12 .
-\end{equation}
-\new{With $p=\frac12$ the mesh stays nearly flat when the speed changes. In our tests the saving in work
-was small, so we use \eqref{eq:speedtol} only to keep the mesh from following the speed.\status{checked}}
 
 % \subsection{Start value after a mesh change}\label{sec:ritz}
 The interpolant $u_{\mathrm{tr}}$ of $u_h$ on a new mesh is not a discrete solution there. Its discrete
@@ -720,7 +698,7 @@ diverged.\status{checked}
 
 This section validates the adaptive algorithm and compares the two spatial discretizations. All
 computations were performed with ParMooN~\cite{ParMooN} on one core, with $\eps=10^{-20}$
-\new{in two dimensions}. Wall times
+\new{in two dimensions}. \new{The maximal refinement level is 7 unless stated otherwise.} Wall times
 were measured on a shared workstation and are comparable only within a table.
 \draftnote{Check: this paragraph says ``one core'', but the caption of \cref{tab:samemesh} says
 ``five runs on four cores''. State the hardware once, and per table where it differs.}
@@ -810,6 +788,31 @@ Following~\cite{AJ15}, we set $T=6.164546203$, the reported endpoint for five re
 stated $s(t)$, this gives $\Theta(T)\approx10\pi$.\status{checked} The speed attains four maxima in $(0,T)$ at
 $t=3\pi/8+m\pi/2$, $m=0,\ldots,3$; most of the angular displacement accumulates near these times.
 We use $\mu_0=0$ for the rotating bodies.
+
+\paragraph{Time-dependent SUPG mass matrix.}
+\new{The two forms of the SUPG mass part in \cref{sec:slab} differ} when $C(t)$ changes with the speed. We tested both forms on this
+example, with $P_1$, $h=1/32$, $\delta_K=0.25h_K$, cGP(2)
+and $T=1.6$. With the matrix at the node of the column, the time error at $T$ stalls at
+$1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$ with 1600 steps, with
+order $3.9$.\status{checked} For $\delta_K=\delta_0h_K/|\bb|_K$, which we use in all other
+computations, the two forms coincide on this example. The matrix $C(t)$ then depends only on the
+direction of $\bb$, and the direction does not change with the speed.\status{proved, checked}
+
+\paragraph{Speed-scaled tolerances.}
+For $\eps\to0$, $c=0$ and $\delta_K=\delta_0h_K/|\bb|$, the streamline part of the SUPG norm of a
+fixed error $e$ is
+\[
+  \delta_K\|\bb\cdot\nabla e\|_K^2=\delta_0h_K|\bb|\,\|\hat{\bb}\cdot\nabla e\|_K^2,\qquad
+  \hat\bb=\bb/|\bb| .
+\]
+It therefore grows like $|\bb|^{1/2}$, while the semi-discrete problem written in the rotation angle
+$\Theta(t)$ does not depend on the speed.\status{proved} Fixed tolerances thus refine the
+mesh whenever the speed rises. We use
+\begin{equation}\label{eq:speedtol}
+  \TOL_{1,2}(t)=\TOL_{1,2}\Bigl(\frac{\max|\bb(t)|}{\max|\bb(t_0)|}\Bigr)^{p},\qquad p=\tfrac12 .
+\end{equation}
+\new{With $p=\frac12$ the mesh stays nearly flat when the speed changes. In our tests the saving in work
+was small, so we use \eqref{eq:speedtol} only to keep the mesh from following the speed.\status{checked}}
 
 % \subsection{Reproduction and comparison with Ahmed and John~(2015)}\label{sec:ex1}
 % We reproduce the spatial and temporal setup of~\cite{AJ15} using $Q_2$ elements on a uniform
