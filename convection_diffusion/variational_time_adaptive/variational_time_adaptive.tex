@@ -1003,6 +1003,54 @@ faster than with interpolation \new{at the same $\TOL_1$}.\status{checked} We th
 \draftnote{The earlier recommendation of interpolation for purely rotating flows was removed, since
 no data in the paper back it. Restore it only together with numbers (e.g.\ one line in \cref{tab:hump}).}
 
+\new{\paragraph{Effectivity of the spatial estimator.}
+To separate the estimator from the adaptivity, we evaluate $\eta$ on uniform meshes that are not
+changed during the run, with cGP(2) and $\TOLT=10^{-5}$ as above. We also vary $\eps$ and keep the
+width of the layer fixed, so that $u$ does not change. In the convection-dominated regime the weight
+in \eqref{eq:etaweights} is $\alpha_K=48\,\delta_K$. Since $f$ is computed from $u$, the residual is
+$R_K=\bb\cdot\nabla(u-u_h)+c\,(u-u_h)+(u_t-d_h)$ up to the diffusive terms. One therefore expects
+$I^h_{\mathrm{eff}}\approx\sqrt{48}\approx6.93$ whenever the streamline part dominates the SUPG norm.
+\Cref{tab:effh} confirms this. The index lies between $6.82$ and $7.19$ for $h=1/16$ to $1/128$ and
+$\eps=10^{-20}$ to $10^{-2}$, while the error decreases by a factor of $12$. In this range the
+index is thus independent of $h$ and of $\eps$. On the adaptive meshes of \cref{fig:spacestudy} it is
+also nearly constant in time, between $6.87$ and $7.02$ when the mesh is changed after every
+step.\status{checked, the value $\sqrt{48}$ plausible (heuristic argument)}
+
+\begin{table}[t]
+\centering\color{red}
+\caption{Hump example, uniform meshes that are not changed, cGP(2), $\TOLT=10^{-5}$. Effectivity
+index $I^h_{\mathrm{eff}}$ of \eqref{eq:effh} at $T=0.5$ for several mesh widths and diffusion
+coefficients, with the width of the layer fixed ($d=200$). The first row gives the SUPG-norm error at
+$T$ for $\eps=10^{-20}$.}
+\label{tab:effh}
+\begin{tabular}{lrrrr}
+\toprule
+ & $h=1/16$ & $h=1/32$ & $h=1/64$ & $h=1/128$\\
+\midrule
+$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$, $\eps=10^{-20}$ & 0.781 & 0.402 & 0.171 & 0.0622\\
+\midrule
+$I^h_{\mathrm{eff}}$, $\eps=10^{-20}$ & 6.92 & 6.92 & 6.92 & 6.93\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-6}$  & 6.92 & 6.92 & 6.92 & 6.93\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-4}$  & 6.91 & 6.92 & 6.91 & 6.90\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-3}$  & 6.90 & 6.88 & 6.85 & 6.82\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the rotating bodies the situation is different. There $f=0$, so $R_K=-d_h-\bb\cdot\nabla u_h$,
+and $d_h$ is computed from the same discrete equation as $u_h$. The residual therefore nearly
+vanishes, and $\eta$ measures the error with respect to the steady problem with right-hand side
+$-d_h$ rather than the error to $u$. After the start-up, the SUPG runs of \cref{sec:afc} give
+$I^h_{\mathrm{eff}}$ with medians between $0.46$ and $0.98$, so the estimator underestimates the
+error by up to a factor of two. The index decreases as $\TOL_1$ is reduced, from $0.98$ for
+$\TOL_1=6\cdot10^{-3}$ to $0.46$ for $\TOL_1=1.875\cdot10^{-4}$ on level 8, so the underestimation
+grows with the refinement. In addition, $\bb\cdot\nabla u$ is not square integrable for the
+discontinuous solution, and the SUPG-norm error is evaluated pointwise at the quadrature points.
+\status{checked (values), plausible (explanation)} The marking uses only the distribution of the
+$\eta_K$, so the meshes can still follow the bodies, but $\TOL_1$ does not control the size of the
+error in this case.\status{plausible}}
+
 % REMOVED (weak result, one sentence after eq:speedtol instead):
 % \subsection{Speed-scaled tolerances}\label{sec:speedresults}
 % We consider the rotating bodies with variable speed, $P_1$-SUPG, dG(1), $\TOLT=10^{-3}$,
