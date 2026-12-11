@@ -1045,7 +1045,7 @@ rotating bodies with variable speed on the same uniform mesh $h=1/128$
 configuration S2-MR, with the operator assembled once and scaled with the speed $s(t)$ at every
 time node. Besides
 $L^2(T)$ we report the
-error restricted to the disk of radius $0.2$ around each body, the peaks of the cone and the hump, the
+error restricted to \new{disjoint disks of radius $0.17$ around the bodies and outside of them}, the peaks of the cone and the hump, the
 mean of $u_h$ over the slot of the cylinder (exact value $0$). The interpolation error of the initial condition is the same for all methods
 ($0.046$) and is part of every error.
 
@@ -1090,28 +1090,24 @@ body is transported.\status{checked}
 
 \begin{table}[t]
 \centering
-\caption{Identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. $L^2$ error at $T$,  errors per body at $T$, peaks of the cone (exact $1$) and the hump (exact
-$\frac12$), mean of $u_h$ in the slot (exact $0$), extrema after the start-up, steps and wall time.
-Wall times were measured with five runs on four cores and are comparable only within this table.}
+\caption{Identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. $L^2$ error at $T$, \new{errors at $T$ in
+disks of radius $0.17$ around the bodies and outside of them (rest), on a $1000^2$ grid}, peaks of the
+cone (exact $1$) and the hump (exact $\frac12$), mean of $u_h$ in the slot (exact $0$), extrema after
+the start-up, steps and wall time. Wall times were measured with five runs on four cores and are
+comparable only within this table.}
 \label{tab:samemesh}
-\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrr}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrrr}
 \toprule
-Method & $L^2(T)$ & cyl. & cone & hump & cone peak & hump peak & slot & $\min/\max$, $t>0.5$ & steps & wall\\
+Method & $L^2(T)$ & cyl. & cone & hump & \new{rest} & cone peak & hump peak & slot & $\min/\max$, $t>0.5$ & steps & wall\\
 \midrule
-SUPG dG(1), $\delta_0=\frac12$ & 0.1049 & 0.1045 & 0.0077 & 0.0143 & 0.836 & 0.474 & 0.57 & $-0.148/1.140$ & 792 & 830 s\\
-SUPG dG(2), $\delta_0=\frac12$ & 0.1020 & 0.1015 & 0.0071 & 0.0136 & 0.843 & 0.480 & 0.54 & $-0.150/1.136$ & 296 & 589 s\\
-SUPG dG(2), $\delta_0=0.1$ & 0.0857 & 0.0854 & 0.0044 & 0.0086 & 0.888 & 0.496 & 0.41 & $-0.192/1.185$ & 373 & 717 s\\
-\new{AFC S2-MR, dG(1)} & 0.0843 & 0.0844 & 0.0037 & 0.0086 & 0.909 & 0.497 & 0.44 & $0/1.000$ & 1061 & 2305 s\\
-AFC S2, no relaxation & 0.0890 & 0.0889 & 0.0066 & 0.0092 & 0.785 & 0.437 & 0.50 & $0/1.000$ & 993 & 2487 s\\
+SUPG dG(1), $\delta_0=\frac12$ & 0.1049 & \new{0.1025} & \new{0.0076} & \new{0.0049} & \new{0.0217} & 0.836 & 0.474 & 0.57 & $-0.148/1.140$ & 792 & 830 s\\
+SUPG dG(2), $\delta_0=\frac12$ & 0.1020 & \new{0.0998} & \new{0.0069} & \new{0.0045} & \new{0.0201} & 0.843 & 0.480 & 0.54 & $-0.150/1.136$ & 296 & 589 s\\
+SUPG dG(2), $\delta_0=0.1$ & 0.0857 & \new{0.0849} & \new{0.0042} & \new{0.0024} & \new{0.0111} & 0.888 & 0.496 & 0.41 & $-0.192/1.185$ & 373 & 717 s\\
+\new{AFC S2-MR, dG(1)} & 0.0843 & \new{0.0839} & \new{0.0036} & \new{0.0009} & \new{0.0087} & 0.909 & 0.497 & 0.44 & $0/1.000$ & 1061 & 2305 s\\
+AFC S2\new{, dG(1)}, no relaxation & 0.0890 & \new{0.0884} & \new{0.0066} & \new{0.0026} & \new{0.0096} & 0.785 & 0.437 & 0.50 & $0/1.000$ & 993 & 2487 s\\
 \bottomrule
 \end{tabular}}
 \end{table}
-\draftnote{Check \cref{tab:samemesh}. The error restricted to a disk cannot exceed the global $L^2(T)$,
-but for AFC the cylinder error ($0.0844$) is larger than $L^2(T)$ ($0.0843$). Moreover, the
-disks of radius $0.2$ overlap (the distance of the centres of cylinder and hump is $0.354<0.4$), so
-the per-body errors do not add up in squares to $L^2(T)$ (for SUPG dG(1) they give $0.106>0.1049$).
-Use disjoint regions, for example radius $0.17$, or say that the disks overlap. Also say whether
-``AFC S2, no relaxation'' uses dG(1).}
 
 % REMOVED (fig:revs, one sentence instead):
 % \begin{figure}[t]
@@ -1147,10 +1143,9 @@ Use disjoint regions, for example radius $0.17$, or say that the disks overlap. 
 % 25 times longer per step than with dG(1).\status{checked}
 \new{Without relaxation (configuration S2) the limiter clips the cone and the hump, as expected, and the
 relaxation of S2-MR removes most of this clipping (\cref{tab:samemesh}).\status{checked, one run per
-point} Halving $\TOLT$ twice hardly changes the error of SUPG, so the error on this mesh is dominated
-by the spatial error.\status{checked}}
-\draftnote{The statement on halving $\TOLT$ is marked ``checked'' but no numbers are given since
-the figure of the error against the revolutions was removed. Add the two errors in one clause, e.g.\ ``($L^2(T)=\dots$ and $\dots$)''.}
+point} Halving $\TOLT$ twice hardly changes the error of SUPG\new{ dG(1) ($L^2(T)=0.1049$, $0.1019$
+and $0.1010$ for $\TOLT=10^{-3}$, $5\cdot10^{-4}$ and $2.5\cdot10^{-4}$)}, so the error on this mesh is
+dominated by the spatial error.\status{checked}}
 
 
 \paragraph{SUPG and AFC on adaptive meshes}\label{sec:afc}
@@ -1367,8 +1362,8 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
   \caption{\new{Start value after a mesh change. Step, mismatch (circles interpolation, squares
-  \eqref{eq:ritz}), local time error against $\tau$, effectivity (filled, first interval after a
-  change), and errors against $u^0$.}}
+  \eqref{eq:ritz}), local time error against $\tau$, and effectivity (filled, first interval after a
+  change).}}
   \label{fig:3d-transfer}
 \end{figure}
 
