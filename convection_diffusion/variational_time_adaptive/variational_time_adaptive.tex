@@ -1216,15 +1216,23 @@ AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot
     \includegraphics[width=\linewidth]{figures/scheme_dg2_supg_p1_dg2_solution.png}\\[-0.5em]
     \includegraphics[width=\linewidth]{figures/scheme_dg2_afc_p1_dg2_solution.png}
   \end{minipage}
-  \caption{\textcolor{revisionpurple}{Rotating bodies with variable speed at $t=6.2832$. Left: SUPG (top) and AFC (bottom),
-  both with dG(1). Right: SUPG (top) and AFC (bottom), both with dG(2).}}
+  \caption{\new{Rotating bodies of Example~4 of~\cite{FGJN14} (constant speed, clockwise) at
+  $T=2\pi$, $P_1$, maximal level 8, $\TOLT=10^{-3}$. Left dG(1), right dG(2), top SUPG
+  ($\TOL_1=3.75\cdot10^{-4}$), bottom AFC S2-MR ($\TOL_1=3\cdot10^{-3}$). $L^2(T)$, $\min/\max u_h$
+  and cells at $T$ are $0.0625$, $-0.076/1.098$, $29\,882$ (SUPG dG(1)), $0.0612$, $-0.082/1.099$,
+  $31\,444$ (SUPG dG(2)), $0.0530$, $0/1.000$, $19\,002$ (AFC dG(1)), and $0.0540$, $0/0.999$,
+  $20\,400$ (AFC dG(2)).}}
   \label{fig:schemes}
 \end{figure}
 
-\textcolor{cyan}{\Cref{fig:schemes} compares the computed profiles at $t=6.2832$. In both time discretizations,
+\new{To check the comparison on a second rotating-body problem, we use Example~4 of~\cite{FGJN14}.
+The same three bodies rotate clockwise with constant speed, $\eps=10^{-6}$, and $T=2\pi$ is one
+revolution.} \textcolor{cyan}{\Cref{fig:schemes} compares the computed profiles at \new{$T=2\pi$}. In both time discretizations,
 the AFC profile is visibly less oscillatory around the slotted cylinder, whereas SUPG shows ripples
-near its steep sides. The range and error data for the selected adaptive runs are reported separately
-in \cref{tab:tuned}.\status{checked}}
+near its steep sides.\status{checked}} \new{AFC stays in $[0,1]$, while SUPG leaves it by about
+$8$ to $10\,\%$. The $L^2$ error of AFC is $13$ to $15\,\%$ smaller with about one third fewer cells,
+and dG(1) and dG(2) differ by at most $2\,\%$, so the time error is negligible here.\status{checked,
+one run per point}}
 
 % REMOVED (open observation, not part of a claim):
 % On a fixed mesh both methods change the mass by less than $0.1\,\%$, through the boundary. The gain of
