@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bb}{\mathbf b}
+\newenvironment{referee}{\par\medskip\noindent\itshape}{\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Response to the referee (second round)}\\[0.3em]
+Space-time adaptive variational time discretizations of convection-dominated transport:
+SUPG versus algebraic flux correction
+\end{center}
+
+We thank the referee again for the careful reading. The changes of this round are marked in blue,
+and those of the previous round remain in red. Equation and section numbers refer to the revised
+manuscript.
+
+\section*{Major comments}
+
+\begin{referee}
+1. Specify the S2-MR relaxation history at startup and after remeshing.
+\end{referee}
+
+We agree that this was missing. Section~2.4 now contains the paragraph ``History at the start and
+after a mesh change''. It states what the code does. On the first interval only the start value is
+available, and the terms $\rho_t$ and $\rho_1$ are set to zero. On the second interval $\rho_t$ is
+zero. From the third interval on, all terms are used. After a mesh change, the start value and the
+two stored values $u_{n-1}$, $u_{n-2}$ are transferred to the new mesh with the same transfer as the
+solution, so the history is not reset.
+
+While writing this paragraph we noticed that the manuscript did not describe the transfer used for
+AFC at all. It is a bound-preserving $L^2$ projection, and the paragraph now describes it
+completely. The integrals of the old functions against the new basis functions are computed exactly
+on the intersection of the two meshes. They define a lumped and a consistent $L^2$ projection. The
+difference of the two is written as edge fluxes and limited with Zalesak's limiter, with the local
+range of the old function as bounds. The transfer conserves the integral except at Dirichlet
+vertices. The paragraph also states that the AFC runs do not use the Ritz start value.
+
+\begin{referee}
+2. The revised 3D model does not yet substantiate the claimed precision of the reference-error
+estimate.
+\end{referee}
+
+The referee is right. Since the diffusion is isotropic in $(x,y,z)$ and the transverse coordinates
+$(\eta,\zeta)=(y+x/4,z+x/8)$ also depend on $x$, the transverse displacement has the covariance
+$2\eps x\,C$ with the matrix $C$ given in the report. Our product model used the identity instead.
+
+We have redone the estimate with the full matrix. For a Gaussian with covariance $\Sigma$ and
+standard deviations $\sigma_1,\sigma_2$ much smaller than the side $w=1/8$ of the inlet square, the
+squared $L^2$ distance between the indicator of the square and its convolution has the closed form
+$w(2-\sqrt2)\sqrt{2/\pi}\,(\sigma_1+\sigma_2)$, equation (26). The derivation is given in the text.
+The corner contributions cancel, and with them the off-diagonal entry of $\Sigma$. So the cross term
+does not enter, and the anisotropy enters only through $\sigma_i=\kappa_i\sqrt{2\eps x}$ with
+$\kappa_1=\sqrt{17}/4$ and $\kappa_2=\sqrt{65}/8$. A two-dimensional numerical convolution with the
+correlated Gaussian confirms (26) to $0.2\,\%$. The resulting estimate (27) is $1\,\%$ larger than
+the isotropic one. At $T$ it is $4.2\cdot10^{-3}$ instead of $4.1\cdot10^{-3}$, and the maximum
+$6.2\cdot10^{-3}$ is unchanged after rounding.
+
+As requested, we also give a sensitivity analysis for the omitted effects. The fluctuation of the
+travel time smooths the inflow profile in time, which is of order $\eps x|u_{\mathrm{in}}''|$ and of
+order $\sqrt\eps$ only on a set of width $O(\sqrt\eps)$ near the kinks of $u_{\mathrm{in}}$. The
+reaction jump at the tube is at least $0.011$ away and enters through a Gaussian tail below
+$10^{-13}$. The transported region does not meet the lateral boundary. These orders of magnitude
+suggest that the omitted effects change $\delta$ by less than $0.1\,\%$. Since they are not error
+bounds, the text now calls $\delta(t)$ a model estimate and states that it is not a validated
+uncertainty. The statement that the errors indicate the error with respect to $u^\eps$ up to about
+$40\,\%$ at $T$ is now conditional on the accuracy of the model estimate. The words ``comparable
+accuracy'' in the abstract remain tied to errors measured against the limit solution. The script that
+evaluates (27) and the numerical check is part of the code repository
+(\texttt{ex3d\_model\_error.py}).
+
+\begin{referee}
+3. Narrow or support the claim that the 3D Ritz start removes the remeshing transient.
+\end{referee}
+
+We agree, and we have narrowed the claim to what the table shows. The abstract now says that the
+Ritz start reduces the start-value mismatch on regenerated meshes and, for cGP(2), the number of
+time steps by a factor of about three. The conclusion states that it reduces the mismatch from
+$3$--$6$ to below $0.1$ and the steps of cGP(2) from $104$ to $36$, that it saves few steps for
+dG(2), and that with interpolation the local error of dG(2) stays elevated on the two observed
+intervals after a mesh change. In Section~4.4 the speculation on strong A-stability is now labelled
+as untested, and the text states that the runs, which change the mesh every second step, do not show
+how fast the transient decays for dG(2). The claim that the transient is removed now refers only to
+the two-dimensional hump example, where the step counts with the Ritz start equal those on a fixed
+mesh.
+
+\section*{Minor comments}
+
+\begin{referee}
+1. Remove draft markings from the submission version.
+\end{referee}
+
+The draft mode is switched off, the date line is removed, and the verification note of the KMT03
+entry is deleted. We added the DOI of the 2009 article of Kuzmin.
+
+\begin{referee}
+2. Correct the scope of the discretization and diffusion statements.
+\end{referee}
+
+The model section now states that the two-dimensional examples use $P_1$ and $\eps=10^{-20}$ and
+the three-dimensional example uses $P_2$ on tetrahedra and $\eps=10^{-6}$.
+
+\begin{referee}
+3. Revise the response's request for the referee to confirm a reference.
+\end{referee}
+
+We thank the referee for identifying the 2008 preprint as the preprint of Kuzmin, Explicit and
+implicit FEM-FCT algorithms with flux linearization, J. Comput. Phys. 228 (2009) 2517--2534, which
+the manuscript cites. We withdraw the request. The reference list gives the DOI
+10.1016/j.jcp.2008.12.011 for this article and the DOI 10.1002/fld.493 for the article of Kuzmin,
+M\"oller and Turek (2003).
+
+\begin{referee}
+4. The 3D methods paragraph still mentions Gmsh.
+\end{referee}
+
+The paragraph now speaks of an unstructured mesh generator, and the reference has been removed.
+
+\end{document}

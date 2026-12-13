@@ -17,7 +17,7 @@
 %   open      = not done
 % Switch \drafttrue -> \draftfalse to hide the labels and the draft notes.
 \newif\ifdraft
-\drafttrue
+\draftfalse
 \newcommand{\status}[1]{\ifdraft\textsuperscript{\,\textsf{\scriptsize[#1]}}\fi}
 \newcommand{\draftnote}[1]{\ifdraft\par\noindent\fbox{\parbox{0.97\linewidth}{\small\textsf{Draft note.} #1}}\par\fi}
 % ---------------------------------------------------------------------------
@@ -28,6 +28,7 @@
 
 \newcommand{\new}[1]{#1}% revised text, black
 \newcommand{\rev}[1]{{\color{red}#1}}% third revision, red
+\newcommand{\revb}[1]{{\color{blue}#1}}% fourth revision, blue
 \newcommand{\bb}{\mathbf b}
 \newcommand{\TOL}{\mathrm{TOL}}
 \newcommand{\TOLT}{\mathrm{TOL}_t}
@@ -38,7 +39,7 @@
 \title{Space-time adaptive variational time discretizations of
 convection-dominated transport: SUPG versus algebraic flux correction}
 \author{Naveed Ahmed}
-\date{Draft, \today}
+\date{}
 
 \setlength{\emergencystretch}{1.5em}
 \begin{document}
@@ -55,7 +56,8 @@ On the rotating-body benchmark, AFC keeps the solution within its physical range
 start-up overshoots. With the standard stabilization parameter, AFC is more accurate on the same
 mesh, though it requires more computation. Tuning the parameter makes SUPG more efficient at the
 same $L^2$ accuracy, but it still produces overshoots and undershoots. A three-dimensional
-interior-layer example confirms that the damped Ritz start helps on regenerated meshes. It also
+interior-layer example \revb{shows that the damped Ritz start reduces the start-value mismatch on
+regenerated meshes and, for cGP(2), the number of time steps by a factor of about three}. It also
 shows that dG(2) reaches comparable accuracy at the lowest computational cost among the time
 methods considered\rev{, where accuracy is measured against the limit solution}.
 \end{abstract}
@@ -132,7 +134,8 @@ boundary, and let $T>0$. We consider the convection--diffusion--reaction problem
 Here $0<\eps\ll1$ is the diffusion coefficient, $\bb(t,\mathbf x)$ the convection field,
 $c(t,\mathbf x)$ the reaction coefficient and $f$ a source. As in~\cite{AJ15}, we assume that either
 $\nabla\cdot\bb=0$ and $c\ge0$, or that $c-\frac12\nabla\cdot\bb\ge c_0>0$ in $[0,T]\times\Omega$.
-All computations below use $\eps=10^{-20}$, that is, the convection limit. Nonhomogeneous
+\revb{The two-dimensional examples use $\eps=10^{-20}$, that is, the convection limit, and the
+three-dimensional example of \cref{sec:3d} uses $\eps=10^{-6}$.} Nonhomogeneous
 Dirichlet data can be treated by a standard lifting; all examples below use homogeneous boundary
 data.
 
@@ -153,7 +156,8 @@ We denote by $(\cdot,\cdot)_K$ the inner product of $L^2(K)$. Let $\mathcal T_h$
 family of meshes of $\Omega$ into simplices or quadrilaterals when $d=2$, and into simplices or
 hexahedra when $d=3$. For each $K\in\mathcal T_h$, set $h_K=\operatorname{diam}(K)$ and
 $h=\max_{K\in\mathcal T_h}h_K$. Let $V_h\subset V$ be a conforming finite element space. We use
-$P_1$ on simplices in all computations.
+$P_1$ on simplices in \revb{the two-dimensional examples and $P_2$ on tetrahedra in the
+three-dimensional example}.
 The standard Galerkin semidiscretization seeks $u_h\in H^1(0,T;V_h)$ with $u_h(0)=u_{h,0}$, where
 $u_{h,0}\in V_h$ approximates $u_0$, such that
 \begin{equation}\label{eq:galerkin}
@@ -394,6 +398,19 @@ $L_x$ is taken from a least-squares quadratic fit over the two-ring of $x$. Thus
 $\rho_1$ and $\rho_r$ vanish where $u_n$ is linear near $a$ or changes the sign of its curvature,
 and they are positive where $u_n$ is locally convex or concave, in particular at smooth extrema. For the
 maximum principle only $\rho_a\ge0$ matters (\cref{prop:dmp}(b)), not the particular formula.}
+
+\revb{\emph{History at the start and after a mesh change.} On the first interval only $u_n=U^0$ is
+available, and $\rho_t=\rho_1=0$. On the second interval $u_{n-1}$ is available, and $\rho_t=0$.
+From the third interval on, all four terms are used. After a mesh change, $u_n$, $u_{n-1}$ and
+$u_{n-2}$ are transferred to the new mesh with the same transfer, so the history is not reset. For
+AFC this transfer is a bound-preserving $L^2$ projection. The integrals of the old $P_1$ functions
+against the new basis functions are computed exactly on the intersection of the two meshes. They
+define a low-order value by the lumped projection and a high-order value by the consistent $L^2$
+projection. Their difference is written as edge fluxes $m_{ab}(u^H_a-u^H_b)$ and limited with
+Zalesak's limiter, iterated at most $50$ times. The bounds at the vertex $a$ are the extrema of the
+old function on the support of the new basis function $\varphi_a$. The transfer conserves the
+integral of $u$ except at Dirichlet vertices, where the boundary values are imposed. The AFC runs do
+not use the Ritz start value \eqref{eq:ritz}.}
 
 \rev{\begin{remark}[Relation to FEM-FCT]\label{rem:fct}
 In FEM-FCT for one-step schemes~\cite{KMT03,Kuz09} the antidiffusive fluxes are spatial. They
@@ -1202,33 +1219,54 @@ meet the outflow faces $y=0$ or $z=0$. No boundary layer forms there.
 We measure errors against $u^0$\rev{, the solution of the limit problem}. The $L^2$ error is well
 defined.
 
-\new{For $\eps>0$, diffusion smooths the jump along the sides of the transported region. A particle
-at position $x$ has travelled for time $x$. Near each face, diffusion replaces the jump
-$A=e^{-x}u_{\mathrm{in}}(t-x)$ by $A\,\frac12\operatorname{erfc}(n/(2\sqrt{\eps x}))$ to leading
-order. Here, $n$ is the distance to the face. The cross-section has perimeter $\frac12$, and
-$\int_0^\infty\operatorname{erfc}(\xi)^2\dd\xi=(2-\sqrt2)/\sqrt\pi$. These give the following
-estimate for the difference $\delta(t)$ between $u^0$ and the solution $u^\eps$ with $\eps>0$:
+\revb{For $\eps>0$, diffusion smooths the jump along the sides of the transported region. A particle
+that reaches the point $\mathbf x$ has entered the domain at the inlet about the time $x$ earlier.
+Since the diffusion is isotropic in $(x,y,z)$ and the transverse coordinates
+$(\eta,\zeta)=(y+\frac x4,z+\frac x8)$ of \eqref{eq:3d-u0} also depend on $x$, the transverse
+displacement of the particle is Gaussian with the covariance
+\[
+  \Sigma(x)=2\eps x\,C,\qquad C=\begin{pmatrix}17/16&1/32\\1/32&65/64\end{pmatrix}.
+\]
+We therefore model the solution $u^\eps$ for $\eps>0$ by
+$\tilde u^\eps=e^{-x}u_{\mathrm{in}}(t-x)\,(\chi*G_{\Sigma(x)})(\eta,\zeta)$, where $\chi$ is the
+indicator of the inlet square $(\frac58,\frac68)^2$ of side $w=\frac18$ and $G_\Sigma$ is the Gaussian
+density with covariance $\Sigma$. Let $\sigma_1,\sigma_2$ be the standard deviations of $\Sigma$. For
+$\sigma_1,\sigma_2\ll w$,
+\begin{equation}\label{eq:3d-square}
+  \int_{\mathbb R^2}\bigl(\chi-\chi*G_\Sigma\bigr)^2\dd\eta\dd\zeta
+  =w\,(2-\sqrt2)\sqrt{\tfrac2\pi}\,(\sigma_1+\sigma_2),
+\end{equation}
+up to terms of order $e^{-w^2/(2\sigma_i^2)}$. Indeed, the left-hand side equals
+$w^2-2F(\Sigma)+F(2\Sigma)$ with $F(\Sigma)=\mathbb E[(w-|D_1|)(w-|D_2|)]$ for $D\sim N(0,\Sigma)$.
+Since $\mathbb E|D_i|=\sqrt{2/\pi}\,\sigma_i$ and $\mathbb E|D_1D_2|$ is homogeneous of degree one in
+$\Sigma$, the corner terms cancel, and with them the off-diagonal entry of $\Sigma$. With
+$\sigma_1=\kappa_1\sqrt{2\eps x}$, $\sigma_2=\kappa_2\sqrt{2\eps x}$, $\kappa_1=\sqrt{17}/4$ and
+$\kappa_2=\sqrt{65}/8$, integration over $x$ gives
 \begin{equation}\label{eq:3d-delta}
-  \delta(t)^2=\|u^0(t)-u^\eps(t)\|_{L^2(\Omega)}^2\approx
-  \frac{2-\sqrt2}{2\sqrt\pi}\,\sqrt\eps\int_0^{\min\{t,1\}}e^{-2x}\,u_{\mathrm{in}}(t-x)^2\sqrt x\dd x .
-\end{equation}}
-\rev{This is an asymptotic estimate, not a bound. To check the neglected edges of the cross-section,
-we also evaluated $\|u^0-\tilde u^\eps\|_{L^2}$ for the model solution
-$\tilde u^\eps=e^{-x}u_{\mathrm{in}}(t-x)\,p(\eta)\,p(\zeta)$. Here $(\eta,\zeta)=(y+\frac x4,z+\frac
-x8)$ are the transverse coordinates of \eqref{eq:3d-u0}, and $p$ is the convolution of the indicator
-of $(\frac58,\frac68)$ with the Gaussian of variance $2\eps x$. This model resolves the edges and
-corners of the cross-section exactly. It neglects diffusion along $\bb$, the jump of the reaction
-coefficient at the tube and the boundaries. The tube is at least $0.011$ away from the region, so the
-reaction jump enters through a Gaussian tail of order $e^{-0.011^2/(4\eps)}<10^{-13}$. The two values
-agree to $0.1\,\%$ for all $t$, and for $\eps=10^{-6}$ both give $\delta(t)\le\delta(2)\approx
-6.2\cdot10^{-3}$ and $\delta(T)\approx4.1\cdot10^{-3}$. We therefore regard $\delta(t)$ as an
-accurate estimate of the model error, but we use it only as an estimate.}
+  \delta(t)^2=\|u^0(t)-\tilde u^\eps(t)\|_{L^2(\Omega)}^2=
+  \frac{(2-\sqrt2)(\kappa_1+\kappa_2)}{4\sqrt\pi}\,\sqrt\eps\int_0^{\min\{t,1\}}e^{-2x}\,
+  u_{\mathrm{in}}(t-x)^2\sqrt x\dd x .
+\end{equation}
+For $\kappa_1=\kappa_2=1$ this is the estimate of an isotropic transverse diffusion. The anisotropy
+of $C$ increases $\delta$ by $1\,\%$. A two-dimensional numerical convolution confirms
+\eqref{eq:3d-square} to $0.2\,\%$. For $\eps=10^{-6}$ we obtain $\delta(t)\le\delta(2)\approx
+6.2\cdot10^{-3}$ and $\delta(T)\approx4.2\cdot10^{-3}$.
+
+The model $\tilde u^\eps$ neglects three effects. First, the fluctuation of the travel time smooths
+$u_{\mathrm{in}}$ in time. Its mean effect is of order $\eps x|u_{\mathrm{in}}''|$, and near the
+kinks of $u_{\mathrm{in}}$ at $t=1,2$ it is of order $\sqrt{\eps}$ only on a set of width
+$O(\sqrt\eps)$. By these orders of magnitude, both change $\delta$ by less than $0.1\,\%$. Second, the reaction
+jump at the tube is at least $0.011$ away from the transported region and enters through a Gaussian
+tail of order $e^{-0.011^2/(4\eps)}<10^{-13}$. Third, the transported region does not meet the
+lateral boundary. These are order-of-magnitude arguments, not error bounds. We therefore use
+$\delta(t)$ as a model estimate of the distance between $u^0$ and $u^\eps$, and not as a validated
+uncertainty.}
 
 \rev{If $\delta(t)$ were the exact distance, the triangle inequality would give
 $\bigl|\|u_h(t)-u^0(t)\|-\|u_h(t)-u^\eps(t)\|\bigr|\le\delta(t)$. The $L^2$ errors at $T$ in
 \cref{tab:3d-schemes-4} are about $1.1\cdot10^{-2}$, so this model error is not negligible. The
 errors that we report are errors with respect to the limit solution $u^0$. They indicate the error
-with respect to $u^\eps$ only up to about $\pm\delta(t)$, that is, up to about $40\,\%$ at $T$.
+with respect to $u^\eps$ only up to about $\pm\delta(t)$, that is, up to about $40\,\%$ at $T$\revb{ if the model estimate is accurate}.
 Differences between runs that are smaller than $\delta$ cannot be attributed to the error with respect
 to $u^\eps$, and we do not rank the methods by such differences.}
 
@@ -1259,8 +1297,8 @@ $D_h$''). Rejected steps do not enter.}
 \paragraph{Adaptivity in three dimensions}\label{sec:3d-method}
 We use $P_2$ elements on tetrahedra, SUPG with $\delta_K=0.25\,h_K$, and the time methods in
 \cref{sec:slab}. GMRES solves each time-step system with a block Gauss--Seidel preconditioner and
-ILU(0) blocks. Our code cannot locally refine 3D meshes, so we regenerate them with gmsh~\cite{GR09}
-after each adaptation. We evaluate the residual estimator on each tetrahedron.
+ILU(0) blocks. Our code cannot locally refine 3D meshes, so we regenerate them \revb{with an
+unstructured mesh generator} after each adaptation. We evaluate the residual estimator on each tetrahedron.
 
 We use bulk marking with $\theta_{\mathrm D}=0.7$. We refine cells carrying the largest $70\%$ of
 $\sum_K\eta_K^2$ and coarsen cells carrying the smallest share, up to $1\%$. The size field halves
@@ -1346,13 +1384,13 @@ to a larger solution error.
 %for the effectivity, plausible explanation}
 }
 
-dG(2) is less sensitive. On both intervals after remeshing, its local error with interpolation is
-about $45$ times the Ritz-start error after normalization by $\tau^3$. For cGP(2), the factor is
-about $540$.
-%\status{checked}
- We believe dG(2)'s stronger A-stability damps the fast modes caused by interpolation. cGP(2) is
-only A-stable.
-%\status{plausible}
+\revb{For dG(2) the step count changes little, $39$ steps with interpolation against $36$ with the
+Ritz start. On both intervals after a mesh change, its local error with interpolation is still
+about $45$ times that with the Ritz start after normalization by $\tau^3$. For cGP(2) the factor is
+about $540$. So the transient is also present for dG(2), but it is smaller and causes few extra
+steps. A possible reason is that dG(2) is strongly A-stable and cGP(2) only A-stable, which we have
+not tested. Since the mesh is changed every second step in this study, the runs show only the first
+two intervals after a change. They do not show how fast the transient decays for dG(2).}
  The mean errors are similar across runs, as shown in the table\rev{. They differ by at most
 $4\,\%$, which is again below the model error $\delta$}.
 %\status{checked}
@@ -1417,15 +1455,18 @@ main findings are the following.
   underestimate the local error, more for cGP than for dG.
 \item $\TOLT$ is a local control parameter. The error at the final time follows the predicted
   exponents, and adaptive steps are about six times cheaper than uniform steps.
-\item The damped Ritz start value removes the remeshing transient and makes the adaptive runs an
-  order of magnitude faster.
+\item The damped Ritz start value removes the remeshing transient \revb{in the two-dimensional hump
+  example} and makes the adaptive runs an order of magnitude faster.
 \item \rev{None of the tested SUPG parameters, $\delta_0\in\{0.5,0.25,0.1\}$, removes the
   oscillations, and the smaller values increase them.} This is expected for a linear scheme.
 \item AFC keeps the solution in $[0,1]$. A tuned SUPG reaches the same $L^2$ accuracy at lower cost,
   but with over- and undershoots.
 \item \new{In three dimensions, on regenerated unstructured meshes, the damped Ritz start value
-  removes the remeshing transient, and dG(2) is the cheapest of the four time discretizations\rev{,
-  whose errors with respect to the limit solution differ by less than the model error}.}
+  \revb{reduces the start-value mismatch from $3$--$6$ to below $0.1$ and the steps of cGP(2) from
+  $104$ to $36$. For dG(2) it saves few steps, and with interpolation the local error stays elevated
+  on the two observed intervals after a mesh change.} dG(2) is the cheapest of the four time
+  discretizations\rev{, whose errors with respect to the limit solution differ by less than the model
+  error}.}
 \end{itemize}
 
 \rev{The spatial adaptivity is demonstrated by the computations only. The time-dependent use of the
@@ -1518,12 +1559,11 @@ Comput. Methods Appl. Mech. Engrg. 198 (2008) 475--494.
 \rev{D.~Kuzmin, M.~M\"oller, S.~Turek,
 Multidimensional FEM-FCT schemes for arbitrary time stepping,
 Int. J. Numer. Methods Fluids 42 (2003) 265--295, doi:10.1002/fld.493.}
-\ifdraft\textsf{[DOI from the referee report, authors, title and pages to verify]}\fi
 
 \bibitem{Kuz09}
 D.~Kuzmin,
 Explicit and implicit FEM-FCT algorithms with flux linearization,
-J. Comput. Phys. 228 (2009) 2517--2534.
+J. Comput. Phys. 228 (2009) 2517--2534\revb{, doi:10.1016/j.jcp.2008.12.011}.
 \ifdraft\textsf{[checked]}\fi
 
 \bibitem{God59}
@@ -1650,12 +1690,6 @@ small diffusion,
 in: BAIL 2008 -- Boundary and Interior Layers, Lect. Notes Comput. Sci. Eng. 69, Springer, Berlin,
 2009, pp. 173--181.
 \ifdraft\textsf{[from a reference list, to verify]}\fi
-
-\bibitem{GR09}
-C.~Geuzaine, J.-F.~Remacle,
-Gmsh: a 3-D finite element mesh generator with built-in pre- and post-processing facilities,
-Int. J. Numer. Methods Eng. 79 (2009) 1309--1331.
-\ifdraft\textsf{[to verify]}\fi
 
 \end{thebibliography}
 \end{document}
