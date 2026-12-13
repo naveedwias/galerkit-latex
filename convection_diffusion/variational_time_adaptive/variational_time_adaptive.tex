@@ -835,9 +835,11 @@ We use $\mu_0=0$ for the rotating bodies.
 \paragraph{Time-dependent SUPG mass matrix:}
 The two forms of the SUPG mass part in \cref{sec:slab} differ when $C(t)$ changes with the speed. We tested both forms on this
 example, with $P_1$, $h=1/32$, $\delta_K=0.25h_K$, cGP(2)
-and $T=1.6$. With the matrix at the node of the column, the time error at $T$ stalls at
+and $T=1.6$\revb{, and measured the time error at $T$ against cGP(3) with $3200$ steps on the same
+mesh}. With the matrix at the node of the column, the time error at $T$ stalls at
 $1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$ with 1600 steps, with
-order $3.9$.
+\revb{an order approaching $4$, the nodal order of cGP(2) ($2.8$, $3.75$ and $3.9$ between $200$,
+$400$, $800$ and $1600$ steps)}.
 %\status{checked}
  For $\delta_K=\delta_0h_K/|\bb|_K$, which we use in all other
 computations, the two forms coincide on this example. The matrix $C(t)$ then depends only on the
