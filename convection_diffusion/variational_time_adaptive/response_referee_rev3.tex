@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bb}{\mathbf b}
+\newenvironment{referee}{\par\medskip\noindent\itshape}{\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Response to the referee}\\[0.3em]
+Space-time adaptive variational time discretizations of convection-dominated transport:
+SUPG versus algebraic flux correction
+\end{center}
+
+We thank the referee for the careful report. We have revised the manuscript accordingly. All changes
+are marked in red. Below we repeat each comment in italics and explain the changes. Equation and
+section numbers refer to the revised manuscript.
+
+\section*{Major comments}
+
+\begin{referee}
+1. Position the AFC contribution more precisely relative to earlier time-dependent FCT work.
+\end{referee}
+
+We agree that the earlier introduction suggested that FCT for time-dependent finite elements was
+unexplored. This was not intended. The introduction now states that FEM-FCT for arbitrary time
+stepping was formulated by Kuzmin, M\"oller and Turek (2003) and later treated for explicit and
+implicit one-step schemes (Kuzmin, J. Comput. Phys. 228 (2009) 2517--2534, which we cite already).
+It then states the distinction. In these schemes one level is advanced per step, and the limiter acts
+on spatial antidiffusive fluxes, including the consistent-mass part. The variational methods cGP($k$)
+and dG($k$), $k\ge1$, couple $q\ge1$ unknown levels inside each interval with coefficients of both
+signs, so limiting the spatial fluxes at each level does not preserve bounds at the time nodes.
+
+A new remark (Remark~2.2, Relation to FEM-FCT) compares the flux decomposition, the limiter and the
+maximum principle. Our decomposition contains three kinds of fluxes that do not occur for one-step
+schemes, namely fluxes between two levels at the same vertex, one-sided fluxes to the start value and,
+for cGP, the edge fluxes of the explicit start-value term. The limiter is of Zalesak type in both
+cases, but our bounds are taken over the space-time stencil, which contains all levels of the
+interval. The low-order interval matrix has non-positive off-diagonal entries for every time step,
+so the maximum principle needs no time step restriction. For dG(0), that is backward Euler, there
+are no time fluxes, and the scheme reduces to implicit AFC in space with lumped mass.
+
+We could not access the second reference of the report (Kuzmin2008.pdf) from our working
+environment. We assume that it is the preprint of the 2009 article cited above and would be grateful
+if the referee could confirm this.
+
+\begin{referee}
+2. Define S2-MR and establish the theorem for that method.
+\end{referee}
+
+We agree that S2-MR was not defined in the manuscript. Section~2.4 now contains the paragraph
+``Configurations S2 and S2-MR'', which defines the scheme completely. It gives
+\begin{itemize}
+\item the consistent mass entries $m_{ab}=(M_C)_{ab}$, the level combinations
+  $V^i=\sum_{j=0}^q\alpha_{ij}U^j$ and the identity that produces the antisymmetric mass fluxes
+  $f_{ab,i}=m_{ab}(V^i_a-V^i_b)$,
+\item the limiter of these fluxes, their contribution to $P^\pm$ at both end vertices and the extra
+  non-positive term in $q_{ai}$,
+\item the relaxed bounds $\min\{u^{\max}_{ai}+\rho_a,G_{\max}\}$ and
+  $\max\{u^{\min}_{ai}-\rho_a,G_{\min}\}$ in the time limiter and in the spatial limiter,
+\item the relaxation $\rho_a$, computed from the start value and the two previous time-node values
+  through a minmod of second differences, and the second difference itself.
+\end{itemize}
+
+Proposition~2.3 is now stated for these schemes. Part (a), the local bound, holds for $\rho\equiv0$
+with or without the consistent-mass fluxes. Part (b), the global bound $[G_{\min},G_{\max}]$, holds
+for S2-MR with any $\rho\ge0$. The proof now begins with a paragraph that explains why the extra
+fluxes are covered. The fluxes enter the argument only through the limiter rule (11) and the sign
+$q_{ai}\le0$. The mass fluxes satisfy the limiter rule at both end vertices by construction, their
+term in $q_{ai}$ is non-positive, and the low-order row contains only the lumped mass. So every step
+holds verbatim. The relaxation enters only part (b), where the proof already used that the relaxed
+bounds are capped at $G_{\min}$ and $G_{\max}$. A new remark after the proof states that the result
+concerns exact solutions of the nonlinear interval problem, that part (a) is a local bound for S2
+only, and that with $\rho>0$ only the global bounds remain.
+
+\begin{referee}
+3. Clarify what the three-dimensional error measurements establish.
+\end{referee}
+
+We agree, and we have rewritten this part of Section~4.4.
+
+\emph{Model error.} Equation (26) is now called an asymptotic estimate, not a bound. To test the
+neglected edges of the cross-section, we evaluated $\|u^0-\tilde u^\eps\|_{L^2}$ for the model
+solution $\tilde u^\eps=e^{-x}u_{\mathrm{in}}(t-x)\,p(\eta)\,p(\zeta)$. Here $p$ is the convolution of
+the indicator of the inlet interval with the Gaussian of variance $2\eps x$. This model resolves the
+edges and corners exactly. It neglects diffusion along $\bb$, the reaction jump at the tube and the
+boundaries. The tube is at least $0.011$ away from the transported region, so the reaction jump
+enters through a Gaussian tail below $10^{-13}$. The two values agree to $0.1\,\%$ for all $t$. We
+therefore regard $\delta(t)$ as an accurate estimate, but the text now uses it only as an estimate.
+
+The triangle-inequality statement is now conditional. If $\delta(t)$ were the exact distance, the
+errors with respect to $u^0$ and $u^\eps$ would differ by at most $\delta(t)$. Since $\delta(T)\approx
+4.1\cdot10^{-3}$ and the errors at $T$ are about $1.1\cdot10^{-2}$, the model error is not
+negligible. The text now says that the reported errors are errors with respect to the limit solution
+$u^0$, and that they indicate the error with respect to $u^\eps$ only up to about $40\,\%$ at $T$.
+Accordingly, we no longer rank the time discretizations by accuracy. Their errors differ by at most
+$2\,\%$ at $T$ and $3\,\%$ in the mean, far below $\delta$, and the comparison is now one of cost. The
+same qualification was added to the start-value study, to the abstract and to the conclusions.
+
+A positive-diffusion reference would require resolving layers of width $\sqrt{\eps x}\le10^{-3}$ in
+three dimensions, which is beyond our means. We therefore chose the second option of the referee,
+namely a quantified estimate and qualified accuracy statements.
+
+\emph{SUPG diagnostic.} We now define the reported quantity as a discrete diagnostic $D_h$ and give
+its formula. We also explain which parts are well defined. The streamline derivative
+$\bb\cdot\nabla u^0$ is a function in $L^2$, since $\bb$ is tangent to the lateral faces and $u^0$ is
+continuous across the front $x=t$ (because $u_{\mathrm{in}}(0)=0$). The diffusive term
+$\eps|u_h-u^0|_1^2$ is not defined, since the gradient of $u^0$ contains a measure on the faces.
+$D_h$ omits this singular part, which is weighted by $\eps=10^{-6}$. The quadrature rule is stated
+precisely, namely equal weights at the centroids of 64 subtetrahedra, or 512 where these points lie
+on both sides of the jump. The tables now read ``mean $D_h$'', and the text no longer calls this
+quantity the SUPG norm.
+
+\begin{referee}
+4. Provide enough algorithmic detail to reproduce the AFC results.
+\end{referee}
+
+Section~2.4 now ends with a paragraph on the nonlinear solver. It states the unknowns, the residual
+with the limiters recomputed from the current iterate, how the fluxes are assembled and applied, the
+initial guess $U^j=U^0$, the Anderson acceleration with depth 10 preconditioned by the factorized
+low-order interval matrix, the subsequent Newton method with the generalized Jacobian and an Armijo
+line search, all limits on iterations and steps, the stopping criterion (Euclidean norm of the
+interval residual below $10^{-10}$) and the treatment of intervals on which the tolerance is not
+reached. Section~4.3 now also reports that, without relaxation, the solver did not reach its
+tolerance on four start-up intervals, where the bounds were violated by up to $3\cdot10^{-3}$.
+
+\begin{referee}
+5. Keep claims about spatial adaptivity within the evidence provided.
+\end{referee}
+
+We agree. The conclusions now contain a paragraph stating that the spatial adaptivity is
+demonstrated by the computations only, that the time-dependent use of the estimator is heuristic,
+that we prove no reliability or convergence result for it, that for AFC it is only a marking
+indicator, and that on the rotating bodies it underestimates the error of SUPG by up to a factor of
+two.
+
+\section*{Minor comments}
+
+\begin{referee}
+1. The conclusion says, ``No choice of the SUPG parameter removes the oscillations.''
+\end{referee}
+
+The statement now refers to the tested values $\delta_0\in\{0.5,0.25,0.1\}$ and adds that the smaller
+values increase the oscillations (Table~6).
+
+\begin{referee}
+2. Clarify which operator acts on the known start value when coefficients depend on time.
+\end{referee}
+
+Equation (7) now carries the index of the time node, $A_iU^i$ on the left and $A_0U^0$ with
+$A_0=A(t_{n-1})$ in the start-value term. The text states that this is the matrix at the left
+Gauss--Lobatto node, that the matrix at its own node acts on each unknown level, and that the index is
+dropped only for time-independent coefficients, as in Proposition~2.1. This is what the code does.
+
+\begin{referee}
+3. State whether the 3D mean errors are averaged with weights $\tau_n$.
+\end{referee}
+
+Yes. The new equation (27) defines $\overline E=\frac1T\sum_n\tau_nE(t_n)$ over the accepted
+intervals, with $E=\|u_h-u^0\|_{L^2}$ or $E=D_h$. Rejected steps do not enter. Both table captions
+now refer to this definition.
+
+\end{document}
