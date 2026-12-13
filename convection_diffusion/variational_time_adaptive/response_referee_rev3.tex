@@ -125,8 +125,12 @@ initial guess $U^j=U^0$, the Anderson acceleration with depth 10 preconditioned 
 low-order interval matrix, the subsequent Newton method with the generalized Jacobian and an Armijo
 line search, all limits on iterations and steps, the stopping criterion (Euclidean norm of the
 interval residual below $10^{-10}$) and the treatment of intervals on which the tolerance is not
-reached. Section~4.3 now also reports that, without relaxation, the solver did not reach its
-tolerance on four start-up intervals, where the bounds were violated by up to $3\cdot10^{-3}$.
+reached. Section~4.3 now also reports how often this happened. Without relaxation (S2), the solver
+did not reach its tolerance on four start-up intervals, where the bounds were violated by up to
+$3\cdot10^{-3}$. For S2-MR with dG(1), it reached the tolerance on every interval of all runs. With
+dG(2), it missed the tolerance on $2.5$ to $5.3\,\%$ of the intervals of the adaptive runs, with
+residuals up to $8.5\cdot10^{-7}$ and bound violations up to $1.1\cdot10^{-5}$. These counts are
+read from the logs of the runs (script \texttt{afc\_unconverged.sh} in the code repository).
 
 \begin{referee}
 5. Keep claims about spatial adaptivity within the evidence provided.

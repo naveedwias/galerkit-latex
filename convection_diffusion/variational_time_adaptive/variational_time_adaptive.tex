@@ -1068,9 +1068,10 @@ Without relaxation (S2) the limiter clips the cone and the hump, and the
 relaxation of S2-MR removes most of this clipping (see, \Cref{tab:samemesh}). \rev{Without
 relaxation the nonlinear solver did not reach its tolerance on four intervals of the start-up, with
 residuals up to $5\cdot10^{-7}$, and there the bounds were violated by up to $3\cdot10^{-3}$. This
-illustrates that \cref{prop:dmp} holds for the exact interval solution only.}
-\draftnote{Add the number of unconverged intervals of the S2-MR runs (column ``unconverged slabs''
-of \texttt{summary.txt}).}
+illustrates that \cref{prop:dmp} holds for the exact interval solution only. For S2-MR with dG(1),
+the solver reached its tolerance on every interval of all runs. With dG(2) it missed the tolerance on
+$2.5$ to $5.3\,\%$ of the intervals of the adaptive runs, with residuals up to $8.5\cdot10^{-7}$ and
+bound violations up to $1.1\cdot10^{-5}$.}
 % Halving $\TOLT$ twice hardly changes the error.
 
 \paragraph{SUPG and AFC on adaptive meshes}\label{sec:afc}
