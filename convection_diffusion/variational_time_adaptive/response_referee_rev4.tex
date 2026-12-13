@@ -78,16 +78,36 @@ evaluates (27) and the numerical check is part of the code repository
 3. Narrow or support the claim that the 3D Ritz start removes the remeshing transient.
 \end{referee}
 
-We agree, and we have narrowed the claim to what the table shows. The abstract now says that the
-Ritz start reduces the start-value mismatch on regenerated meshes and, for cGP(2), the number of
-time steps by a factor of about three. The conclusion states that it reduces the mismatch from
-$3$--$6$ to below $0.1$ and the steps of cGP(2) from $104$ to $36$, that it saves few steps for
-dG(2), and that with interpolation the local error of dG(2) stays elevated on the two observed
-intervals after a mesh change. In Section~4.4 the speculation on strong A-stability is now labelled
-as untested, and the text states that the runs, which change the mesh every second step, do not show
-how fast the transient decays for dG(2). The claim that the transient is removed now refers only to
-the two-dimensional hump example, where the step counts with the Ritz start equal those on a fixed
-mesh.
+We agree that the earlier data did not support the claim. We have done both things the referee
+suggests, namely provided evidence of the decay and narrowed the claim to it.
+
+\emph{New runs.} We repeated the cGP(2) and dG(2) runs of the start-value study with the mesh
+changed only after every 10th step, so that the local time error can be followed over ten intervals
+after each change (new Table~8). Up to the first change the four runs are identical, so that change
+compares the two start values from the same state. The results are as follows.
+\begin{itemize}
+\item dG(2) with interpolation. The local error on the first interval after the change is 24 times
+  that with the Ritz start. The excess then decays, to about 6 times near $t=0.7$, 4 times near
+  $t=1$ and 2.5 times near $t=1.3$. Over all changes, the normalized error on the 10th interval is
+  three times that with the Ritz start. There are no rejections and four extra steps in the run.
+\item cGP(2) with interpolation. Every change causes two or three rejections, with effectivities
+  between 1.6 and 3.1, and the step drops to $0.003$--$0.01$. Afterwards the local error stays about 7
+  times that with the Ritz start until the next change. Over all changes, the normalized error on
+  the 10th interval is 35 times that with the Ritz start. The run needs 59 steps and 13 rejections
+  instead of 36 steps, and twice the wall time.
+\item Ritz start. The mismatch is $0.08$ at the first change and up to $0.64$ at the later ones,
+  where the mesh changes more. The local error on the first interval after a change is at most about
+  five times that before the change and decays afterwards. There are no rejections.
+\end{itemize}
+
+\emph{Revised claims.} The text now says that interpolation leaves a transient that decays over
+several intervals for dG(2) and is hardly damped within ten intervals for cGP(2). The abstract states
+that the Ritz start reduces the mismatch and, for cGP(2), the number of steps by a factor of about
+three, and that the transient decays over several intervals for dG(2) and is hardly damped for
+cGP(2). The conclusion gives the same statements with numbers. The explanation by strong A-stability
+of dG(2) is mentioned only as agreeing with the data and is labelled as untested. The claim that the
+transient is removed now refers only to the two-dimensional hump example, where the step counts with
+the Ritz start equal those on a fixed mesh.
 
 \section*{Minor comments}
 
