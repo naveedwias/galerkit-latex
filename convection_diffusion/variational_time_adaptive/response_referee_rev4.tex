@@ -53,11 +53,11 @@ $2\eps x\,C$ with the matrix $C$ given in the report. Our product model used the
 We have redone the estimate with the full matrix. For a Gaussian with covariance $\Sigma$ and
 standard deviations $\sigma_1,\sigma_2$ much smaller than the side $w=1/8$ of the inlet square, the
 squared $L^2$ distance between the indicator of the square and its convolution has the closed form
-$w(2-\sqrt2)\sqrt{2/\pi}\,(\sigma_1+\sigma_2)$, equation (26). The derivation is given in the text.
+$w(2-\sqrt2)\sqrt{2/\pi}\,(\sigma_1+\sigma_2)$, equation (25). The derivation is given in the text.
 The corner contributions cancel, and with them the off-diagonal entry of $\Sigma$. So the cross term
 does not enter, and the anisotropy enters only through $\sigma_i=\kappa_i\sqrt{2\eps x}$ with
 $\kappa_1=\sqrt{17}/4$ and $\kappa_2=\sqrt{65}/8$. A two-dimensional numerical convolution with the
-correlated Gaussian confirms (26) to $0.2\,\%$. The resulting estimate (27) is $1\,\%$ larger than
+correlated Gaussian confirms (25) to $0.2\,\%$. The resulting estimate (26) is $1\,\%$ larger than
 the isotropic one. At $T$ it is $4.2\cdot10^{-3}$ instead of $4.1\cdot10^{-3}$, and the maximum
 $6.2\cdot10^{-3}$ is unchanged after rounding.
 
@@ -71,7 +71,7 @@ bounds, the text now calls $\delta(t)$ a model estimate and states that it is no
 uncertainty. The statement that the errors indicate the error with respect to $u^\eps$ up to about
 $40\,\%$ at $T$ is now conditional on the accuracy of the model estimate. The words ``comparable
 accuracy'' in the abstract remain tied to errors measured against the limit solution. The script that
-evaluates (27) and the numerical check is part of the code repository
+evaluates (26) and the numerical check is part of the code repository
 (\texttt{ex3d\_model\_error.py}).
 
 \begin{referee}
@@ -83,7 +83,7 @@ suggests, namely provided evidence of the decay and narrowed the claim to it.
 
 \emph{New runs.} We repeated the cGP(2) and dG(2) runs of the start-value study with the mesh
 changed only after every 10th step, so that the local time error can be followed over ten intervals
-after each change (new Table~8). Up to the first change the four runs are identical, so that change
+after each change (new Table~7). Up to the first change the four runs are identical, so that change
 compares the two start values from the same state. The results are as follows.
 \begin{itemize}
 \item dG(2) with interpolation. The local error on the first interval after the change is 24 times
@@ -151,5 +151,23 @@ M\"oller and Turek (2003).
 \end{referee}
 
 The paragraph now speaks of an unstructured mesh generator, and the reference has been removed.
+
+
+\section*{Editorial changes}
+
+We also revised the whole manuscript for brevity and consistency. The changes do not affect the
+results.
+\begin{itemize}
+\item We removed the table of effectivities on one time interval, since Figure~1 shows the same data,
+  the Galerkin semi-discretization, which was not used, the remark on the pointwise form of the time
+  indicator, the remark on the start-value term in our code, and six references that were not cited.
+\item The AFC limiter is now denoted by $\xi_{ij}$, the weights of the spatial estimator by $w_K$,
+  $w_E$, and the matrix of conditions (T1), (T2) by $W$, so that they no longer clash with the time
+  coefficients $\alpha_{ij}$, $\beta_i$ and the final time $T$.
+\item Remark~2.1 (relation to FEM-FCT) now follows the maximum principle, whose stencil it uses, and
+  the introduction refers to it instead of repeating it.
+\item Several captions now state what the tables and figures show, and repeated descriptions were
+  removed from the text.
+\end{itemize}
 
 \end{document}
