@@ -109,6 +109,17 @@ of dG(2) is mentioned only as agreeing with the data and is labelled as untested
 transient is removed now refers only to the two-dimensional hump example, where the step counts with
 the Ritz start equal those on a fixed mesh.
 
+\emph{Correction to our previous response.} In the previous round we reported the numbers of AFC
+intervals on which the nonlinear solver did not reach its tolerance from local copies of the runs. We
+have now counted them from the logs of the runs reported in the paper. The qualitative statements are
+unchanged, but some numbers differ, and Section~4.3 now gives the counted values. Without relaxation
+(S2) there are again four such intervals, with residuals up to $3.3\cdot10^{-7}$ and bound violations
+up to $1.0\cdot10^{-3}$ (previously $5\cdot10^{-7}$ and $3\cdot10^{-3}$). For S2-MR with dG(1), one
+interval of one run missed the tolerance, with the residual $1.8\cdot10^{-9}$ (previously none). For
+dG(2), $13$ to $21$ intervals per run missed it in the adaptive runs of Figure~5 and $30$ intervals
+in the run of Figure~6, with residuals up to $1.1\cdot10^{-6}$ and bound violations up to
+$3\cdot10^{-6}$.
+
 \section*{Minor comments}
 
 \begin{referee}

@@ -1087,12 +1087,14 @@ AFC S2\new{, dG(1)}, no relaxation & 0.0890 & \new{0.0884} & \new{0.0066} & \new
 \end{table}
 Without relaxation (S2) the limiter clips the cone and the hump, and the
 relaxation of S2-MR removes most of this clipping (see, \Cref{tab:samemesh}). \rev{Without
-relaxation the nonlinear solver did not reach its tolerance on four intervals of the start-up, with
-residuals up to $5\cdot10^{-7}$, and there the bounds were violated by up to $3\cdot10^{-3}$. This
+relaxation the nonlinear solver did not reach its tolerance on four intervals, with residuals up to
+\revb{$3.3\cdot10^{-7}$}, and there the bounds were violated by up to \revb{$1.0\cdot10^{-3}$}. This
 illustrates that \cref{prop:dmp} holds for the exact interval solution only. For S2-MR with dG(1),
-the solver reached its tolerance on every interval of all runs. With dG(2) it missed the tolerance on
-$2.5$ to $5.3\,\%$ of the intervals of the adaptive runs, with residuals up to $8.5\cdot10^{-7}$ and
-bound violations up to $1.1\cdot10^{-5}$.}
+the solver reached its tolerance on every interval of all runs\revb{, except for one interval of one
+run with the residual $1.8\cdot10^{-9}$}. With dG(2) it missed the tolerance on \revb{$13$ to $21$
+intervals per run in the adaptive runs of \cref{fig:equalcost} and on $30$ intervals in the dG(2) run
+of \cref{fig:schemes}, with residuals up to $1.1\cdot10^{-6}$ and bound violations up to
+$3\cdot10^{-6}$}.}
 % Halving $\TOLT$ twice hardly changes the error.
 
 \paragraph{SUPG and AFC on adaptive meshes}\label{sec:afc}
