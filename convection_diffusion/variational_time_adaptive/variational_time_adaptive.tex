@@ -334,59 +334,59 @@ flux between $(a,i)$ and $(a,j)$ receives $\theta=\min\{R^+_{ai},R^-_{aj}\}$ if 
 $\min\{R^-_{ai},R^+_{aj}\}$ otherwise. We use $\gamma_t=4$, which removes a residual clipping near
 the global bounds.
 
-\rev{\paragraph{Configurations S2 and S2-MR.} We call the scheme described so far, with lumped mass
-and the local bounds $u^{\max/\min}_{ai}$, the configuration S2. The configuration S2-MR, which we use
-in the numerical comparisons, adds a consistent-mass correction and a relaxation of the bounds. Both
-are defined completely below.
+\paragraph{Configurations S2 and S2-MR.} S2 is the scheme above, with lumped mass and the bounds
+$u^{\max/\min}_{ai}$. S2-MR, which we use in the comparisons, adds (i) and (ii).
 
-\emph{Consistent-mass fluxes.} Let $M_C$ be the consistent mass matrix, with the entries
-$m_{ab}=(M_C)_{ab}\ge0$ for $b\in S_a$ ($P_1$ elements). Since $M_C-M_L$ has zero row sums,
+(i) \emph{Consistent-mass fluxes.} Let $m_{ab}=(M_C)_{ab}\ge0$ for $b\in S_a$ and
+$V^i=\sum_{j=0}^q\alpha_{ij}U^j$. Since $M_C-M_L$ has zero row sums,
 \[
-  \sum_{j=0}^q\alpha_{ij}\bigl[(M_C-M_L)U^j\bigr]_a=\sum_{b\in S_a}m_{ab}\bigl(V^i_b-V^i_a\bigr),
-  \qquad V^i=\sum_{j=0}^q\alpha_{ij}U^j .
+  \sum_{j=0}^q\alpha_{ij}\bigl[(M_C-M_L)U^j\bigr]_a=-\sum_{b\in S_a}f_{ab,i},\qquad
+  f_{ab,i}=m_{ab}\bigl(V^i_a-V^i_b\bigr)=-f_{ba,i}.
 \]
-The mass fluxes $f_{ab,i}=m_{ab}(V^i_a-V^i_b)$ are antisymmetric. They enter the row of $(a,i)$
-with the factor $\theta_{ab,i}$ and the row of $(b,i)$ with $-\theta_{ab,i}$, where
-$\theta_{ab,i}=\min\{R^+_{ai},R^-_{bi}\}$ if $f_{ab,i}>0$ and $\theta_{ab,i}=\min\{R^-_{ai},R^+_{bi}\}$
-otherwise. They are included in $P^\pm$ at both end vertices, and the bracket of $q_{ai}$ receives
-the additional non-positive term $-\sum_{j=0}^q|\alpha_{ij}|\sum_{b\in S_a}m_{ab}$. With all limiters
-equal to one, the interval system is \eqref{eq:slab} with $M_C$.
+The fluxes $f_{ab,i}$ belong to $\mathcal F_{ai}$, enter $P^\pm$ at $a$ and $b$, and are limited by
+\[
+  \theta_{ab,i}=\begin{cases}\min\{R^+_{ai},R^-_{bi}\},& f_{ab,i}>0,\\
+  \min\{R^-_{ai},R^+_{bi}\},& f_{ab,i}\le0,\end{cases}\qquad
+  q_{ai}\leftarrow q_{ai}-\gamma_t\sum_{j=0}^q|\alpha_{ij}|\sum_{b\in S_a}m_{ab}.
+\]
+For $\theta\equiv1$ the interval system is \eqref{eq:slab} with $M_C$.
 
-\emph{Relaxed bounds.} Let $[G_{\min},G_{\max}]$ be the range of the initial and boundary data, here
-$[0,1]$. In the time limiter, $u^{\max}_{ai}$ and $u^{\min}_{ai}$ are replaced by
+(ii) \emph{Relaxed bounds.} Let $[G_{\min},G_{\max}]$ be the range of the data, here $[0,1]$. Both
+limiters use
 \[
   \tilde u^{\max}_{ai}=\min\{u^{\max}_{ai}+\rho_a,G_{\max}\},\qquad
   \tilde u^{\min}_{ai}=\max\{u^{\min}_{ai}-\rho_a,G_{\min}\},
 \]
-and the same relaxed bounds replace $u^{\max/\min}_i$ in $Q^\pm_i$ of the spatial limiter. The
-relaxation $\rho_a\ge0$ is computed from known data only, namely the start value $u_n=U^0$ and the
-values $u_{n-1}$, $u_{n-2}$ at the two previous time nodes, so it is constant on $I_n$. Let
-$L_x(u)$ be a second difference at the vertex $x$. We set
-$\rho_a=\omega\max\{\rho_s,\rho_t,\rho_1,\rho_r\}$ with $\omega=1$. Here $\rho_s$ is the smallest
-value of $|L_x(u_n)|$ over $x\in\{a\}\cup S_a$ if all these $L_x(u_n)$ have the same sign, and zero
-otherwise (minmod). The quantity $\rho_t$ is defined in the same way for $u_n-2u_{n-1}+u_{n-2}$.
-Where $\rho_s>0$, we set $\rho_1=|u_{n,a}-u_{n-1,a}|$ and $\rho_r=\max_{b\in S_a}|u_{n,b}-u_{n,a}|$,
-and both vanish where $\rho_s=0$. The second difference is the mean of
-$u_y+u_{xy}-2u_x$ over the edges $(x,y)$, where $u_{xy}$ is the value at $2\mathbf x_x-\mathbf x_y$ of
-the linear function of $u$ on the cell at $x$ that contains the direction $\mathbf x_x-\mathbf x_y$.
-It vanishes for linear $u$. At vertices without such a cell, which are corners of the domain,
-$L_x$ is taken from a least-squares quadratic fit over the two-ring of $x$. Thus $\rho_s$,
-$\rho_1$ and $\rho_r$ vanish where $u_n$ is linear near $a$ or changes the sign of its curvature,
-and they are positive where $u_n$ is locally convex or concave, in particular at smooth extrema. For the
-maximum principle only $\rho_a\ge0$ matters (\cref{prop:dmp}(b)), not the particular formula.}
+and the same relaxation of $u^{\max/\min}_a$ in $Q^\pm_a$. With $u_n=U^0$, the previous values
+$u_{n-1}$, $u_{n-2}$, $N_a=\{a\}\cup S_a$ and $\mathrm{mm}_{x\in N_a}z_x=\min_x|z_x|$ if all $z_x$
+have the same sign and $0$ otherwise, we set
+\[
+  \rho_a=\max\{\rho_s,\rho_t,\chi_a\rho_1,\chi_a\rho_r\},\qquad
+  \rho_s=\mathop{\mathrm{mm}}_{x\in N_a}L_x(u_n),\qquad
+  \rho_t=\mathop{\mathrm{mm}}_{x\in N_a}\bigl(u_n-2u_{n-1}+u_{n-2}\bigr)_x,
+\]
+\[
+  \rho_1=|u_{n,a}-u_{n-1,a}|,\qquad \rho_r=\max_{b\in S_a}|u_{n,b}-u_{n,a}|,\qquad
+  \chi_a=\begin{cases}1,&\rho_s>0,\\0,&\rho_s=0.\end{cases}
+\]
+The second difference is
+$L_x(u)=|E_x|^{-1}\sum_{y\in E_x}(u_y+u_{xy}-2u_x)$, where $u_{xy}$ is the value at
+$2\mathbf x_x-\mathbf x_y$ of the linear function of $u$ on the cell at $x$ that contains the direction
+$\mathbf x_x-\mathbf x_y$, and $E_x$ collects the edges for which this cell exists. It vanishes for
+linear $u$. If $E_x=\emptyset$, at corners of the domain, $L_x$ comes from a least-squares quadratic
+fit over the two-ring of $x$. Since $\rho_a$ uses only known values, it is constant on $I_n$, and
+\cref{prop:dmp}(b) needs only $\rho_a\ge0$.
 
-\revb{\emph{History at the start and after a mesh change.} On the first interval only $u_n=U^0$ is
-available, and $\rho_t=\rho_1=0$. On the second interval $u_{n-1}$ is available, and $\rho_t=0$.
-From the third interval on, all four terms are used. After a mesh change, $u_n$, $u_{n-1}$ and
-$u_{n-2}$ are transferred to the new mesh with the same transfer, so the history is not reset. For
-AFC this transfer is a bound-preserving $L^2$ projection. The integrals of the old $P_1$ functions
-against the new basis functions are computed exactly on the intersection of the two meshes. They
-define a low-order value by the lumped projection and a high-order value by the consistent $L^2$
-projection. Their difference is written as edge fluxes $m_{ab}(u^H_a-u^H_b)$ and limited with
-Zalesak's limiter, iterated at most $50$ times. The bounds at the vertex $a$ are the extrema of the
-old function on the support of the new basis function $\varphi_a$. The transfer conserves the
-integral of $u$ except at Dirichlet vertices, where the boundary values are imposed. The AFC runs do
-not use the Ritz start value \eqref{eq:ritz}.}
+\emph{History and transfer.} On the first interval $\rho_t=\rho_1=0$, and on the second $\rho_t=0$.
+After a mesh change, $u_n$, $u_{n-1}$ and $u_{n-2}$ are transferred by the same bound-preserving
+$L^2$ projection. With $\nu_a=(u_{\mathrm{old}},\varphi_a)$, computed exactly on the intersection of the
+two meshes, $u^L_a=\nu_a/m_a$ and $M_Cu^H=\nu$, it reads
+\[
+  u_a=u^L_a+\frac1{m_a}\sum_{b\in S_a}\theta_{ab}\,m_{ab}\bigl(u^H_a-u^H_b\bigr),
+\]
+with Zalesak's limiter $\theta_{ab}$, iterated at most $50$ times, and the bounds
+$\min/\max u_{\mathrm{old}}$ on $\operatorname{supp}\varphi_a$. It conserves $\int_\Omega u$ except at
+Dirichlet vertices. The AFC runs do not use \eqref{eq:ritz}.
 
 We now make the structure of the limited interval problem precise. Let $f=0$ and let $a$ be a vertex in the
 interior of $\Omega$. Values at Dirichlet vertices and the start values $U^0$ are data. Let
