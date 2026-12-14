@@ -484,89 +484,64 @@ limited interval problem \eqref{eq:limrow}, for any $\tau>0$ and $\gamma_t>0$.
 
 \end{proposition}
 \begin{proof}
-We prove the upper bounds. The lower bounds follow in the same way with $Q^-$, $R^-$ and the
-negative fluxes.
+We prove the upper bounds. The lower bounds follow with $Q^-$, $R^-$ and the negative fluxes.
 
-\rev{The fluxes enter the argument only through the limiter rule in \eqref{eq:limrow} and through
-the sign $q_{ai}\le0$. The consistent-mass fluxes of S2-MR satisfy \eqref{eq:limrow} at both end
-vertices by the definition of $\theta_{ab,i}$, since a flux that raises $U^i_a$ receives a factor at
-most $R^+_{ai}$. Their term in $q_{ai}$ is non-positive. The low-order row \eqref{eq:lowrow} contains
-only the lumped mass and is the same as for S2. Hence every step below holds verbatim with these
-fluxes, and we do not distinguish the two configurations except where the bounds are relaxed.}
+\emph{Fluxes.} The fluxes enter only through \eqref{eq:limrow} and $q_{ai}\le0$. The mass fluxes of
+S2-MR satisfy \eqref{eq:limrow} at both vertices, since a flux that raises $U^i_a$ has
+$\theta_{ab,i}\le R^+_{ai}$, and they add a non-positive term to $q_{ai}$. The low-order row
+\eqref{eq:lowrow} is the same for S2 and S2-MR. So the steps below hold for both.
 
-We first collect the coefficients of the low-order row \eqref{eq:lowrow}. Its time part has the
-coefficients $m_a\alpha^L_{ij}\le0$ for $j\ne i$, the coefficient $c_{i0,a}+d_{i0,a}=\min\{c_{i0,a},0\}\le0$
-of $U^0_a$ and the diagonal $m_a\alpha^L_{ii}-d_{i0,a}\ge m_a\alpha^L_{ii}$. The modification of
-$\alpha$ into $\alpha^L$ keeps the row sums. Together with $\sum_{j=0}^q\alpha_{ij}=0$, the time part
-therefore has the row sum
-\[
-  m_a\sum_{j=1}^q\alpha_{ij}+c_{i0,a}=m_a\sum_{j=0}^q\alpha_{ij}+\frac\tau2\beta_i^Fs^0_a
-  =\frac\tau2\beta_i^Fs^0_a .
-\]
-The spatial part has the row sum $\frac\tau2s^i_a$. Hence $L_{ai}$ has the row sum
+\emph{Step 1, row sum.} In \eqref{eq:lowrow}, the off-diagonal time coefficients are
+$m_a\alpha^L_{ij}\le0$ for $j\ne i$ and $c_{i0,a}+d_{i0,a}=\min\{c_{i0,a},0\}\le0$, and the diagonal is
+$m_a\alpha^L_{ii}-d_{i0,a}\ge m_a\alpha^L_{ii}$. Since $\alpha^L$ has the row sums of $\alpha$ and
+$\sum_{j=0}^q\alpha_{ij}=0$, we have $m_a\sum_{j=1}^q\alpha_{ij}+c_{i0,a}=\frac\tau2\beta_i^Fs^0_a$.
+With the spatial row sum $\frac\tau2s^i_a$, the row sum of $L_{ai}$ is
 \begin{equation}\label{eq:rowsum}
   \sigma_{ai}=\frac\tau2\bigl(s^i_a+\beta_i^Fs^0_a\bigr).
 \end{equation}
 
-Let $U^i_a\ge u^{\max}_{ai}$. Then $Q^+_{ai}=q_{ai}(U^i_a-u^{\max}_{ai})\le0$,
-since $q_{ai}\le0$ by its definition. If $P^+_{ai}>0$, then $R^+_{ai}=0$ by the rule above. By
-\eqref{eq:limrow}, every positive flux of the row has $\theta_\phi=0$. If $P^+_{ai}=0$, there is no
-positive flux. In both cases
+\emph{Step 2, flux side.} If $U^i_a\ge u^{\max}_{ai}$, then $Q^+_{ai}=q_{ai}(U^i_a-u^{\max}_{ai})\le0$.
+Hence $R^+_{ai}=0$ if $P^+_{ai}>0$, and there is no positive flux if $P^+_{ai}=0$. In both cases
+\eqref{eq:limrow} gives
 \begin{equation}\label{eq:fluxside}
   L_{ai}(U)=\sum_{\phi\in\mathcal F_{ai}}\theta_\phi\phi\le0 .
 \end{equation}
 
-\emph{Part (a).}
-Let $\mu=\max_{\mathcal N_{ai}}U$ and assume, contrary to the claim, that
-$U^i_a>\mu$ and that $U^i_a>0$ or $c=0$. Since $\rho\equiv0$, we have $u^{\max}_{ai}=U^i_a$, and
-\eqref{eq:fluxside} gives $L_{ai}(U)\le0$. Since $(b,i)\in\mathcal N_{ai}$ for all $b\in S_a$, the value
-$U^i_a$ is a strict local maximum of $U^i$, and \cref{lem:bjk} gives $k^i_{ab}\le0$. Thus all
-off-diagonal coefficients $\ell$ of $L_{ai}$ are non-positive. We write $L_{ai}$ with its row sum,
+\emph{Part (a).} Let $\mu=\max_{\mathcal N_{ai}}U$, and assume $U^i_a>\mu$ with $U^i_a>0$ or $c=0$.
+As $\rho\equiv0$, $u^{\max}_{ai}=U^i_a$, so \eqref{eq:fluxside} holds. The value $U^i_a$ is a strict local
+maximum of $U^i$, so \cref{lem:bjk} gives $k^i_{ab}\le0$, and every off-diagonal coefficient $\ell$
+of $L_{ai}$ is non-positive. Thus
 \[
-  L_{ai}(U)=\sigma_{ai}U^i_a+\sum_{\text{off-diagonal}}\ell\,\bigl(U^j_b-U^i_a\bigr).
+  L_{ai}(U)=\sigma_{ai}U^i_a+\sum_{\text{off-diag.}}\ell\,\bigl(U^j_b-U^i_a\bigr),\qquad
+  \ell\,\bigl(U^j_b-U^i_a\bigr)\ge0 .
 \]
-Every term of the sum is non-negative, since $\ell\le0$ and $U^j_b<U^i_a$. As $c$ does not depend on
-$t$, we have $s^i_a=s^0_a=(c,\varphi_a)\ge0$, and $\beta_i^F\ge-1$ gives $\sigma_{ai}\ge0$. For $c=0$ we
-even have $\sigma_{ai}=0$. Hence $\sigma_{ai}U^i_a\ge0$ in both cases of the assumption. If one
-off-diagonal coefficient is negative, its term is positive and $L_{ai}(U)>0$. This contradicts
-\eqref{eq:fluxside}. If all off-diagonal coefficients vanish, then the diagonal equals the row sum.
-The diagonal is at least $m_a\alpha^L_{ii}+\frac\tau2s^i_a$, since $-d_{i0,a}\ge0$ and $k^i_{ab}\le0$.
-By (T1), it is positive. Hence $\sigma_{ai}>0$, which excludes $c=0$, so $U^i_a>0$ and
-$L_{ai}(U)=\sigma_{ai}U^i_a>0$. This again contradicts \eqref{eq:fluxside}, which proves (a).
+As $c$ does not depend on $t$, $s^i_a=s^0_a=(c,\varphi_a)\ge0$, and $\beta_i^F\ge-1$ gives
+$\sigma_{ai}\ge0$, with $\sigma_{ai}=0$ for $c=0$. So $\sigma_{ai}U^i_a\ge0$. If some $\ell<0$, then
+$L_{ai}(U)>0$. If all $\ell=0$, the diagonal equals $\sigma_{ai}$. Since $-d_{i0,a}\ge0$ and
+$k^i_{ab}\le0$, it is at least $m_a\alpha^L_{ii}+\frac\tau2s^i_a>0$ by (T1). Then $c\ne0$, $U^i_a>0$
+and $L_{ai}(U)=\sigma_{ai}U^i_a>0$. Both cases contradict \eqref{eq:fluxside}.
 
-\emph{Part (b).} Let $c=0$, so that $s^i_a=0$ and $c_{i0,a}=\alpha_{i0}m_a$. Then
-$-d_{i0,a}=m_a\max\{\alpha_{i0},0\}$ and $c_{i0,a}+d_{i0,a}=m_a\min\{\alpha_{i0},0\}$, and the time part of
-\eqref{eq:lowrow} equals $m_a\bigl[\sum_{j=1}^qW_{ij}U^j_a+\min\{\alpha_{i0},0\}U^0_a\bigr]$. Since
-$\sum_jW_{ij}+\min\{\alpha_{i0},0\}=\sum_{j=0}^q\alpha_{ij}=0$, we obtain
+\emph{Part (b).} For $c=0$ we have $s^i_a=0$, $c_{i0,a}=m_a\alpha_{i0}$,
+$-d_{i0,a}=m_a\max\{\alpha_{i0},0\}$ and $c_{i0,a}+d_{i0,a}=m_a\min\{\alpha_{i0},0\}$. With
+$\sum_jW_{ij}+\min\{\alpha_{i0},0\}=\sum_{j=0}^q\alpha_{ij}=0$, the row \eqref{eq:lowrow} becomes
 \begin{equation}\label{eq:rowdiff}
   L_{ai}(U)=m_a\sum_{j\ne i}W_{ij}\bigl(U^j_a-U^i_a\bigr)+m_a\min\{\alpha_{i0},0\}\bigl(U^0_a-U^i_a\bigr)
   +\frac\tau2\sum_{b\in S_a}k^i_{ab}\bigl(U^i_b-U^i_a\bigr).
 \end{equation}
-Let $M^\ast$ be the maximum of $U^i_a$ over all interior vertices and all $i\ge1$, and assume
-$M^\ast>G_{\max}$. Let $Z=\{(a,i):U^i_a=M^\ast\}$, and let $(a,i)\in Z$.
+Let $M^\ast=\max_{a,\,i\ge1}U^i_a$, assume $M^\ast>G_{\max}$, and let
+$(a,i)\in Z=\{(a,i):U^i_a=M^\ast\}$. The data are at most $G_{\max}<M^\ast$, so
+$\max_{\mathcal N_{ai}}U\le U^i_a$. Then $u^{\max}_{ai}=U^i_a$, or with relaxation
+$\tilde u^{\max}_{ai}\le G_{\max}<U^i_a$, and \eqref{eq:fluxside} holds. In space, $U^i_a\ge U^i_b$
+for $b\in S_a$, and the spatial bound is $U^i_a$ or, relaxed, at most $G_{\max}$. So $Q^+_a\le0$, and
+the proof of \cref{lem:bjk} gives $k^i_{ab}\le0$. Every term of \eqref{eq:rowdiff} is therefore
+non-negative, and \eqref{eq:fluxside} forces each of them to vanish.
 
-All values in $\mathcal N_{ai}$ are at most $M^\ast$, since the data are at most
-$G_{\max}<M^\ast$. Without relaxation this gives $u^{\max}_{ai}=M^\ast=U^i_a$. With relaxation,
-the bound is
+Let $Z_a=\{i:(a,i)\in Z\}\ne\emptyset$ and $i\in Z_a$. For $j\notin Z_a$, $U^j_a<M^\ast$ gives
+$W_{ij}=0$, and $U^0_a<M^\ast$ gives $\min\{\alpha_{i0},0\}=0$. Hence
 \[
-  \min\{u^{\max}_{ai}+\rho_a,G_{\max}\}\le G_{\max}<U^i_a.
+  \sum_{j\in Z_a}W_{ij}=\sum_{j=1}^qW_{ij}=-\min\{\alpha_{i0},0\}=0\qquad\text{for all }i\in Z_a ,
 \]
-In both cases the argument before \eqref{eq:fluxside} applies, and $L_{ai}(U)\le0$.
-
-For the spatial limiter, $U^i_a$ is a maximum of $U^i$ over the patch of $a$. Without relaxation
-\cref{lem:bjk} applies. With relaxation, the spatial bound is capped at $G_{\max}<U^i_a$, so
-$Q^+_a\le0$, and the proof of \cref{lem:bjk} applies verbatim.
-
-Hence every term of \eqref{eq:rowdiff} is non-negative, and $L_{ai}(U)\le0$ forces every term to
-vanish.
-
-Fix a vertex $a$ with $Z_a=\{i:(a,i)\in Z\}\ne\emptyset$, and let $i\in Z_a$. For $j\notin Z_a$ we have
-$U^j_a<M^\ast$, so the vanishing terms give $W_{ij}=0$. Since $U^0_a\le G_{\max}<M^\ast$, they also give
-$\min\{\alpha_{i0},0\}=0$. Consequently,
-\[
-  \sum_{j\in Z_a}W_{ij}=\sum_{j=1}^qW_{ij}=-\min\{\alpha_{i0},0\}=0\qquad\text{for all }i\in Z_a .
-\]
-This contradicts (T2) with $Z=Z_a$. Hence $M^\ast\le G_{\max}$, which completes the proof.
+which contradicts (T2). So $M^\ast\le G_{\max}$.
 \end{proof}
 
 \rev{\begin{remark}[Relation to FEM-FCT]\label{rem:fct}
