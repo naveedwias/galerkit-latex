@@ -254,15 +254,16 @@ formulations, since $AU^0=F_0$ makes the omitted contribution zero.
 \end{proof}
 
 When $\bb$ depends on time, the matrices are assembled at the time nodes\rev{, as in
-\eqref{eq:slab}}. For SUPG the mass part also depends on time. The Gauss--Lobatto or Gauss--Radau quadrature of
-\eqref{eq:supg} gives
+\eqref{eq:slab}}. For SUPG, also the mass part $M+C(t)$ with
+$C(t)_{ij}=\sum_K\delta_K(\varphi_j,\bb(t)\cdot\nabla\varphi_i)_K$ depends on time. The Gauss--Lobatto
+or Gauss--Radau quadrature of \eqref{eq:supg} gives
 \[
   \sum_{j=0}^{q}\Bigl[D^1_{ij}\bigl(M+C(t_i)\bigr)+D^0_{ij}\bigl(M+C(t_0)\bigr)\Bigr]U^j,\qquad
   D^1_{ij}=\hat\varphi_j'(\hat t_i),\quad D^0=\alpha-D^1 .
 \]
-We use this form in all computations. A simpler choice takes the matrix at the node of the
-column, $\sum_j\alpha_{ij}\bigl(M+C(t_j)\bigr)U^j$, but this form does not follow from the
-quadrature of \eqref{eq:supg}\new{, see the test in \cref{sec:examples}}.
+We use this quadrature form in all computations. The simpler column form
+$\sum_j\alpha_{ij}\bigl(M+C(t_j)\bigr)U^j$ does not follow from the quadrature of \eqref{eq:supg}
+(see the test in \cref{sec:examples}).
 
 \subsection{Algebraic flux correction in space}\label{sec:afc-space}
 For $P_1$ elements, AFC is formulated on the vertices and edges of the mesh. Let $A=(a_{ij})$ be the
@@ -760,17 +761,14 @@ $t=3\pi/8+m\pi/2$, $m=0,\ldots,3$. Most of the angular displacement accumulates 
 We use $\mu_0=0$ for the rotating bodies.
 
 \paragraph{Time-dependent SUPG mass matrix.}
-The two forms of the SUPG mass part in \cref{sec:slab} differ when $C(t)$ changes with the speed. We tested both forms on this
-example, with $P_1$, $h=1/32$, $\delta_K=0.25h_K$, cGP(2)
-and $T=1.6$\revb{, and measured the time error at $T$ against cGP(3) with $3200$ steps on the same
-mesh}. With the matrix at the node of the column, the time error at $T$ stalls at
-$1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$ with 1600 steps, with
-\revb{an order approaching $4$, the nodal order of cGP(2) ($2.8$, $3.75$ and $3.9$ between $200$,
-$400$, $800$ and $1600$ steps)}.
-%\status{checked}
- For $\delta_K=\delta_0h_K/|\bb|_K$, which we use in all other
-computations, the two forms coincide on this example. The matrix $C(t)$ then depends only on the
-direction of $\bb$, and the direction does not change with the speed.
+The quadrature form and the column form of the SUPG mass part (\cref{sec:slab}) differ when $C(t)$
+changes with the speed. We compare them on this example with $P_1$, $h=1/32$, $\delta_K=0.25h_K$,
+cGP(2) and $T=1.6$, against cGP(3) with $3200$ steps on the same mesh. With the column form, the time
+error at $T$ stalls at $1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$
+with $1600$ steps, with an order approaching the nodal order $4$ of cGP(2) ($2.8$, $3.75$ and $3.9$
+between $200$, $400$, $800$ and $1600$ steps). For $\delta_K=\delta_0h_K/|\bb|_K$, used in all other
+computations, $C(t)$ depends only on the direction of $\bb$, which does not change with the speed.
+The two forms then coincide.
 %\status{proved, checked}
 
 
