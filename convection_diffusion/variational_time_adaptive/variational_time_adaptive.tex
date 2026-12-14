@@ -545,17 +545,15 @@ which contradicts (T2). So $M^\ast\le G_{\max}$.
 \end{proof}
 
 \rev{\begin{remark}[Relation to FEM-FCT]\label{rem:fct}
-In FEM-FCT for one-step schemes~\cite{KMT03,Kuz09} the antidiffusive fluxes connect neighbouring
-vertices at the new time level, and the consistent-mass part is one of them. Our interval system
-couples $q$ unknown levels. Its decomposition therefore contains three further kinds of fluxes,
-namely fluxes between two levels at the same vertex, one-sided fluxes to the start value and, for
-cGP, the edge fluxes of the explicit start-value term. The limiter is of Zalesak
-type~\cite{Zal79} in both cases, but our bounds are taken over the space-time stencil
-$\mathcal N_{ai}$, which contains all levels of the interval. The low-order interval matrix has
-non-positive off-diagonal entries for every $\tau$, because $\alpha^L$ does, so the maximum
-principle of \cref{prop:dmp} needs no time step restriction. For dG(0), that is, backward Euler,
-we have $q=1$, $\alpha_{11}=\frac12$ and $\alpha_{10}=-\frac12$, so $d_{10,a}=0$ and there are no time fluxes. The scheme then
-reduces to implicit AFC in space with lumped mass.
+In FEM-FCT for one-step schemes~\cite{KMT03,Kuz09}, the antidiffusive fluxes, including the
+consistent-mass part, connect neighbouring vertices at the new time level. Our interval system couples
+$q$ levels and adds fluxes between two levels at one vertex ($g_{a,ij}$), to the start value
+($g_{a,i0}$) and, for cGP, of the explicit term ($e_{ab,i}$). Both use a limiter of Zalesak
+type~\cite{Zal79}, but our bounds are taken over the space-time stencil $\mathcal N_{ai}$. Since
+$\alpha^L$ has non-positive off-diagonal entries, so has the low-order interval matrix for every
+$\tau$, and \cref{prop:dmp} needs no time step restriction. For dG(0), that is, backward Euler, $q=1$
+and $\alpha_{10}=-\frac12<0$. Then $d_{10,a}=0$, there are no time fluxes, and the scheme reduces to
+implicit AFC with lumped mass.
 \end{remark}}
 
 \rev{\begin{remark}
@@ -565,20 +563,20 @@ part (b) remain. The computed solutions satisfy the bounds up to the accuracy of
 described next.
 \end{remark}
 
-\paragraph{Nonlinear solver.} The unknowns of the interval problem are $U^1,\dots,U^q$ at all free
-vertices. The residual of the row $(a,i)$ is $L_{ai}(U)-\sum_{\phi\in\mathcal F_{ai}}\theta_\phi\phi$,
-with the limiters $R^\pm$, the bounds and all $\theta_\phi$ recomputed from the current iterate. The
-relaxation $\rho$ is fixed on the interval. The fluxes are assembled edge by edge and level by level,
-and each flux is added to the rows of both of its end nodes with opposite signs. The initial guess is
-$U^j=U^0$ for $j=1,\dots,q$. We first apply Anderson acceleration with depth $10$ to the fixed-point
-iteration $U\leftarrow U-P^{-1}R(U)$, where $P$ is the factorized low-order interval matrix, that is,
-the linear part of \eqref{eq:lowrow} with $k^i_{ab}$ replaced by $a_{ab}+d_{ab}$. After at most
-$500$ iterations the best iterate is passed to Newton's method with the generalized Jacobian on the
-current branch of the limiters and an Armijo line search with smallest step $10^{-4}$, with at most
-$50$ Jacobians. The iteration stops when the Euclidean norm of the interval residual is below
-$10^{-10}$. An interval on which this tolerance is not reached is accepted with the best iterate and
-recorded. For the speed-dependent operator of Example~1, $P$ is refactorized on every interval.
-Otherwise it is reused for equal step lengths.}
+\paragraph{Nonlinear solver.} Let $U=(U^1,\dots,U^q)$ at the free vertices and
+\[
+  \mathcal R_{ai}(U)=L_{ai}(U)-\sum_{\phi\in\mathcal F_{ai}}\theta_\phi(U)\,\phi(U),
+\]
+with $R^\pm$, the bounds and $\theta_\phi$ evaluated at $U$ and $\rho$ fixed on $I_n$. Each flux is
+assembled once per edge and level and added to the rows of its two end nodes with opposite signs.
+Starting from $U^j=U^0$, we apply Anderson acceleration of depth $10$ to
+$U\leftarrow U-P^{-1}\mathcal R(U)$, where $P$ is the factorized linear part of \eqref{eq:lowrow}
+with $k^i_{ab}=a_{ab}+d_{ab}$. After at most $500$ iterations, Newton's method continues from the best
+iterate, with the generalized Jacobian on the current branch of the limiters, an Armijo line search
+with smallest step $10^{-4}$ and at most $50$ Jacobians. We stop when
+$\|\mathcal R(U)\|_2\le10^{-10}$. Otherwise the best iterate is accepted and the interval is
+recorded. The matrix $P$ is refactorized on every interval for the speed-dependent operator of
+Example~1 and reused for equal step lengths otherwise.}
 
 
 % ===========================================================================
