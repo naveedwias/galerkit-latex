@@ -38,6 +38,15 @@
 \journal{Journal of Computational Physics}
 
 \setlength{\emergencystretch}{3em}
+% float placement: allow large floats on text pages
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
 \begin{document}
 
 \begin{frontmatter}
@@ -819,7 +828,7 @@ fixed mesh. We first check one time interval after a lead-in of fixed steps. The
 $(1.16,1.16+\tau]$ lies at the first maximum of the speed, where $s\approx45$, and the lead-in starts
 at $t=1.14$. The interval $(0.5,0.5+\tau]$ lies in a slow phase, where $s\approx0.5$, and the lead-in
 starts at $t=0.3$.
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{figures/effectivity_sweep.png}
   \caption{SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
@@ -837,7 +846,7 @@ deviation decreases one order faster.
 
 
 We also study the indicator over complete adaptive runs on $[0,T]$ for three values of $\TOLT$, see \cref{fig:effull}.
-\begin{figure}[ht]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/effectivity_full.png}
   \caption{Effectivity $r_n/e_n$ on the time intervals of adaptive runs over $[0,T]$, $P_1$-SUPG,
@@ -854,7 +863,7 @@ the underestimation stays below $40\,\%$. Thus $\TOLT$ controls the local error 
 adaptive steps for $\TOLT=10^{-2}$ to $10^{-6}$. No step was rejected. As a measure of work we count
 the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ per step for cGP($k$).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
   \caption{Rotating bodies, $P_1$-SUPG, $h=1/32$. Error at $T=1.6$ against the temporal degrees of
@@ -862,7 +871,7 @@ the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ per step for
   \label{fig:timestudy}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
   \caption{Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
 the error $10^{-6}$, and the exponents $a$, $p$ fitted for $\TOLT\in[10^{-6},10^{-4}]$, with the
@@ -909,7 +918,7 @@ layer into a jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0
 the errors at $T$ in the SUPG norm and in $L^2$.
 
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
   \caption{Hump example. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
@@ -917,7 +926,7 @@ the errors at $T$ in the SUPG norm and in $L^2$.
   \label{fig:spacestudy}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Hump example, selected runs. Steps are accepted intervals (rejected in parentheses), and
 solves include one Ritz solve per mesh change.}
@@ -964,7 +973,7 @@ index is thus independent of $h$ and of $\eps$. On the adaptive meshes of \Cref{
 also nearly constant in time, between $6.87$ and $7.02$ when the mesh is changed after every
 step.%\status{checked, the value $\sqrt{48}$ plausible (heuristic argument)}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Effectivity of the spatial estimator on fixed meshes for the hump example.}
 \label{tab:effh}
@@ -1002,7 +1011,7 @@ This costs about three to four times the wall
 time. SUPG with $\delta_0=0.1$ reaches a similar error, but with overshoots of almost 20\,\%. Almost the
 whole error comes from the slotted cylinder, so $L^2(T)$ mainly measures how well the discontinuous
 body is transported.%\status{checked}
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
 in total and on the disks around the bodies, peaks, slot mean, extrema for $t>0.5$, steps and wall time.}
@@ -1038,7 +1047,7 @@ both stabilizations and for dG(1) and dG(2), with one run per point. The maximal
 main curves of \cref{fig:equalcost} and 8 for its open markers. \Cref{tab:tuned} repeats the two
 best combinations on level 8, namely SUPG with dG(2) and AFC with dG(1).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
   \caption{Rotating bodies. $L^2$ error at $T$ against the unknowns summed over the steps (left),
@@ -1072,7 +1081,7 @@ $\TOL_1$ does not control the error here. This interpretation is tentative, sinc
 is not square integrable for the discontinuous solution and the SUPG-norm error is evaluated at
 quadrature points.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Rotating bodies, level 8. SUPG with dG(2) and AFC S2-MR with dG(1). Errors after one
 revolution ($t=1.2328$) and at $T$ (five revolutions), extrema over the run, for $t>0.5$ and at
@@ -1091,7 +1100,7 @@ AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot
 \end{tabular}}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \begin{minipage}[c]{0.48\linewidth}
     \centering
@@ -1255,7 +1264,7 @@ tube, with the maximum $0.45$ near $x=0.64$. The pale band in the last row of \c
 therefore the reference profile, not numerical damping. Each mesh change costs a mesh generation, a
 transfer and a Ritz solve, so the saving in wall time is smaller than that in degrees of freedom.
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/adaptive_E2_dg2_slices_2.pdf}
   \caption{\new{Setting E2, dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
@@ -1276,7 +1285,7 @@ discrete equation on the new mesh, which can start a transient (\cref{sec:hump})
 the mismatch $\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$, with
 $u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{\new{Start value after a mesh change. Median mismatch, steps, median step, median
 effectivity (first interval after a change, others), and mean errors \rev{\eqref{eq:3d-mean} with
@@ -1296,7 +1305,7 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
 \end{tabular}}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
   \caption{\new{Start value after a mesh change. Step, mismatch (circles interpolation, squares
@@ -1325,7 +1334,7 @@ intervals for cGP(2). This agrees with dG(2) being strongly A-stable and cGP(2) 
 we have not tested. With the Ritz start, the error on the first interval after a change is at most
 about five times that before it.}
 
-\revb{\begin{table}[t]
+\revb{\begin{table}[!htbp]
 \centering
 \caption{Decay of the remeshing transient. Setting of \cref{tab:3d-transfer} with the mesh changed
 after every $10$th step. Steps (rejected), number of mesh changes, and the median over the changes
@@ -1365,7 +1374,7 @@ effective for cGP than for dG, and its effectivity decreases with order. It is c
 and about $0.5$ for cGP(3). For cGP(3), it underestimates the local error by up to a factor of $2.5$
 (minimum effectivity $0.39$). Thus, $\TOLT$ controls its local error only up to this factor.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{\new{Four time discretizations, setting E2, $\TOLT=10^{-4}$. Steps (rejected), median
 step, errors \rev{with respect to $u^0$ (mean errors as in \eqref{eq:3d-mean})}, median and minimum
