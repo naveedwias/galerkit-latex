@@ -10,6 +10,8 @@ LaTeX sources (and compiled PDFs) of the reports written alongside the galerkit 
 | `convection_diffusion/bjk16_reproduction/` | `bjk16_reproduction.pdf` | reproduction of Barrenechea, John & Knobloch, SINUM 54 (2016), Section 8 |
 | `convection_diffusion/kn23_reproduction/` | `kn23_reproduction.pdf` | SMUAS method of Knobloch, Numer. Algorithms 94 (2023): implementation check, algorithm, reproduction of the results |
 | `convection_diffusion/anisotropic_afc/` | `anisotropic_afc.pdf` | algebraic stabilizations on anisotropic (Shishkin) meshes: accuracy, nonlinear solvers, DMP mesh conditions (galerkit branch `feature/anisotropic-afc`) |
+| `navier_stokes/adaptive_supg_nse/` | `adaptive_supg_nse_combined.pdf` | adaptive SUPG/PSPG/grad-div method for the time-dependent Navier-Stokes equations (ParMooN), with figure script and run data (`make figures pdf`) |
+| `navier_stokes/two_inlets/` | `two_inlets_report.pdf` | channel with two inlets and an obstacle (ParMooN example 38): setup, results, meshes, with scripts and run data (`make figures pdf`) |
 | `navier_stokes/3d/numerical_example_3d.tex` | (not built: needs the `siunitx` package) | 3D Navier-Stokes numerical example |
 
 Each reproduction study is self-contained in its own folder (`*.tex`, `tables/`, `figures/`, PDF).
@@ -22,3 +24,7 @@ default destinations are the folders above):
 - BJK16: `examples/convection_diffusion/2d/bjk16_reproduction/make_report.py`
 - Kn23: `examples/convection_diffusion/2d/kn23_reproduction/make_report.py`
 - anisotropic meshes: `examples/convection_diffusion/2d/anisotropic_afc/make_report.py` (branch `feature/anisotropic-afc`)
+
+The two ParMooN documents in `navier_stokes/adaptive_supg_nse/` and `navier_stokes/two_inlets/` carry their own
+plotting scripts (`scripts/`) and run data (`runs/`), copied from ParMooN-2026, so that their figures are
+regenerated in place (`make figures`).
