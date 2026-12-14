@@ -27,8 +27,8 @@
 \newtheorem{lemma}[proposition]{Lemma}
 
 \newcommand{\new}[1]{#1}% revised text, black
-\newcommand{\rev}[1]{{\color{red}#1}}% third revision, red
-\newcommand{\revb}[1]{{\color{blue}#1}}% fourth revision, blue
+\newcommand{\rev}[1]{#1}% third revision (no colour)
+\newcommand{\revb}[1]{#1}% fourth revision (no colour)
 \newcommand{\bb}{\mathbf b}
 \newcommand{\TOL}{\mathrm{TOL}}
 \newcommand{\TOLT}{\mathrm{TOL}_t}
@@ -1249,30 +1249,22 @@ SUPG norm, which are well defined.}
 where $E(t_n)$ is $\|u_h(t_n)-u^0(t_n)\|_{L^2(\Omega)}$ (``mean $L^2$'') or $D_h(t_n)$ (``mean
 $D_h$''). Rejected steps do not enter.}
 \paragraph{Adaptivity in three dimensions}\label{sec:3d-method}
-We use $P_2$ elements on tetrahedra, SUPG with $\delta_K=0.25\,h_K$, and the time methods in
-\cref{sec:slab}. GMRES solves each time-step system with a block Gauss--Seidel preconditioner and
-ILU(0) blocks. Our code cannot locally refine 3D meshes, so we regenerate them \revb{with an
-unstructured mesh generator} after each adaptation. We evaluate the residual estimator on each tetrahedron.
+We use $P_2$ elements on tetrahedra, SUPG with $\delta_K=0.25\,h_K$, where $h_K$ is the longest
+edge, and the time methods of \cref{sec:slab}. GMRES with a block Gauss--Seidel preconditioner and
+ILU(0) blocks solves each interval system. Our code cannot refine 3D meshes locally, so we regenerate
+the mesh \revb{with an unstructured mesh generator} after each adaptation. Bulk marking refines the
+cells that carry $70\,\%$ of $\sum_K\eta_K^2$ and coarsens the cells with the smallest $\eta_K$ that
+carry at most $1\,\%$. The size field halves or doubles the mean edge length of these cells, within
+$[h_{\min},1/8]$. The solution and its time derivative are transferred by point location, and the
+start value is computed by \eqref{eq:ritz}. Setting E2 starts from a uniform mesh with $h=1/16$ and
+adapts after every accepted step. Unless stated otherwise, it uses $h_{\min}=1/96$,
+$\tau_{\max}=0.3$ and $\TOLT=10^{-3}$.
 
-We use bulk marking with $\theta_{\mathrm D}=0.7$. We refine cells carrying the largest $70\%$ of
-$\sum_K\eta_K^2$ and coarsen cells carrying the smallest share, up to $1\%$. The size field halves
-refined cells and doubles coarsened cells. It uses mean edge lengths, with sizes bounded by
-$[h_{\min},1/8]$. We use the longest edge for $h_K$ in $\delta_K$. We transfer the solution and its
-time derivative by point location, then compute the start value with \eqref{eq:ritz}. Setting E2
-starts from a uniform mesh with $h=1/16$ and adapts after each accepted step. Unless stated otherwise,
-we use $h_{\min}=1/96$, $\tau_{\max}=0.3$, and $\TOLT=10^{-3}$.
-
-\new{As shown in \cref{fig:3d-mesh}, refinement follows the transported species and then the tube,
-while the mesh stays coarse elsewhere. Each mesh change requires mesh generation, solution transfer,
-and a Ritz solve. This reduces the wall-time savings compared with the savings in degrees of freedom.
-%\status{checked}
-}
-\new{At $t=3$, the inflow is zero and $u^0=e^{-x}\sin(\pi x/2)$ along the tube. It peaks at
-$0.45$ near $x=0.64$. The pale band in the last row of \cref{fig:3d-mesh} shows this reference
-profile, not numerical damping.
-%\status{proved for $u^0$, checked against the figure to
-%about $0.05$}
-}
+The refinement follows the transported species and then the tube, while the mesh stays coarse
+elsewhere (\cref{fig:3d-mesh}). At $t=3$ the inflow vanishes, and $u^0=e^{-x}\sin(\pi x/2)$ along the
+tube, with the maximum $0.45$ near $x=0.64$. The pale band in the last row of \cref{fig:3d-mesh} is
+therefore the reference profile, not numerical damping. Each mesh change costs a mesh generation, a
+transfer and a Ritz solve, so the saving in wall time is smaller than that in degrees of freedom.
 
 \begin{figure}[tbp]
   \centering
@@ -1283,19 +1275,17 @@ profile, not numerical damping.
   \label{fig:3d-mesh}
 \end{figure}
 
-\new{For the start-value study, we compare interpolated and Ritz starts with cGP(2), dG(2), and
-cGP(3). We use $\TOLT=10^{-3}$, $\tau_{\max}=0.1$, and $h_{\min}=1/64$, and adapt every second
-step. Refinement stops when $\eta$ falls below $2.3$ times the SUPG norm of $u_h$. The time-scheme
-study compares dG(1), dG(2), cGP(2), and cGP(3) with $\TOLT=10^{-4}$. We adapt every step and use
-the Ritz start, $\tau_{\max}=0.3$, and $h_{\min}=1/96$.}
+The start-value study uses cGP(2), dG(2) and cGP(3) with $\TOLT=10^{-3}$, $\tau_{\max}=0.1$ and
+$h_{\min}=1/64$. It adapts every second step and stops refining when $\eta$ falls below $2.3$ times
+the SUPG norm of $u_h$. The comparison of the time discretizations uses dG(1), dG(2), cGP(2) and
+cGP(3) in the setting E2 with $\TOLT=10^{-4}$.
 
 \paragraph{Start value after a mesh change}\label{sec:3d-transfer}
 
-\new{We check the local time error on every interval.} Remeshing can cause a transient because an
-interpolated start may not satisfy the discrete equation on the new mesh (see \cref{sec:hump}). We
-measure the mismatch in the discrete time derivative by
-$\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$. For a Ritz start,
-$u_{\mathrm{tr}}$ is replaced by $U$ from \eqref{eq:ritz}.
+We check the local time error on every interval. An interpolated start value does not satisfy the
+discrete equation on the new mesh, which can start a transient (\cref{sec:hump}). We measure this by
+the mismatch $\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$, with
+$u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.
 
 \begin{table}[t]
 \centering
@@ -1326,48 +1316,25 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
   \label{fig:3d-transfer}
 \end{figure}
 
-\new{Table~\ref{tab:3d-transfer} and \cref{fig:3d-transfer} show that interpolation gives a large
-mismatch, $3.0$ for cGP(2) and $5.9$ for dG(2). The Ritz start reduces it below $10\,\%$.
-%\status{checked}
- For cGP(2), the step reaches $\tau_{\max}$ and the run uses about one third as many steps.
-%\status{checked}
- With interpolation, the cGP(2) indicator overestimates the local error. Its effectivity is between
-$1.4$ and $1.6$. This suggests that the extra steps respond to the remeshing transient rather than
-to a larger solution error. The mean errors of all runs differ by at most $4\,\%$, which is again
-below the model error $\delta$. The Ritz start therefore reduces the cost without changing the
-accuracy, and we use it in the remaining experiments.
-%\status{checked
-%for the effectivity, plausible explanation}
-}
+With interpolation the mismatch is $3.0$ for cGP(2) and $5.9$ for dG(2), and the Ritz start reduces
+it below $0.1$ (\cref{tab:3d-transfer,fig:3d-transfer}). With interpolation, the cGP(2) indicator
+overestimates the local error by a factor of $1.4$ to $1.6$, and the run needs $104$ instead of $36$
+steps. The extra steps thus respond to the transient, not to a larger error. For dG(2) the step
+count changes little, $39$ against $36$. The mean errors of all runs differ by at most $4\,\%$, below
+the model error $\delta$. The Ritz start therefore reduces the cost without changing the accuracy,
+and we use it in the remaining experiments.
 
-\revb{For dG(2) the step count changes little, $39$ steps with interpolation against $36$ with the
-Ritz start. On both intervals after a mesh change, its local error with interpolation is still
-about $45$ times that with the Ritz start after normalization by $\tau^3$. For cGP(2) the factor is
-about $540$.
-
-To follow the transient beyond two intervals, we repeated the cGP(2) and dG(2) runs with the mesh
-changed only after every $10$th step (\cref{tab:3d-decay}). Up to the first change at $t=0.427$ the
-four runs are identical, so this change compares the two start values from the same state.
-
-For dG(2) with interpolation, the local error on the first interval after this change is $24$ times
-that with the Ritz start. The excess then decays, to a factor of about $6$ near $t=0.7$, $4$ near
-$t=1$ and $2.5$ near $t=1.3$. Over all changes, the normalized error on the $10$th interval after a
-change is three times that with the Ritz start. The transient causes no rejection and four extra steps
-in the whole run.
-
-For cGP(2) with interpolation, every change causes two or three rejections, with effectivities
-between $1.6$ and $3.1$. The step drops to between $0.003$ and $0.01$ and needs about five steps to
-return to $\tau_{\max}$. Afterwards the local error stays about $7$ times that with the Ritz start
-after the first change, until the next change. Over all changes, the normalized error on the $10$th
-interval is $35$ times that with the Ritz start. The run needs $59$ steps and $13$ rejections instead
-of $36$ steps, and twice the wall time.
-
-Thus the interpolated start leaves a transient that decays over several intervals for dG(2) and is
-hardly damped within ten intervals for cGP(2). This agrees with dG(2) being strongly A-stable and
-cGP(2) only A-stable, but the runs do not test this explanation. With the Ritz start the mismatch is
-$0.08$ at the first change and up to $0.64$ at the later ones, where the mesh changes more. The local
-error on the first interval after a change is then at most about five times that before the change,
-and it decays over the following intervals.}
+\revb{To follow the transient, we repeated the cGP(2) and dG(2) runs with the mesh changed after
+every $10$th step (\cref{tab:3d-decay}). Up to the first change at $t=0.427$ the four runs are
+identical. With interpolation, the local error of dG(2) on the first interval after this change is
+$24$ times that with the Ritz start, and the excess decays to a factor of $2.5$ near $t=1.3$. It
+causes no rejection and four extra steps. For cGP(2), every change causes two or three rejections,
+and the step drops to between $0.003$ and $0.01$. Afterwards the error stays about $7$ times that with
+the Ritz start until the next change, and the run needs $59$ steps and $13$ rejections instead of
+$36$ steps. Thus the transient decays over several intervals for dG(2) and is hardly damped within ten
+intervals for cGP(2). This agrees with dG(2) being strongly A-stable and cGP(2) only A-stable, which
+we have not tested. With the Ritz start, the error on the first interval after a change is at most
+about five times that before it.}
 
 \revb{\begin{table}[t]
 \centering
