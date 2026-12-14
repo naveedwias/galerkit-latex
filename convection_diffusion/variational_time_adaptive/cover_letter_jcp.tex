@@ -41,8 +41,9 @@ contributions are the following.
 \item A space-time AFC scheme for cGP($k$) and dG($k$). The interval system is split into a
   low-order part and fluxes between the time levels, to the start value and, for cGP, of the
   explicit start-value term. All fluxes are limited together. We prove a maximum principle at the
-  time nodes for every time step, locally without relaxation and globally with the relaxed bounds
-  used in the computations. The scheme is defined completely, including the nonlinear solver.
+  time nodes for every time step, under two conditions on the time scheme that hold for all
+  cGP($k$) and dG($k$) with $k\le3$. It is local without relaxation and global with the relaxed
+  bounds used in the computations. The scheme is defined completely, including the nonlinear solver.
 \item We show that the start-value term is necessary for consistency. For time-dependent
   convection and a stabilization parameter that does not scale with the convection, the SUPG mass
   matrix must follow the quadrature of the variational form. With the simpler form, the time error
