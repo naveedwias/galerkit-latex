@@ -615,20 +615,19 @@ the elementary proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, which is also used 
 missing.
 
 \subsection{Spatial estimator and marking}\label{sec:space-est}
-We use the residual estimator of John and Novo~\cite{JN13} for the SUPG norm, in the form implemented
-in ParMooN. It was derived for stationary SUPG problems. Following~\cite{FGJN14}, we apply its
-time-dependent extension at $t_n$ by regarding $u_h(t_n)$ as the SUPG solution of a steady problem
-whose right-hand side is $f-u_t$. This extension is heuristic and
-is not covered by the stationary reliability result of~\cite{JN13}.
+We use the residual estimator of John and Novo~\cite{JN13} for the SUPG norm, as implemented in
+ParMooN. It was derived for steady problems. As in~\cite{FGJN14}, we apply it at $t_n$ to the steady
+SUPG problem with right-hand side $f-u_t$, where $u_t$ is replaced by the discrete time derivative
 \[
   d_h=\bigl(M+C(t_n)\bigr)^{-1}\bigl(F(t_n)-A(t_n)U^q\bigr).
 \]
-The cell residual and the jump of the diffusive flux across an interior edge $E$ are
+This extension is heuristic and not covered by the reliability result of~\cite{JN13}. With the cell
+residual and the jump of the diffusive flux across an interior edge $E$,
 \[
   R_K=f-d_h+\eps\Delta u_h-\bb\cdot\nabla u_h-c\,u_h\ \text{ on }K,\qquad
-  J_E=\bigl[\!\bigl[\eps\nabla u_h\cdot\mathbf n_E\bigr]\!\bigr]_E .
+  J_E=\bigl[\!\bigl[\eps\nabla u_h\cdot\mathbf n_E\bigr]\!\bigr]_E ,
 \]
-With a lower bound $\mu_0\ge0$ of $c-\frac12\nabla\cdot\bb$, the local and the global estimator are
+and a lower bound $\mu_0\ge0$ of $c-\frac12\nabla\cdot\bb$, the local and the global estimator are
 \begin{equation}\label{eq:etaK}
   \eta_K^2=w_K\|R_K\|_K^2+\frac12\sum_{E\subset\partial K\setminus\partial\Omega}w_E\|J_E\|_E^2,
   \qquad \eta=\Bigl(\sum_{K}\eta_K^2\Bigr)^{1/2},
@@ -638,20 +637,16 @@ with the weights
   w_K=\min\Bigl\{\frac{h_K^2}{\eps},\frac1{\mu_0},24\,\delta_K\Bigr\}+24\,\delta_K,\qquad
   w_E=\min\Bigl\{\frac{h_E}{\eps},\frac1{\sqrt{\mu_0\eps}},\frac{24}{\|\bb\|_{\infty,K}}\Bigr\}.
 \end{equation}
-% The terms with $\mu_0$ are dropped for $\mu_0=0$, and the constants are those of the implementation.
-Here $\delta_K$ is the SUPG parameter of the cell, and 
-$\|\bb\|_{\infty,K}$ is the maximum norm of $\bb(t_n)$. 
-%at a quadrature point of $K$. 
-In the convection limit and for $24\,\delta_K\le1/\mu_0$, the weight is $w_K=48\,\delta_K$ and the
-jump terms are negligible, so $\eta_K^2\approx48\,\delta_K\|R_K\|_K^2$.
-Since $R_K$ scales like $|\bb|$ in the convection limit, $\eta_K$ grows like $|\bb|^{1/2}$ for
-$\delta_K=\delta_0h_K/|\bb|_K$, which motivates the speed-scaled tolerances \new{of \cref{sec:examples}}.
+Here $\delta_K$ is the SUPG parameter and $\|\bb\|_{\infty,K}$ the maximum norm of $\bb(t_n)$ on $K$.
+In the convection limit with $24\,\delta_K\le1/\mu_0$, we have $w_K=48\,\delta_K$, and the jump terms
+are negligible, so $\eta_K^2\approx48\,\delta_K\|R_K\|_K^2$. For $\delta_K=\delta_0h_K/|\bb|_K$, the
+residual $R_K$ scales like $|\bb|$ and $\eta_K$ like $|\bb|^{1/2}$. This motivates the speed-scaled
+tolerances of \cref{sec:examples}.
 
-Cells with $\eta_K>\TOL_1$ are refined and cells with $\eta_K<\TOL_2$ are coarsened, with a
-conforming closure and a maximal refinement level. For AFC, we use the same quantity only as a
-heuristic marking indicator. Then $u_h$ is the AFC solution, $d_h=u_h'(t_n)$ is the time derivative
-from the last interval, and $\delta_K$ is computed as for SUPG. This indicator is not known to be a
-reliable or efficient AFC error estimate.
+Cells with $\eta_K>\TOL_1$ are refined and cells with $\eta_K<\TOL_2$ coarsened, with a conforming
+closure and a maximal refinement level. For AFC, the same quantity serves only as a heuristic marking
+indicator, with the AFC solution $u_h$, $d_h=u_h'(t_n)$ from the last interval and $\delta_K$ as for
+SUPG. It is not known to be a reliable or efficient AFC error estimate.
 %\status{plausible}
 
 
