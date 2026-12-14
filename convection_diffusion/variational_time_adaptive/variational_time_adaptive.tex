@@ -38,7 +38,9 @@
 
 \title{Space-time adaptive variational time discretizations of
 convection-dominated transport: SUPG versus algebraic flux correction}
-\author{Naveed Ahmed}
+\author{Naveed Ahmed\\[0.3em]
+\small Department of Mathematics and Natural Sciences, Gulf University for Science and Technology,\\
+\small Mishref, Kuwait, \texttt{ahmed.n@gust.edu.kw}}
 \date{}
 
 \setlength{\emergencystretch}{1.5em}
@@ -124,8 +126,10 @@ Section~\ref{sec:conclusions} summarizes the findings.
 Let $\Omega\subset\mathbb R^d$, $d\in\{2,3\}$, be a polygonal or polyhedral domain with Lipschitz
 boundary, and let $T>0$. We consider the convection--diffusion--reaction problem
 \begin{equation}\label{eq:cdr}
-  \partial_t u-\eps\Delta u+\bb\cdot\nabla u+c\,u=f\quad\text{in }(0,T]\times\Omega,\qquad
-  u=0\ \text{on }(0,T]\times\partial\Omega,\qquad u(0,\cdot)=u_0\ \text{in }\Omega .
+\begin{aligned}
+  &\partial_t u-\eps\Delta u+\bb\cdot\nabla u+c\,u=f&&\text{in }(0,T]\times\Omega,\\
+  &u=0\ \text{on }(0,T]\times\partial\Omega,&&u(0,\cdot)=u_0\ \text{in }\Omega .
+\end{aligned}
 \end{equation}
 Here $0<\eps\ll1$ is the diffusion coefficient, $\bb(t,\mathbf x)$ the convection field,
 $c(t,\mathbf x)$ the reaction coefficient and $f$ a source. As in~\cite{AJ15}, we assume that either
@@ -363,7 +367,9 @@ $u_{n-1}$, $u_{n-2}$, $N_a=\{a\}\cup S_a$ and $\mathrm{mm}_{x\in N_a}z_x=\min_x|
 have the same sign and $0$ otherwise, we set
 \[
   \rho_a=\max\{\rho_s,\rho_t,\chi_a\rho_1,\chi_a\rho_r\},\qquad
-  \rho_s=\mathop{\mathrm{mm}}_{x\in N_a}L_x(u_n),\qquad
+  \rho_s=\mathop{\mathrm{mm}}_{x\in N_a}L_x(u_n),
+\]
+\[
   \rho_t=\mathop{\mathrm{mm}}_{x\in N_a}\bigl(u_n-2u_{n-1}+u_{n-2}\bigr)_x,
 \]
 \[
@@ -608,8 +614,10 @@ which we use as the indicator of the time error of $u_h$.
 
 A time step is accepted if $r_n\le\TOLT$. The next step is proposed by the PC11 controller of~\cite{AJ15},
 \begin{equation}\label{eq:pc11}
-  \tau^\ast_{n+1}=\theta\Bigl(\frac{\TOLT\,r_{n-1}}{r_n^2}\Bigr)^{1/(k+1)}\frac{\tau_n^2}{\tau_{n-1}},
-  \qquad \tau_{n+1}=\min\{s_{\max}\tau_n,\max\{s_{\min}\tau_n,\tau^\ast_{n+1}\}\},
+\begin{aligned}
+  \tau^\ast_{n+1}&=\theta\Bigl(\frac{\TOLT\,r_{n-1}}{r_n^2}\Bigr)^{1/(k+1)}\frac{\tau_n^2}{\tau_{n-1}},\\
+  \tau_{n+1}&=\min\{s_{\max}\tau_n,\max\{s_{\min}\tau_n,\tau^\ast_{n+1}\}\},
+\end{aligned}
 \end{equation}
 with $\theta=0.8$, $s_{\min}=0.1$ and $s_{\max}=2$ as in~\cite{AJ15}. A rejected step is repeated with
 the elementary proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, which is also used while the history is
@@ -862,8 +870,10 @@ cGP(3) & 5.97 & 99 / 604            & 300  & 1.47 (1.50) & 4.68 (4)\\
 The error at $T$ is not proportional to $\TOLT$. The controller keeps $r_n\approx\TOLT$, and $r_n$ is
 of order $k+1$, so $N\sim\TOLT^{-1/(k+1)}$ and an error of nodal order $q$ behaves like
 \begin{equation}\label{eq:tolexp}
-  \|u_{\mathrm{ref}}(T)-u_h(T)\|_{L^2(\Omega)}\sim N^{-q}\sim\TOLT^{\,q/(k+1)},\quad
-  q=2k+1\ \text{for dG}(k),\quad q=2k\ \text{for cGP}(k).
+\begin{aligned}
+  &\|u_{\mathrm{ref}}(T)-u_h(T)\|_{L^2(\Omega)}\sim N^{-q}\sim\TOLT^{\,q/(k+1)},\\
+  &q=2k+1\ \text{for dG}(k),\qquad q=2k\ \text{for cGP}(k).
+\end{aligned}
 \end{equation}
 \Cref{fig:timestudy} and \cref{tab:timestudy} show the results. The adaptive counts are interpolated
 to the error $10^{-6}$, and the starred uniform counts are extrapolated with the last measured order.
@@ -946,6 +956,7 @@ step.%\status{checked, the value $\sqrt{48}$ plausible (heuristic argument)}
 \centering
 \caption{Effectivity of the spatial estimator on fixed meshes for the hump example.}
 \label{tab:effh}
+\small
 \begin{tabular}{lrrrr}
 \toprule
  & $h=1/16$ & $h=1/32$ & $h=1/64$ & $h=1/128$\\
@@ -1159,9 +1170,11 @@ $\Sigma$, the corner terms cancel, and with them the off-diagonal entry of $\Sig
 $\sigma_1=\kappa_1\sqrt{2\eps x}$, $\sigma_2=\kappa_2\sqrt{2\eps x}$, $\kappa_1=\sqrt{17}/4$ and
 $\kappa_2=\sqrt{65}/8$, integration over $x$ gives
 \begin{equation}\label{eq:3d-delta}
-  \delta(t)^2=\|u^0(t)-\tilde u^\eps(t)\|_{L^2(\Omega)}^2=
-  \frac{(2-\sqrt2)(\kappa_1+\kappa_2)}{4\sqrt\pi}\,\sqrt\eps\int_0^{\min\{t,1\}}e^{-2x}\,
+\begin{aligned}
+  \delta(t)^2&=\|u^0(t)-\tilde u^\eps(t)\|_{L^2(\Omega)}^2\\
+  &=\frac{(2-\sqrt2)(\kappa_1+\kappa_2)}{4\sqrt\pi}\,\sqrt\eps\int_0^{\min\{t,1\}}e^{-2x}\,
   u_{\mathrm{in}}(t-x)^2\sqrt x\dd x .
+\end{aligned}
 \end{equation}
 For $\kappa_1=\kappa_2=1$ this is the estimate of an isotropic transverse diffusion. The anisotropy
 of $C$ increases $\delta$ by $1\,\%$. A two-dimensional numerical convolution confirms
@@ -1191,9 +1204,11 @@ $L^2(\Omega)$. Indeed, $\bb$ is tangent to the lateral faces of the transported 
 continuous across its front $x=t$, since $u_{\mathrm{in}}(0)=0$. The full gradient of $u^0$, however,
 contains a measure on the lateral faces, so $\eps|u_h-u^0|_1^2$ is not defined. We therefore report
 \[
-  D_h(t)=\Bigl(\eps\sum_KQ_K\bigl(|\nabla u_h-\nabla_{\mathrm{pw}}u^0|^2\bigr)
-  +\sum_K\delta_KQ_K\bigl((\bb\cdot\nabla(u_h-u^0))^2\bigr)
-  +\sum_KQ_K\bigl(c\,(u_h-u^0)^2\bigr)\Bigr)^{1/2},
+\begin{aligned}
+  D_h(t)^2={}&\eps\sum_KQ_K\bigl(|\nabla u_h-\nabla_{\mathrm{pw}}u^0|^2\bigr)
+  +\sum_K\delta_KQ_K\bigl((\bb\cdot\nabla(u_h-u^0))^2\bigr)\\
+  &+\sum_KQ_K\bigl(c\,(u_h-u^0)^2\bigr),
+\end{aligned}
 \]
 where $\nabla_{\mathrm{pw}}u^0$ is the gradient of $u^0$ away from the jump, and $Q_K$ is the
 quadrature rule with equal weights at the centroids of the $64$ subtetrahedra of $K$ obtained by two
@@ -1304,6 +1319,7 @@ about five times that before it.}
 after every $10$th step. Steps (rejected), number of mesh changes, and the median over the changes
 of the local time error divided by $\tau^3$ on the $k$-th accepted interval after a change.}
 \label{tab:3d-decay}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrrrrr}
 \toprule
 Scheme & start value & steps & changes & $k=1$ & $k=2$ & $k=3$ & $k=5$ & $k=10$\\
@@ -1313,7 +1329,7 @@ cGP(2) & \eqref{eq:ritz} & 36 (0) & 3 & 0.0223 & 0.0158 & 0.0126 & 0.00905 & 0.0
 dG(2)  & interpolation & 40 (0) & 3 & 0.782 & 1.55 & 0.412 & 0.0600 & 0.00976\\
 dG(2)  & \eqref{eq:ritz} & 36 (0) & 3 & 0.0164 & 0.00714 & 0.00410 & 0.00240 & 0.00305\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}}
 %\draftnote{With the mesh changed every second step, the runs show only the first two intervals
 %after a change, and the dG(2) error on the second interval is still about $44$ times that with
@@ -1343,6 +1359,7 @@ and about $0.5$ for cGP(3). For cGP(3), it underestimates the local error by up 
 step, errors \rev{with respect to $u^0$ (mean errors as in \eqref{eq:3d-mean})}, median and minimum
 effectivity, and wall time including the check of every interval.}}
 \label{tab:3d-schemes-4}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrrr}
 \toprule
 Scheme & steps & median $\tau$ & $L^2(T)$ & mean $L^2$ & \rev{mean $D_h$} & effectivity & wall (s)\\
@@ -1352,7 +1369,7 @@ dG(2)  & 21 (0) & 0.146 & 0.0113 & 0.0145 & 0.0248 & 0.75, 0.57 & 1186\\
 cGP(2) & 33 (0) & 0.097 & 0.0112 & 0.0143 & 0.0241 & 0.53, 0.49 & 2190\\
 cGP(3) & 23 (0) & 0.155 & 0.0112 & 0.0145 & 0.0248 & 0.47, 0.39 & 1611\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 
