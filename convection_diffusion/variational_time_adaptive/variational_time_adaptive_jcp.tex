@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
+\definecolor{litorange}{RGB}{204,102,0}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 
@@ -52,8 +53,7 @@
 
 \begin{frontmatter}
 
-\title{Space-time adaptive variational time discretizations of convection-dominated transport:
-SUPG versus algebraic flux correction}
+\title{Space-time adaptive variational time discretizations for evolutionary convection diffusion reaction equations}
 
 \author{Naveed Ahmed}
 \ead{ahmed.n@gust.edu.kw}
@@ -106,20 +106,31 @@ $\theta$-scheme~\cite{Tur99} or embedded methods~\cite{JR10}.
 Higher-order variational time discretizations offer another approach. The continuous
 Galerkin--Petrov methods cGP($k$)~\cite{Sch10} and the discontinuous Galerkin methods
 dG($k$)~\cite{EJT85} are A-stable, and dG($k$) is even strongly A-stable. They have order $k+1$
-inside each time interval and are superconvergent at the time nodes~\cite{EJT85}. Matthies and
-Schieweck~\cite{MS11} showed that an inexpensive post-processing raises the order to $k+2$, so that
-standard techniques of step size control apply~\cite{HW10,Soe02}. Ahmed and John~\cite{AJ15}
-combined this post-processing with the PC11 controller and SUPG on a fixed mesh. On a rotating-body
+inside each time interval and are superconvergent at the time nodes~\cite{EJT85}. In~\cite{MS11},
+an inexpensive post-processing raises the order to $k+2$, so standard techniques of step size
+control apply~\cite{HW10,Soe02}. The post-processing was combined with the PC11 controller and SUPG
+on a fixed mesh in~\cite{AJ15}. On a rotating-body
 benchmark with speeds between $0.5$ and $50$, the selected steps followed the dynamics of the
 solution.
 
-\ext{For the spatial part, John and Novo~\cite{JN13} derived a residual a posteriori estimator for
-the SUPG norm of stationary problems that is robust with respect to the diffusion. De Frutos et
-al.~\cite{FGJN14} used it for evolutionary problems by regarding the solution at a time node as the
-solution of a steady problem. Dual weighted residual methods provide goal-oriented space-time
-adaptivity with SUPG~\cite{BBBK}, and residual estimators for AFC exist for stationary
+\ext{For the spatial discretization, a residual a posteriori estimator for the SUPG norm of
+stationary problems, robust with respect to diffusion, was derived in~\cite{JN13}. It was extended
+to evolutionary problems in~\cite{FGJN14} by treating the solution at each time node as the solution
+of a steady problem. Dual weighted residual methods provide goal-oriented space-time
+adaptivity with SUPG~\cite{BBBK,BBBK2002,BBBK2407}, and residual estimators for AFC exist for stationary
 problems~\cite{Jha21}. To our knowledge, none of these estimators has been combined with
 higher-order variational time discretizations and their post-processed time indicators.}
+
+\textcolor{litorange}{For evolutionary convection--diffusion--reaction equations, fully discrete
+FEM--FCT analyses provide stability and error estimates with backward Euler, and establish
+solvability for arbitrary time steps~\cite{JhaAhmed2021FCT,JohnKnobloch2021FEMFCT}. Numerical
+studies compare nonoscillatory methods, including FEM--FCT, for time-dependent problems in two and
+three dimensions~\cite{JN12,JS08}. For SUPG, error analysis covers backward Euler and
+Crank--Nicolson, and uniform stability has also been studied~\cite{JN11,ZhangLiu2022UniformSUPG}.
+Adaptive mesh refinement has been studied~\cite{FGJN14}. Higher-order
+variational time discretizations have also been combined with SUPG~\cite{AJ15,AM16}. A time-space
+FCT formulation has also been proposed for transient advection--diffusion--reaction equations~\cite{Feng2019TimeSpaceFCT}.
+These studies do not address flux limiting across the coupled time levels in cGP($k$) and dG($k$).}
 
 \ext{The work of~\cite{AJ15} thus} leaves two questions. How should variational time stepping be
 coupled with spatial adaptivity? How can it be combined with a bounded spatial discretization? The
@@ -134,8 +145,8 @@ require a time step restriction of CFL type.
 The methods cGP($k$) and dG($k$), $k\ge1$, instead couple several unknown levels inside each time
 interval, with coefficients of both signs. Limiting the spatial fluxes at every level therefore does
 not keep the bounds at the time nodes, whatever the time step. \ext{This difficulty is structural.
-By a result of Bolley and Crouzeix~\cite{BC78}, a time discretization that preserves positivity for
-every step length is at most of first order. The time coupling itself therefore has to be limited,
+A time discretization that preserves positivity for every step length is at most first order~\cite{BC78}.
+The time coupling itself therefore has to be limited,
 and so has the explicit start-value term of cGP($k$), whose coefficients can be negative.} To our
 knowledge, no limiter has been formulated for this coupled system, and~\cite[Section~2]{AJ15} left
 the question open.
@@ -178,10 +189,10 @@ boundary, and let $T>0$. We consider the convection--diffusion--reaction problem
 Here $0<\eps\ll1$ is the diffusion coefficient, $\bb(t,\mathbf x)$ the convection field,
 $c(t,\mathbf x)$ the reaction coefficient and $f$ a source. As in~\cite{AJ15}, we assume that either
 $\nabla\cdot\bb=0$ and $c\ge0$, or that $c-\frac12\nabla\cdot\bb\ge c_0>0$ in $[0,T]\times\Omega$.
-\revb{The two-dimensional examples use $\eps=10^{-20}$, that is, the convection limit, and the
-three-dimensional example of \cref{sec:3d} uses $\eps=10^{-6}$.} \revb{That example also has
-nonhomogeneous Dirichlet data at the inlet, which we treat by a standard lifting, and a homogeneous
-Neumann condition at the outlet.}
+% \revb{The two-dimensional examples use $\eps=10^{-20}$, that is, the convection limit, and the
+% three-dimensional example of \cref{sec:3d} uses $\eps=10^{-6}$.} \revb{That example also has
+% nonhomogeneous Dirichlet data at the inlet, which we treat by a standard lifting, and a homogeneous
+% Neumann condition at the outlet.}
 
 Let $V=H_0^1(\Omega)$, let $V'=H^{-1}(\Omega)$ be its dual, and denote their duality pairing by
 $\langle\cdot,\cdot\rangle$. For $f\in L^2(0,T;L^2(\Omega))$ and $u_0\in L^2(\Omega)$, a weak
@@ -322,8 +333,9 @@ $d_{ij}=-\max\{a_{ij},0,a_{ji}\}\le0$. The stabilized operator is
   K(u)u=Au+B(u)u,\qquad (B(u)u)_i=\sum_{j\in S_i}(1-\xi_{ij}(u))\,d_{ij}(u_j-u_i),
 \end{equation}
 with limiters $\xi_{ij}=\xi_{ji}\in[0,1]$. For $\xi\equiv0$ we obtain the low-order matrix $A+D$,
-where $D$ has the entries $d_{ij}$ and zero row sums, and for $\xi\equiv1$ the Galerkin method. We use the limiter of Barrenechea,
-John and Knobloch~\cite{BJK17} (BJK). With the fluxes $f_{ij}=d_{ij}(u_j-u_i)$ it computes, at every
+where $D$ has the entries $d_{ij}$ and zero row sums, and for $\xi\equiv1$ the Galerkin method. We use
+the algebraic flux correction limiter from~\cite{BJK17} (BJK). With the fluxes
+$f_{ij}=d_{ij}(u_j-u_i)$ it computes, at every
 vertex,
 \[
   P_i^\pm=\sum_{j}f_{ij}^\pm,\qquad Q_i^\pm=q_i\bigl(u_i-u_i^{\max/\min}\bigr),\qquad
@@ -668,8 +680,8 @@ the elementary proposal $\theta(\TOLT/r_n)^{1/(k+1)}\tau_n$, which is also used 
 missing.
 
 \subsection{Spatial estimator and marking}\label{sec:space-est}
-We use the residual estimator of John and Novo~\cite{JN13} for the SUPG norm, as implemented in
-ParMooN. It was derived for steady problems. As in~\cite{FGJN14}, we apply it at $t_n$ to the steady
+We use the residual estimator from~\cite{JN13} for the SUPG norm, as implemented in ParMooN. It was
+derived for steady problems. As in~\cite{FGJN14}, we apply it at $t_n$ to the steady
 SUPG problem with right-hand side $f-u_t$, where $u_t$ is replaced by the discrete time derivative
 \[
   d_h=\bigl(M+C(t_n)\bigr)^{-1}\bigl(F(t_n)-A(t_n)U^q\bigr).
@@ -772,7 +784,7 @@ where $\eta$ is the estimator of \eqref{eq:etaK} and the error is taken at the s
 
 
 
-\subsection{Example 1: Rotating bodies with variable speed}\label{sec:examples}
+\subsection{Rotating bodies with variable speed}\label{sec:examples}
 % \paragraph{ (Example~1 of~\cite{AJ15}).}
 We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$, with diffusion
 $\eps=10^{-20}$, reaction coefficient $c=0$, source $f=0$, and homogeneous Dirichlet data
@@ -854,13 +866,16 @@ starts at $t=0.3$.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{figures/effectivity_sweep.png}
-  \caption{SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
+  \caption{Example~\ref{sec:examples}. SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
   against $\tau$. Top, error $e_n$ and indicator $r_n$. Middle, effectivity index. Bottom, the ratio
   $e_n^\Pi/e_n$ of the bound $|I_{\mathrm{eff},n}-1|\le e_n^\Pi/e_n$ and the deviation
   $|I_{\mathrm{eff},n}-1|$. Left, at the first maximum of the speed. Right, in a slow phase.}
   \label{fig:eff}
 \end{figure}
 
+
+% The split panels in \cref{fig:eff-split} show the same data as the original \cref{fig:eff} for
+% comparison.
 
 \Cref{fig:eff} shows that the effectivity index approaches one as $\tau$ decreases, both near the speed maximum and in a slow phase. For large steps, the indicator underestimates the error by at most $25\,\%$. The bound
 $|I_{\mathrm{eff},n}-1|\le e^\Pi_n/e_n$ holds on every checked interval. It is not sharp, since the
@@ -872,7 +887,7 @@ We also study the indicator over complete adaptive runs on $[0,T]$ for three val
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/effectivity_full.png}
-  \caption{Effectivity $r_n/e_n$ on the time intervals of adaptive runs over $[0,T]$, $P_1$-SUPG,
+  \caption{Example~\ref{sec:examples}. Effectivity $r_n/e_n$ on adaptive runs over $[0,T]$, $P_1$-SUPG,
   $h=1/64$, for $\TOLT\in\{10^{-2},10^{-3},10^{-4}\}$. The dotted line is the speed $s(t)$ on a logarithmic
   scale.}
   \label{fig:effull}
@@ -889,14 +904,14 @@ the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ per step for
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
-  \caption{Rotating bodies, $P_1$-SUPG, $h=1/32$. Error at $T=1.6$ against the temporal degrees of
+  \caption{Example~\ref{sec:examples}. $P_1$-SUPG with $h=1/32$. Error at $T=1.6$ against the temporal degrees of
   freedom for adaptive and uniform steps (left) and against $\TOLT$ with the predicted slope (right).}
   \label{fig:timestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-  \caption{Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
+  \caption{Example~\ref{sec:examples}. Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
 the error $10^{-6}$, and the exponents $a$, $p$ fitted for $\TOLT\in[10^{-6},10^{-4}]$, with the
 predictions in parentheses. $^\ast$ marks extrapolated counts.}
 \label{tab:timestudy}
@@ -927,7 +942,7 @@ for cGP($k$)~\cite{EJT85,AM15}. At equal error, adaptive steps save a factor of 
 cGP(3) is the cheapest scheme.
 
 The fitted exponents agree with this prediction. Thus $\TOLT$ is a local control parameter. It does not bound the
-error at $T$, and an estimate of that error requires duality~\cite{BBBK} or global error estimation~\cite{LV07}.
+error at $T$, and an estimate of that error requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error estimation~\cite{LV07}.
 
 \subsection{Spatial adaptivity and the remeshing transient}\label{sec:hump}
 \paragraph{Hump with a layer of fixed width.}
@@ -944,14 +959,14 @@ the errors at $T$ in the SUPG norm and in $L^2$.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{Hump example. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
+  \caption{Hump problem in \cref{sec:hump}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
   error against wall time (bottom).}
   \label{fig:spacestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-\caption{Hump example, selected runs. Steps are accepted intervals (rejected in parentheses), and
+\caption{Hump problem in \cref{sec:hump}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
 solves include one Ritz solve per mesh change.}
 \label{tab:hump}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
@@ -998,7 +1013,7 @@ step.%\status{checked, the value $\sqrt{48}$ plausible (heuristic argument)}
 
 \begin{table}[!htbp]
 \centering
-\caption{Effectivity of the spatial estimator on fixed meshes for the hump example.}
+\caption{Hump problem in \ref{sec:hump}. Effectivity of the spatial estimator on fixed meshes.}
 \label{tab:effh}
 \small
 \begin{tabular}{lrrrr}
@@ -1036,7 +1051,7 @@ whole error comes from the slotted cylinder, so $L^2(T)$ mainly measures how wel
 body is transported.%\status{checked}
 \begin{table}[!htbp]
 \centering
-\caption{Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
+\caption{Example~\ref{sec:examples}. Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
 in total and on the disks around the bodies, peaks, slot mean, extrema for $t>0.5$, steps and wall time.}
 \label{tab:samemesh}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrrr}
@@ -1073,7 +1088,7 @@ best combinations on level 8, namely SUPG with dG(2) and AFC with dG(1).
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
-  \caption{Rotating bodies. $L^2$ error at $T$ against the unknowns summed over the steps (left),
+  \caption{Example~\ref{sec:examples}. $L^2$ error at $T$ against the unknowns summed over the steps (left),
   the wall time (middle) and the mean number of unknowns (right), for SUPG and AFC S2-MR with dG(1)
   (solid) and dG(2) (dashed). Open markers, level 8.}
   \label{fig:equalcost}
@@ -1106,7 +1121,7 @@ quadrature points.
 
 \begin{table}[!htbp]
 \centering
-\caption{Rotating bodies, level 8. SUPG with dG(2) and AFC S2-MR with dG(1). Errors after one
+\caption{Example~\ref{sec:examples}. Level 8 with SUPG dG(2) and AFC S2-MR dG(1). Errors after one
 revolution ($t=1.2328$) and at $T$ (five revolutions), extrema over the run, for $t>0.5$ and at
 $T$, mean unknowns and wall time.}
 \label{tab:tuned}
@@ -1290,7 +1305,7 @@ transfer and a Ritz solve, so the saving in wall time is smaller than that in de
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/adaptive_E2_dg2_slices_2.pdf}
-  \caption{\new{Setting E2, dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
+  \caption{\new{Example~\ref{sec:3d}, setting E2 with dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
   through the inlet and the outlet, from $0$ (blue) to $1$ (red), right the cut of the mesh with
   this plane.}}
   \label{fig:3d-mesh}
@@ -1310,7 +1325,7 @@ $u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{Start value after a mesh change. Median mismatch, steps, median step, median
+\caption{\new{Example~\ref{sec:3d}. Start value after a mesh change. Median mismatch, steps, median step, median
 effectivity (first interval after a change, others), and mean errors \rev{\eqref{eq:3d-mean} with
 respect to $u^0$}.}}
 \label{tab:3d-transfer}
@@ -1331,7 +1346,7 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
-  \caption{\new{Start value after a mesh change. Step, mismatch (circles interpolation, squares
+  \caption{\new{Example~\ref{sec:3d}. Start value after a mesh change. Step, mismatch (circles interpolation, squares
   \eqref{eq:ritz}), local time error against $\tau$, and effectivity (filled, first interval after a
   change).}}
   \label{fig:3d-transfer}
@@ -1359,7 +1374,7 @@ about five times that before it.}
 
 \revb{\begin{table}[!htbp]
 \centering
-\caption{Decay of the remeshing transient. Setting of \cref{tab:3d-transfer} with the mesh changed
+\caption{Example~\ref{sec:3d}. Decay of the remeshing transient with the mesh changed
 after every $10$th step. Steps (rejected), number of mesh changes, and the median over the changes
 of the local time error divided by $\tau^3$ on the $k$-th accepted interval after a change.}
 \label{tab:3d-decay}
@@ -1399,7 +1414,7 @@ and about $0.5$ for cGP(3). For cGP(3), it underestimates the local error by up 
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{Four time discretizations, setting E2, $\TOLT=10^{-4}$. Steps (rejected), median
+\caption{\new{Example~\ref{sec:3d}. Four time discretizations in setting E2 with $\TOLT=10^{-4}$. Steps (rejected), median
 step, errors \rev{with respect to $u^0$ (mean errors as in \eqref{eq:3d-mean})}, median and minimum
 effectivity, and wall time including the check of every interval.}}
 \label{tab:3d-schemes-4}
@@ -1424,7 +1439,7 @@ cGP(3) & 23 (0) & 0.155 & 0.0112 & 0.0145 & 0.0248 & 0.47, 0.39 & 1611\\
 
 We have studied a space--time adaptive algorithm for convection-dominated transport with cGP($k$)
 and dG($k$) in time and SUPG or AFC in space. The time step is controlled by a post-processed
-solution and the PC11 controller, and the mesh by the estimator of John and Novo. The space--time
+solution and the PC11 controller, and the mesh by the estimator in~\cite{JN13}. The space--time
 limiter gives a maximum principle at the time nodes for every time step, for the exact solution of
 the interval problem. The main findings are the following.
 \begin{itemize}
@@ -1449,177 +1464,178 @@ The spatial adaptivity is supported by the computations only. The time-dependent
 estimator is heuristic, and for AFC it serves only as a marking indicator. In future work, we plan to
 improve the nonlinear solver for AFC with higher-order time discretizations, to extend residual
 estimators for algebraic stabilizations~\cite{Jha21} to time-dependent problems, and to estimate the
-final-time error by duality~\cite{BBBK,LV07,AMN11}.
+final-time error by duality~\cite{BBBK,BBBK2002,BBBK2407,LV07,AMN11}.
 
 %\draftnote{Missing before submission. (1) Literature check of the contributions. (2) The equal-cost
 %comparison with cGP(2), with repeated runs and with different $\TOLT$. (3) AFC in
 %the time and space studies, and AFC with the Ritz start value. (4) A written proof of (T1), (T2) for general $k$. (5) The exact marking rule.}
 
 % ===========================================================================
-\begin{thebibliography}{99}
-
-\bibitem{AJ15}
-N.~Ahmed, V.~John,
-Adaptive time step control for higher order variational time discretizations applied to
-convection--diffusion--reaction equations,
-Comput. Methods Appl. Mech. Engrg. 285 (2015) 83--101.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{MS11}
-G.~Matthies, F.~Schieweck,
-Higher order variational time discretizations for nonlinear systems of ordinary differential
-equations, Preprint 23/2011, Fakult\"at f\"ur Mathematik, Otto-von-Guericke-Universit\"at Magdeburg,
-2011.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{Sch10}
-F.~Schieweck,
-A-stable discontinuous Galerkin--Petrov time discretization of higher order,
-J. Numer. Math. 18 (2010) 25--57.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{EJT85}
-K.~Eriksson, C.~Johnson, V.~Thom\'ee,
-Time discretization of parabolic problems by the discontinuous Galerkin method,
-RAIRO Mod\'el. Math. Anal. Num\'er. 19 (1985) 611--643.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{HW10}
-E.~Hairer, G.~Wanner,
-Solving Ordinary Differential Equations II. Stiff and Differential-Algebraic Problems,
-2nd revised ed., Springer, Berlin, 2010.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{Soe02}
-G.~S\"oderlind,
-Automatic control and adaptive time-stepping,
-Numer. Algorithms 31 (2002) 281--310.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{GGS08}
-P.M.~Gresho, D.F.~Griffiths, D.J.~Silvester,
-Adaptive time-stepping for incompressible flow. I. Scalar advection-diffusion,
-SIAM J. Sci. Comput. 30 (2008) 2018--2054.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{Tur99}
-S.~Turek,
-Efficient Solvers for Incompressible Flow Problems,
-Lect. Notes Comput. Sci. Eng. 6, Springer, Berlin, 1999.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{JR10}
-V.~John, J.~Rang,
-Adaptive time step control for the incompressible Navier--Stokes equations,
-Comput. Methods Appl. Mech. Engrg. 199 (2010) 514--524.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{BH82}
-A.N.~Brooks, T.J.R.~Hughes,
-Streamline upwind/Petrov--Galerkin formulations for convection dominated flows with
-particular emphasis on the incompressible Navier--Stokes equations,
-Comput. Methods Appl. Mech. Engrg. 32 (1982) 199--259.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{JS08}
-V.~John, E.~Schmeyer,
-Finite element methods for time-dependent convection--diffusion--reaction equations with small
-diffusion,
-Comput. Methods Appl. Mech. Engrg. 198 (2008) 475--494.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{KMT03}
-\rev{D.~Kuzmin, M.~M\"oller, S.~Turek,
-Multidimensional FEM-FCT schemes for arbitrary time stepping,
-Int. J. Numer. Methods Fluids 42 (2003) 265--295, doi:10.1002/fld.493.}
-
-\bibitem{Kuz09}
-D.~Kuzmin,
-Explicit and implicit FEM-FCT algorithms with flux linearization,
-J. Comput. Phys. 228 (2009) 2517--2534\revb{, doi:10.1016/j.jcp.2008.12.011}.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{Zal79}
-S.T.~Zalesak,
-Fully multidimensional flux-corrected transport algorithms for fluids,
-J. Comput. Phys. 31 (1979) 335--362.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{BJK17}
-G.R.~Barrenechea, V.~John, P.~Knobloch,
-An algebraic flux correction scheme satisfying the discrete maximum principle and linearity
-preservation on general meshes,
-Math. Models Methods Appl. Sci. 27 (2017) 525--548.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{BC78}
-C.~Bolley, M.~Crouzeix,
-Conservation de la positivit\'e lors de la discr\'etisation des probl\`emes d'\'evolution
-paraboliques,
-RAIRO Anal. Num\'er. 12 (1978) 237--245.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{JN13}
-V.~John, J.~Novo,
-A robust SUPG norm a posteriori error estimator for stationary convection--diffusion
-equations,
-Comput. Methods Appl. Mech. Engrg. 255 (2013) 289--305.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{FGJN14}
-J.~de~Frutos, B.~Garc\'ia-Archilla, V.~John, J.~Novo,
-An adaptive SUPG method for evolutionary convection--diffusion equations,
-Comput. Methods Appl. Mech. Engrg. 273 (2014) 219--237.
-\ifdraft\textsf{[checked]}\fi
-
-\bibitem{AMN11}
-G.~Akrivis, C.~Makridakis, R.H.~Nochetto,
-Galerkin and Runge--Kutta methods: unified formulation, a posteriori error estimates and nodal
-superconvergence,
-Numer. Math. 118 (2011) 429--456.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{LV07}
-J.~Lang, J.G.~Verwer,
-On global error estimation and control for initial value problems,
-SIAM J. Sci. Comput. 29 (2007) 1460--1475.
-\ifdraft\textsf{[to verify]}\fi
-
-\bibitem{BBBK}
-M.P.~Bruchh\"auser, M.~Bause, et al.,
-dual weighted residual space-time adaptivity for convection-dominated transport with SUPG,
-arXiv:1812.06810, arXiv:2002.06855, arXiv:2407.13418.
-\ifdraft\textsf{[only abstracts seen, authors and titles to verify]}\fi
-
-\bibitem{ParMooN}
-U.~Wilbrandt, C.~Bartsch, N.~Ahmed, N.~Alia, F.~Anker, L.~Blank, A.~Caiazzo, S.~Ganesan,
-S.~Giere, G.~Matthies, R.~Meesala, A.~Shamim, J.~Venkatesan, V.~John,
-ParMooN---A modernized program package based on mapped finite elements,
-Comput. Math. Appl. 74 (2017) 74--88.
-\ifdraft\textsf{[author list to verify]}\fi
-
-\bibitem{Jha21}
-A.~Jha,
-A residual based a posteriori error estimators for AFC schemes for convection--diffusion equations,
-arXiv:2005.02938, 2020. Published in Comput. Math. Appl.
+% Inline bibliography moved to lit.bib. Kept commented for reference.
+%\begin{thebibliography}{99}
+%
+%\bibitem{AJ15}
+%N.~Ahmed, V.~John,
+%Adaptive time step control for higher order variational time discretizations applied to
+%convection--diffusion--reaction equations,
+%Comput. Methods Appl. Mech. Engrg. 285 (2015) 83--101.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{MS11}
+%G.~Matthies, F.~Schieweck,
+%Higher order variational time discretizations for nonlinear systems of ordinary differential
+%equations, Preprint 23/2011, Fakult\"at f\"ur Mathematik, Otto-von-Guericke-Universit\"at Magdeburg,
+%2011.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{Sch10}
+%F.~Schieweck,
+%A-stable discontinuous Galerkin--Petrov time discretization of higher order,
+%J. Numer. Math. 18 (2010) 25--57.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{EJT85}
+%K.~Eriksson, C.~Johnson, V.~Thom\'ee,
+%Time discretization of parabolic problems by the discontinuous Galerkin method,
+%RAIRO Mod\'el. Math. Anal. Num\'er. 19 (1985) 611--643.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{HW10}
+%E.~Hairer, G.~Wanner,
+%Solving Ordinary Differential Equations II. Stiff and Differential-Algebraic Problems,
+%2nd revised ed., Springer, Berlin, 2010.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{Soe02}
+%G.~S\"oderlind,
+%Automatic control and adaptive time-stepping,
+%Numer. Algorithms 31 (2002) 281--310.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{GGS08}
+%P.M.~Gresho, D.F.~Griffiths, D.J.~Silvester,
+%Adaptive time-stepping for incompressible flow. I. Scalar advection-diffusion,
+%SIAM J. Sci. Comput. 30 (2008) 2018--2054.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{Tur99}
+%S.~Turek,
+%Efficient Solvers for Incompressible Flow Problems,
+%Lect. Notes Comput. Sci. Eng. 6, Springer, Berlin, 1999.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{JR10}
+%V.~John, J.~Rang,
+%Adaptive time step control for the incompressible Navier--Stokes equations,
+%Comput. Methods Appl. Mech. Engrg. 199 (2010) 514--524.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{BH82}
+%A.N.~Brooks, T.J.R.~Hughes,
+%Streamline upwind/Petrov--Galerkin formulations for convection dominated flows with
+%particular emphasis on the incompressible Navier--Stokes equations,
+%Comput. Methods Appl. Mech. Engrg. 32 (1982) 199--259.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{JS08}
+%V.~John, E.~Schmeyer,
+%Finite element methods for time-dependent convection--diffusion--reaction equations with small
+%diffusion,
+%Comput. Methods Appl. Mech. Engrg. 198 (2008) 475--494.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{KMT03}
+%\rev{D.~Kuzmin, M.~M\"oller, S.~Turek,
+%Multidimensional FEM-FCT schemes for arbitrary time stepping,
+%Int. J. Numer. Methods Fluids 42 (2003) 265--295, doi:10.1002/fld.493.}
+%
+%\bibitem{Kuz09}
+%D.~Kuzmin,
+%Explicit and implicit FEM-FCT algorithms with flux linearization,
+%J. Comput. Phys. 228 (2009) 2517--2534\revb{, doi:10.1016/j.jcp.2008.12.011}.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{Zal79}
+%S.T.~Zalesak,
+%Fully multidimensional flux-corrected transport algorithms for fluids,
+%J. Comput. Phys. 31 (1979) 335--362.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{BJK17}
+%G.R.~Barrenechea, V.~John, P.~Knobloch,
+%An algebraic flux correction scheme satisfying the discrete maximum principle and linearity
+%preservation on general meshes,
+%Math. Models Methods Appl. Sci. 27 (2017) 525--548.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{BC78}
+%C.~Bolley, M.~Crouzeix,
+%Conservation de la positivit\'e lors de la discr\'etisation des probl\`emes d'\'evolution
+%paraboliques,
+%RAIRO Anal. Num\'er. 12 (1978) 237--245.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{JN13}
+%V.~John, J.~Novo,
+%A robust SUPG norm a posteriori error estimator for stationary convection--diffusion
+%equations,
+%Comput. Methods Appl. Mech. Engrg. 255 (2013) 289--305.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{FGJN14}
+%J.~de~Frutos, B.~Garc\'ia-Archilla, V.~John, J.~Novo,
+%An adaptive SUPG method for evolutionary convection--diffusion equations,
+%Comput. Methods Appl. Mech. Engrg. 273 (2014) 219--237.
+%\ifdraft\textsf{[checked]}\fi
+%
+%\bibitem{AMN11}
+%G.~Akrivis, C.~Makridakis, R.H.~Nochetto,
+%Galerkin and Runge--Kutta methods: unified formulation, a posteriori error estimates and nodal
+%superconvergence,
+%Numer. Math. 118 (2011) 429--456.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{LV07}
+%J.~Lang, J.G.~Verwer,
+%On global error estimation and control for initial value problems,
+%SIAM J. Sci. Comput. 29 (2007) 1460--1475.
+%\ifdraft\textsf{[to verify]}\fi
+%
+%\bibitem{BBBK}
+%M.P.~Bruchh\"auser, M.~Bause, et al.,
+%dual weighted residual space-time adaptivity for convection-dominated transport with SUPG,
+%arXiv:1812.06810, arXiv:2002.06855, arXiv:2407.13418.
+%\ifdraft\textsf{[only abstracts seen, authors and titles to verify]}\fi
+%
+%\bibitem{ParMooN}
+%U.~Wilbrandt, C.~Bartsch, N.~Ahmed, N.~Alia, F.~Anker, L.~Blank, A.~Caiazzo, S.~Ganesan,
+%S.~Giere, G.~Matthies, R.~Meesala, A.~Shamim, J.~Venkatesan, V.~John,
+%ParMooN---A modernized program package based on mapped finite elements,
+%Comput. Math. Appl. 74 (2017) 74--88.
+%\ifdraft\textsf{[author list to verify]}\fi
+%
+%\bibitem{Jha21}
+%A.~Jha,
+%A residual based a posteriori error estimators for AFC schemes for convection--diffusion equations,
+%arXiv:2005.02938, 2020. Published in Comput. Math. Appl.
 %\status{arXiv checked, journal data to verify}
-
-
-\bibitem{AM15}
-N.~Ahmed, G.~Matthies,
-Higher order continuous Galerkin--Petrov time stepping schemes for transient
-convection--diffusion--reaction equations,
-ESAIM Math. Model. Numer. Anal. 49(5) (2015) 1429--1450.
+%
+%
+%\bibitem{AM15}
+%N.~Ahmed, G.~Matthies,
+%Higher order continuous Galerkin--Petrov time stepping schemes for transient
+%convection--diffusion--reaction equations,
+%ESAIM Math. Model. Numer. Anal. 49(5) (2015) 1429--1450.
 %\status{checked, last page to verify}
-
-\bibitem{JS09}
-V.~John, E.~Schmeyer,
-On finite element methods for 3D time-dependent convection--diffusion--reaction equations with
-small diffusion,
-in: BAIL 2008 -- Boundary and Interior Layers, Lect. Notes Comput. Sci. Eng. 69, Springer, Berlin,
-2009, pp. 173--181.
-\ifdraft\textsf{[from a reference list, to verify]}\fi
-
+%
+%\bibitem{JS09}
+%V.~John, E.~Schmeyer,
+%On finite element methods for 3D time-dependent convection--diffusion--reaction equations with
+%small diffusion,
+%in: BAIL 2008 -- Boundary and Interior Layers, Lect. Notes Comput. Sci. Eng. 69, Springer, Berlin,
+%2009, pp. 173--181.
+%\ifdraft\textsf{[from a reference list, to verify]}\fi
+%
 % Not cited in the text (kept for reference):
 % \bibitem{God59}
 % S.K.~Godunov,
@@ -1659,6 +1675,8 @@ in: BAIL 2008 -- Boundary and Interior Layers, Lect. Notes Comput. Sci. Eng. 69,
 % schemes applied to time-dependent linear convection--diffusion--reaction equations,
 % J. Sci. Comput. 67 (2016) 988--1018.
 % %\status{checked, issue number to verify}
-
-\end{thebibliography}
+%
+%\end{thebibliography}
+\bibliographystyle{elsarticle-num}
+\bibliography{lit}
 \end{document}
