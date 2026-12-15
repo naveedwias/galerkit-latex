@@ -640,7 +640,7 @@ iterate, with the generalized Jacobian on the current branch of the limiters, an
 with smallest step $10^{-4}$ and at most $50$ Jacobians. We stop when
 $\|\mathcal R(U)\|_2\le10^{-10}$. Otherwise the best iterate is accepted and the interval is
 recorded. The matrix $P$ is refactorized on every interval for the speed-dependent operator of
-Example~1 and reused for equal step lengths otherwise.}
+Example~\ref{sec:examples} and reused for equal step lengths otherwise.}
 
 
 % ===========================================================================
@@ -750,11 +750,11 @@ were measured on a shared workstation and are comparable only within one table.}
 \]
 \chg{with the exact or, where stated, a reference solution.} 
 %At $t=0$ the error is the interpolation error of the discontinuous initial condition. It behaves like $h^{1/2}$ and is $0.046$ for the finest cells of level 7 and $0.029$ for level 8.\status{checked} 
-\chg{For Example~2 we also use the SUPG norm}
+\chg{For Example~\ref{sec:hump} we also use the SUPG norm}
 \[
   \|e\|_{\mathrm{SUPG}}=\Bigl(\eps|e|_1^2+\sum_K\delta_K\|\bb\cdot\nabla e\|_K^2+c\|e\|^2\Bigr)^{1/2}.
 \]
-\chg{and for Example~3 the diagnostic $D_h$ of \cref{sec:3d-problem}. On $I_n$, we measure the errors of
+\chg{and for Example~\ref{sec:3d} the diagnostic $D_h$ defined there. On $I_n$, we measure the errors of
 $u_h$ and $\Pi u_h$ in the norm of $r_n$,}
 \[
   e_n=\Bigl(\frac1\tau\int_{I_n}\|u_{\mathrm{ref}}-u_h\|^2_{L^2(\Omega)}\dd t\Bigr)^{1/2},\qquad
@@ -774,10 +774,9 @@ exact if $e^\Pi_n/e_n\to0$. For the spatial estimator \eqref{eq:etaK} we use}
 \end{equation}
 \chg{with both quantities at the same time.}
 
-
-
-
-\subsection{Example 1: Rotating bodies with variable speed}\label{sec:examples}
+\medskip
+\noindent
+\subsection{Rotating bodies with variable speed}\label{sec:examples}
 % \paragraph{ (Example~1 of~\cite{AJ15}).}
 \chg{We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$ with $\eps=10^{-20}$,
 $c=0$, $f=0$ and homogeneous Dirichlet data. The slotted cylinder, the hump and the cone have the
@@ -847,7 +846,7 @@ phase ($s\approx0.5$, lead-in from $t=0.3$).}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{figures/effectivity_sweep.png}
-  \caption{\chg{Example~1}. SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
+  \caption{Example~\ref{sec:examples}. SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
   against $\tau$. Top, error $e_n$ and indicator $r_n$. Middle, effectivity index. Bottom, the ratio
   $e_n^\Pi/e_n$ of the bound $|I_{\mathrm{eff},n}-1|\le e_n^\Pi/e_n$ and the deviation
   $|I_{\mathrm{eff},n}-1|$. Left, at the first maximum of the speed. Right, in a slow phase.}
@@ -870,7 +869,7 @@ decreases (\cref{fig:effull}).}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/effectivity_full.png}
-  \caption{\chg{Example~1}. Effectivity $r_n/e_n$ on adaptive runs over $[0,T]$, $P_1$-SUPG,
+  \caption{\chg{Example~\ref{sec:examples}}. Effectivity $r_n/e_n$ on adaptive runs over $[0,T]$, $P_1$-SUPG,
   $h=1/64$, for $\TOLT\in\{10^{-2},10^{-3},10^{-4}\}$. The dotted line is the speed $s(t)$ on a logarithmic
   scale.}
   \label{fig:effull}
@@ -886,14 +885,14 @@ the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ for cGP($k$)
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
-  \caption{\chg{Example~1}. $P_1$-SUPG with $h=1/32$. Error at $T=1.6$ against the temporal degrees of
+  \caption{\chg{Example~\ref{sec:examples}}. $P_1$-SUPG with $h=1/32$. Error at $T=1.6$ against the temporal degrees of
   freedom for adaptive and uniform steps (left) and against $\TOLT$ with the predicted slope (right).}
   \label{fig:timestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-  \caption{\chg{Example~1}. Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
+  \caption{\chg{Example~\ref{sec:examples}}. Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
 the error $10^{-6}$, and the exponents $a$, $p$ fitted for $\TOLT\in[10^{-6},10^{-4}]$, with the
 predictions in parentheses. $^\ast$ marks extrapolated counts.}
 \label{tab:timestudy}
@@ -925,7 +924,7 @@ to $6.5$, and cGP(3) is the cheapest scheme. Thus $\TOLT$ is a local control par
 bound the error at $T$, which requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error
 estimation~\cite{LV07}.}
 
-\subsection{SUPG and AFC for Example 1}\label{sec:supgafc}
+\subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}
 \paragraph{SUPG and AFC on an identical mesh}\label{sec:samemesh}
 \chg{We first compare the stabilizations without spatial adaptivity, on the uniform mesh $h=1/128$
 (16641 unknowns) with $\TOLT=10^{-3}$. AFC uses S2-MR, with the operator assembled once and scaled
@@ -939,7 +938,7 @@ with $\delta_0=0.1$ reaches a similar error, with overshoots of almost $20\,\%$.
 error comes from the slotted cylinder.}
 \begin{table}[!htbp]
 \centering
-\caption{\chg{Example~1}. Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
+\caption{\chg{Example~\ref{sec:examples}}. Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
 in total and on the disks around the bodies, peaks, slot mean, extrema for $t>0.5$, steps and wall time.}
 \label{tab:samemesh}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrrr}
@@ -971,8 +970,8 @@ namely SUPG with dG(2) and AFC with dG(1).}
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/equal_cost.png}
-  \caption{\chg{Example~1}. $L^2$ error at $T$ against the unknowns summed over the steps (left),
+  \includegraphics[width=\linewidth]{figures/equal_cost-2.png}
+  \caption{\chg{Example~\ref{sec:examples}}. $L^2$ error at $T$ against the unknowns summed over the steps (left),
   the wall time (middle) and the mean number of unknowns (right), for SUPG and AFC S2-MR with dG(1)
   (solid) and dG(2) (dashed). Open markers, level 8.}
   \label{fig:equalcost}
@@ -997,7 +996,7 @@ solution and the SUPG-norm error is evaluated at quadrature points.}
 
 \begin{table}[!htbp]
 \centering
-\caption{\chg{Example~1}. Level 8 with SUPG dG(2) and AFC S2-MR dG(1). Errors after one
+\caption{\chg{Example~\ref{sec:examples}}. Level 8 with SUPG dG(2) and AFC S2-MR dG(1). Errors after one
 revolution ($t=1.2328$) and at $T$ (five revolutions), extrema over the run, for $t>0.5$ and at
 $T$, mean unknowns and wall time.}
 \label{tab:tuned}
@@ -1026,8 +1025,8 @@ AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot
     \includegraphics[width=\linewidth]{figures/scheme_dg2_supg_p1_dg2_solution.png}\\[-0.5em]
     \includegraphics[width=\linewidth]{figures/scheme_dg2_afc_p1_dg2_solution.png}
   \end{minipage}
-  \caption{Rotating bodies of Example~4 of~\cite{FGJN14} at $T=2\pi$. Left dG(1), right dG(2), top
-  SUPG, bottom AFC S2-MR.}
+  \caption{Rotating bodies from Example~4 of~\cite{FGJN14} at $T=2\pi$.
+  Left dG(1), right dG(2), top SUPG, bottom AFC S2-MR.}
   \label{fig:schemes}
 \end{figure}
 
@@ -1036,7 +1035,7 @@ $\eps=10^{-6}$ and one revolution, $T=2\pi$. For both time discretizations, AFC 
 oscillatory profile near the slotted cylinder and stays in $[0,1]$, while SUPG shows ripples and
 leaves this range by $8$--$10\,\%$ (\cref{fig:schemes}).}
 
-\subsection{Example 2: Hump with a layer of fixed width}\label{sec:hump}
+\subsection{Hump with a layer of fixed width}\label{sec:hump}
 Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
 \[
 u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
@@ -1049,14 +1048,14 @@ jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0=1$.}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{\chg{Example~2}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
+  \caption{\chg{Example~\ref{sec:hump}}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
   error against wall time (bottom).}
   \label{fig:spacestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-\caption{\chg{Example~2}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
+\caption{\chg{Example~\ref{sec:hump}}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
 solves include one Ritz solve per mesh change.}
 \label{tab:hump}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
@@ -1087,12 +1086,12 @@ diffusive terms. Hence $I^h_{\mathrm{eff}}\approx\sqrt{48}\approx6.93$ whenever 
 dominates the SUPG norm. \Cref{tab:effh} confirms this. For $h=1/16$ to $1/128$ and
 $\eps=10^{-20}$ to $10^{-2}$, the index lies between $6.82$ and $7.19$, while the error decreases by
 a factor of $12$. On the adaptive meshes of \cref{fig:spacestudy}, it stays between $6.87$ and
-$7.02$ in time. This differs from Example~1 (\cref{sec:afc}), where $f=0$, the residual nearly
-vanishes, and the index drops to $0.46$.}
+$7.02$ in time. This differs from the rotating bodies (\cref{sec:afc}), where $f=0$, the residual
+nearly vanishes, and the index drops to $0.46$.}
 
 \begin{table}[!htbp]
 \centering
-\caption{\chg{Example~2}. Effectivity of the spatial estimator on fixed meshes.}
+\caption{\chg{Example~\ref{sec:hump}}. Effectivity of the spatial estimator on fixed meshes.}
 \label{tab:effh}
 \small
 \begin{tabular}{lrrrr}
@@ -1117,7 +1116,7 @@ $I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
 % ===========================================================================
 \begingroup
 \renewcommand{\new}[1]{#1}
-\subsection{Example 3: Three-dimensional transport with an interior layer}\label{sec:3d}
+\subsection{Three-dimensional transport with an interior layer}\label{sec:3d}
 
 \chg{This example tests the damped Ritz start \eqref{eq:ritz} on regenerated unstructured meshes
 and compares the four time discretizations.}
@@ -1237,7 +1236,7 @@ smaller than in degrees of freedom.}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/adaptive_E2_dg2_slices_2.pdf}
-  \caption{\new{\chg{Example~3}, setting E2 with dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
+  \caption{\new{\chg{Example~\ref{sec:3d}}. Setting E2 with dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
   through the inlet and the outlet, from $0$ (blue) to $1$ (red), right the cut of the mesh with
   this plane.}}
   \label{fig:3d-mesh}
@@ -1253,7 +1252,7 @@ $u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.}
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{\chg{Example~3}. Start value after a mesh change. Median mismatch, steps, median step, median
+\caption{\new{\chg{Example~\ref{sec:3d}}. Start value after a mesh change. Median mismatch, steps, median step, median
 effectivity (first interval after a change, others), and mean errors \rev{\eqref{eq:3d-mean} with
 respect to $u^0$}.}}
 \label{tab:3d-transfer}
@@ -1274,7 +1273,7 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
-  \caption{\new{\chg{Example~3}. Start value after a mesh change. Step, mismatch (circles interpolation, squares
+  \caption{\new{\chg{Example~\ref{sec:3d}}. Start value after a mesh change. Step, mismatch (circles interpolation, squares
   \eqref{eq:ritz}), local time error against $\tau$, and effectivity (filled, first interval after a
   change).}}
   \label{fig:3d-transfer}
@@ -1300,7 +1299,7 @@ that before it.}
 
 \revb{\begin{table}[!htbp]
 \centering
-\caption{\chg{Example~3}. Decay of the remeshing transient with the mesh changed
+\caption{\chg{Example~\ref{sec:3d}}. Decay of the remeshing transient with the mesh changed
 after every $10$th step. Steps (rejected), number of mesh changes, and the median over the changes
 of the local time error divided by $\tau^3$ on the $k$-th accepted interval after a change.}
 \label{tab:3d-decay}
@@ -1337,7 +1336,7 @@ a factor of $2.5$ (minimum effectivity $0.39$).}
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{\chg{Example~3}. Four time discretizations in setting E2 with $\TOLT=10^{-4}$. Steps (rejected), median
+\caption{\new{\chg{Example~\ref{sec:3d}}. Four time discretizations in setting E2 with $\TOLT=10^{-4}$. Steps (rejected), median
 step, errors \rev{with respect to $u^0$ (mean errors as in \eqref{eq:3d-mean})}, median and minimum
 effectivity, and wall time including the check of every interval.}}
 \label{tab:3d-schemes-4}
