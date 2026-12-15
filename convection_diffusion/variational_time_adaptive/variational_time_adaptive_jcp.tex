@@ -1358,34 +1358,30 @@ cGP(3) & 23 (0) & 0.155 & 0.0112 & 0.0145 & 0.0248 & 0.47, 0.39 & 1611\\
 \endgroup
 \section{Summary and outlook}\label{sec:conclusions}
 
-We have studied a space--time adaptive algorithm for convection-dominated transport with cGP($k$)
-and dG($k$) in time and SUPG or AFC in space. The time step is controlled by a post-processed
-solution and the PC11 controller, and the mesh by the estimator in~\cite{JN13}. The space--time
-limiter gives a maximum principle at the time nodes for every time step, for the exact solution of
-the interval problem. The main findings are the following.
+We have studied space--time adaptivity for convection-dominated transport with cGP($k$) and dG($k$)
+in time and SUPG or AFC in space. The step is controlled by a post-processed solution and the PC11
+controller, and the mesh by the estimator of~\cite{JN13}. The space--time limiter gives a maximum
+principle at the time nodes for every step, for the exact interval solution. Our main findings are
+the following.
 \begin{itemize}
 \item The start-value term is needed for consistency. For SUPG with time-dependent convection, the
   mass part must follow the quadrature unless $\delta_K$ scales with $|\bb|$.
 \item The time indicators are asymptotically exact. For coarse tolerances they underestimate the
   local error, more for cGP than for dG.
-\item $\TOLT$ is a local control parameter. The error at the final time follows the predicted
-  exponents, and adaptive steps are about six times cheaper than uniform ones.
-\item In two dimensions, the damped Ritz start value removes the remeshing transient and makes the
-  adaptive runs an order of magnitude faster. In three dimensions, it reduces the steps of cGP(2) by
-  a factor of about three. With interpolation, the transient decays over several intervals for dG(2)
-  and is hardly damped for cGP(2).
-\item AFC keeps the solution in $[0,1]$. A tuned SUPG reaches the same $L^2$ accuracy at lower cost,
-  but for the tested values $\delta_0\in\{0.5,0.25,0.1\}$ its oscillations grow as $\delta_0$
-  decreases.
-\item In three dimensions, dG(2) is the cheapest of the four time discretizations, whose errors
-  agree within the model error.
+\item $\TOLT$ controls the local error. The final-time error follows the predicted exponents, and
+  adaptive steps are about six times cheaper than uniform ones.
+\item The damped Ritz start removes the remeshing transient. It makes the 2D runs an order of
+  magnitude faster and reduces the cGP(2) steps in 3D by a factor of about three.
+\item AFC keeps the solution in $[0,1]$. A tuned SUPG reaches the same $L^2$ error at lower cost, but
+  its oscillations grow as $\delta_0$ decreases.
+\item In 3D, dG(2) is the cheapest of the four time discretizations.
 \end{itemize}
 
-The spatial adaptivity is supported by the computations only. The time-dependent use of the
-estimator is heuristic, and for AFC it serves only as a marking indicator. In future work, we plan to
-improve the nonlinear solver for AFC with higher-order time discretizations, to extend residual
-estimators for algebraic stabilizations~\cite{Jha21} to time-dependent problems, and to estimate the
-final-time error by duality~\cite{BBBK,BBBK2002,BBBK2407,LV07,AMN11}.
+The spatial adaptivity is supported by the computations only, and for AFC the estimator serves only
+as a marking indicator. In future work, we plan to improve the nonlinear AFC solver for higher-order
+time discretizations, to extend residual estimators for algebraic stabilizations~\cite{Jha21} to
+time-dependent problems, and to estimate the final-time error by
+duality~\cite{BBBK,BBBK2002,BBBK2407,LV07,AMN11}.
 
 %\draftnote{Missing before submission. (1) Literature check of the contributions. (2) The equal-cost
 %comparison with cGP(2), with repeated runs and with different $\TOLT$. (3) AFC in
