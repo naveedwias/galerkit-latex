@@ -38,7 +38,14 @@ scripts read the table, `run.log` and the vtk files named in the Makefile) and r
 
 Split between the repositories: the running side (ParMooN program, example code, input files, mesh
 generator, run and Condor scripts) is in ParMooN-2026; the plotting scripts are only here.
-To redo a run: ParMooN-2026 `data/input_files/tnse2d_adaptive_spg_two_inlets.dat` (the changes per
-run are listed above and recorded in `runs/<name>/ti.dat`), initial mesh
-`data/mesh/two_inlets/two_inlets.{PRM,mesh}` from `scripts/make_two_inlets_mesh.py`; then copy the
-table, `run.log` and the vtk files into `runs/<name>/`.
+To redo the runs (from the ParMooN build folder, with galerkit-latex cloned next to ParMooN-2026):
+
+```bash
+condor_submit ../ParMooN-2026/scripts/condor/two_inlets.sub
+bash ../ParMooN-2026/scripts/condor/collect_two_inlets.sh
+```
+
+The collect script copies the table, the summary lines of `run.log`, `ti.dat`, the vtk files of the
+figures and `meta.txt` into `runs/<name>/`. `meta.txt` records the ParMooN commit the program was
+built from, the md5 sums of program and input file, host, Condor job id and wall time. The four runs
+now in `runs/` predate this and have no `meta.txt`.
