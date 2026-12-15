@@ -1,7 +1,7 @@
 Highlights
 
-- Space-time adaptivity with cGP(k)/dG(k) in time and SUPG or AFC in space.
-- Space-time flux limiting gives a maximum principle at the time nodes for any step.
-- A damped Ritz start value removes the transient caused by mesh changes.
-- Post-processing time indicators are asymptotically exact on rotating bodies.
-- Tuned SUPG is cheaper at equal L2 error, but only AFC keeps the bounds.
+- Space-time adaptivity with cGP/dG in time and SUPG or AFC in space.
+- Space-time flux limiting gives bounds for every time step.
+- A damped Ritz start value removes the remeshing transient.
+- The time indicators are asymptotically exact.
+- Tuned SUPG is cheaper, but only AFC keeps the solution bounded.
