@@ -10,8 +10,7 @@ with the plotting scripts and the run data, so that figures and LaTeX can be upd
 | `fig/` | figures of the report (PDF) and `numbers.tex` (all numbers quoted in the text, as `\n...` macros) |
 | `flow_standard.png`, `inletB_from_start_flow*.png` | flow pictures (speed with mesh, vorticity) |
 | `notes.md` | the same material as running notes (ParMooN `documentation/TWO_INLETS_EXAMPLE.md`); its figures `coarsening_rule.png`, `remesh_limit.png`, `inletB_from_start_qoi.png` are not regenerated |
-| `scripts/` | `two_inlets_report_figures.py` (fig/*.pdf except meshes, `numbers.tex`), `two_inlets_mesh_figures.py` (meshes), `two_inlets_flow_figures.py` (flow pictures), `make_two_inlets_mesh.py` (initial mesh) |
-| `input/` | input file and initial mesh as in ParMooN-2026 |
+| `scripts/` | `two_inlets_report_figures.py` (fig/*.pdf except meshes, `numbers.tex`), `two_inlets_mesh_figures.py` (meshes), `two_inlets_flow_figures.py` (flow pictures) |
 | `runs/` | the four runs of the report (below) |
 
 Runs (`runs/<name>/`: `tnse2d_adaptive_spg_two_inlets_table.txt`, one line per time step; `ti.dat`,
@@ -37,5 +36,9 @@ make pdf       # pdflatex twice
 Needs python3 with numpy and matplotlib, and pdflatex. New runs: replace the folders in `runs/` (the
 scripts read the table, `run.log` and the vtk files named in the Makefile) and run `make`.
 
-When a script changes in ParMooN-2026, copy it here again (or the other way round); the copies are
-not linked.
+Split between the repositories: the running side (ParMooN program, example code, input files, mesh
+generator, run and Condor scripts) is in ParMooN-2026; the plotting scripts are only here.
+To redo a run: ParMooN-2026 `data/input_files/tnse2d_adaptive_spg_two_inlets.dat` (the changes per
+run are listed above and recorded in `runs/<name>/ti.dat`), initial mesh
+`data/mesh/two_inlets/two_inlets.{PRM,mesh}` from `scripts/make_two_inlets_mesh.py`; then copy the
+table, `run.log` and the vtk files into `runs/<name>/`.

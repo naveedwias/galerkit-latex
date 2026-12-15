@@ -26,5 +26,6 @@ default destinations are the folders above):
 - anisotropic meshes: `examples/convection_diffusion/2d/anisotropic_afc/make_report.py` (branch `feature/anisotropic-afc`)
 
 The two ParMooN documents in `navier_stokes/adaptive_supg_nse/` and `navier_stokes/two_inlets/` carry their own
-plotting scripts (`scripts/`) and run data (`runs/`), copied from ParMooN-2026, so that their figures are
-regenerated in place (`make figures`).
+plotting scripts (`scripts/`, kept only here) and run data (`runs/`, copied from ParMooN-2026 runs), so that
+their figures are regenerated in place (`make figures`). The running side (program, input files, mesh
+generator, run and Condor scripts) stays in ParMooN-2026.

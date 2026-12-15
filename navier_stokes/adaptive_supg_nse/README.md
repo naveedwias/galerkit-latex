@@ -10,7 +10,7 @@ the plotting script and the run data it reads, so that figures and LaTeX can be 
 | `adaptive_supg_nse_corrected_v6.tex` / `.pdf` | draft v6 |
 | `section2.tex`, `section3.tex` | section sources of the combined version (not `\input` by the main file) |
 | `figures/` | Figures 1–11 (`\graphicspath{{figures/}}`); Example 3: `ex3_*.pdf`, `ex3_flow_standard.png`, `ex3_numbers.tex` (numbers as macros, generated in `../two_inlets`) |
-| `scripts/layer_switch_paper_figures.py` | draws Figures 1–11 from the run stores (copy of `ParMooN-2026/scripts/`) |
+| `scripts/layer_switch_paper_figures.py` | draws Figures 1–11 from the run stores (kept only here) |
 | `runs/` | merged run stores `*_runs.jsonl` of the layer-switch examples 36/37 (Example 1, `tnse_layer_switch_x0y0`; Example 2, `tnse_layer_switch_x1y0`) and the mesh files of the four element pairs |
 
 ## Update
@@ -40,5 +40,7 @@ merged with `collect_layer_switch.sh`) and copy `pairs_nu1e-2/`, `pairs_nu1e-3/`
 Regenerating from `runs/` reproduces Figures 1–5, 8 and 8b pixel for pixel, except
 for legend wording in Figures 9, 10b and 11 (the script was edited after those PNG files were made).
 
-When the script changes in ParMooN-2026, copy it here again (or the other way round); the two copies
-are not linked.
+Split between the repositories: the running side (ParMooN program, example code, input files, mesh
+generator, run and Condor scripts) is in ParMooN-2026; the plotting scripts are only here.
+`ParMooN-2026/scripts/condor/collect_layer_switch.sh` (part `figures`) calls the script here, found via
+`GALERKIT_DIR` (default `../galerkit-latex`).
