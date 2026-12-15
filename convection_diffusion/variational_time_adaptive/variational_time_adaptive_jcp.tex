@@ -925,81 +925,7 @@ to $6.5$, and cGP(3) is the cheapest scheme. Thus $\TOLT$ is a local control par
 bound the error at $T$, which requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error
 estimation~\cite{LV07}.}
 
-\subsection{Example 2: Hump with a layer of fixed width}\label{sec:hump}
-Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
-\[
-u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
-\] with
-$\mathbf x_0=(0.5,0.5)$, $r_0=0.25$ and $d=200$. \chg{The right-hand side $f$ is computed from $u$ with
-$\eps=10^{-20}$. We fix the layer width on purpose, since $d=2\eps^{-1/2}$ would make the layer a
-jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0=1$.}
-
-\paragraph{Spatial adaptivity and the remeshing transient}
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{\chg{Example~2}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
-  error against wall time (bottom).}
-  \label{fig:spacestudy}
-\end{figure}
-
-\begin{table}[!htbp]
-\centering
-\caption{\chg{Example~2}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
-solves include one Ritz solve per mesh change.}
-\label{tab:hump}
-\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
-\toprule
-Run & nodes at $T$ & steps (rej.) & solves & SUPG err. & $L^2$ err. & wall\\
-\midrule
-uniform $h=1/128$ & 16641 & 25 (1) & 26 & 0.0622 & $1.1\cdot10^{-3}$ & 97 s\\
-uniform $h=1/256$ & 66049 & 25 (0) & 25 & 0.0219 & $2.2\cdot10^{-4}$ & 460 s\\
-adaptive, $\TOL_1=2.5\cdot10^{-3}$, interpolation, every step & 8999 & 241 (29) & 270 & 0.0199 & $3.9\cdot10^{-4}$ & 486 s\\
-adaptive, $\TOL_1=2.5\cdot10^{-3}$, interpolation, every 20th step & 10285 & 148 (17) & 165 & 0.0198 & $3.3\cdot10^{-4}$ & 211 s\\
-adaptive, $\TOL_1=2.5\cdot10^{-3}$, damped Ritz, every step & 8376 & 29 (0) & 29 + 29 & 0.0207 & $3.9\cdot10^{-4}$ & 32 s\\
-adaptive, $\TOL_1=1.25\cdot10^{-3}$, damped Ritz, every step & 14285 & 29 (0) & 29 + 29 & 0.0131 & $2.3\cdot10^{-4}$ & 48 s\\
-\bottomrule
-\end{tabular}}
-\end{table}
-\chg{For $P_1$, SUPG converges with order $1.5$ in the SUPG norm. The adaptive meshes keep this rate
-with $6$ to $8$ times fewer nodes (\cref{fig:spacestudy}). With interpolation after remeshing, a
-transient raises the number of steps from $25$ to more than $200$. It is caused neither by coarsening
-nor by the transfer error, and remeshing less often does not remove it. The damped Ritz start
-removes the transient. The adaptive runs then take about $30$ steps and are $7$ to $15$ times faster
-than with interpolation at the same $\TOL_1$ (\cref{tab:hump}).}
-
-\paragraph{Effectivity of the spatial estimator}
-\chg{We evaluate $\eta$ on fixed uniform meshes and vary $\eps$ with the layer width fixed, so that
-$u$ does not change. In the convection-dominated regime, $w_K=48\,\delta_K$ in \eqref{eq:etaweights}.
-Since $f$ is computed from $u$, we have $R_K=\bb\cdot\nabla(u-u_h)+c\,(u-u_h)+(u_t-d_h)$ up to the
-diffusive terms. Hence $I^h_{\mathrm{eff}}\approx\sqrt{48}\approx6.93$ whenever the streamline part
-dominates the SUPG norm. \Cref{tab:effh} confirms this. For $h=1/16$ to $1/128$ and
-$\eps=10^{-20}$ to $10^{-2}$, the index lies between $6.82$ and $7.19$, while the error decreases by
-a factor of $12$. On the adaptive meshes of \cref{fig:spacestudy}, it stays between $6.87$ and
-$7.02$ in time.}
-
-\begin{table}[!htbp]
-\centering
-\caption{\chg{Example~2}. Effectivity of the spatial estimator on fixed meshes.}
-\label{tab:effh}
-\small
-\begin{tabular}{lrrrr}
-\toprule
- & $h=1/16$ & $h=1/32$ & $h=1/64$ & $h=1/128$\\
-\midrule
-$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$, $\eps=10^{-20}$ & 0.781 & 0.402 & 0.171 & 0.0622\\
-\midrule
-$I^h_{\mathrm{eff}}$, $\eps=10^{-20}$ & 6.92 & 6.92 & 6.92 & 6.93\\
-$I^h_{\mathrm{eff}}$, $\eps=10^{-6}$  & 6.92 & 6.92 & 6.92 & 6.93\\
-$I^h_{\mathrm{eff}}$, $\eps=10^{-4}$  & 6.91 & 6.92 & 6.91 & 6.90\\
-$I^h_{\mathrm{eff}}$, $\eps=10^{-3}$  & 6.90 & 6.88 & 6.85 & 6.82\\
-$I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}
+\subsection{SUPG and AFC for Example 1}\label{sec:supgafc}
 \paragraph{SUPG and AFC on an identical mesh}\label{sec:samemesh}
 \chg{We first compare the stabilizations without spatial adaptivity, on the uniform mesh $h=1/128$
 (16641 unknowns) with $\TOLT=10^{-3}$. AFC uses S2-MR, with the operator assembled once and scaled
@@ -1060,7 +986,7 @@ AFC, dG(1) is more efficient than dG(2), since the nonlinear solver dominates th
 $\delta_0=0.1$, SUPG reaches the best AFC error in a quarter of the wall time, but with larger
 oscillations. Thus a tuned SUPG is cheaper, while only AFC preserves the bounds.}
 
-\chg{Here the spatial estimator behaves differently than in Example~2. Since $f=0$ and $d_h$
+\chg{For these runs, the spatial estimator does not control the error. Since $f=0$ and $d_h$
 solves the same discrete equation as $u_h$, the residual $R_K=-d_h-\bb\cdot\nabla u_h$ nearly
 vanishes. Thus $\eta$ measures the error of the steady problem with right-hand side $-d_h$, not the
 error to $u$. On level 8, the median effectivity index drops from $0.98$ to $0.46$ as $\TOL_1$
@@ -1109,6 +1035,82 @@ AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot
 $\eps=10^{-6}$ and one revolution, $T=2\pi$. For both time discretizations, AFC gives a less
 oscillatory profile near the slotted cylinder and stays in $[0,1]$, while SUPG shows ripples and
 leaves this range by $8$--$10\,\%$ (\cref{fig:schemes}).}
+
+\subsection{Example 2: Hump with a layer of fixed width}\label{sec:hump}
+Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
+\[
+u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
+\] with
+$\mathbf x_0=(0.5,0.5)$, $r_0=0.25$ and $d=200$. \chg{The right-hand side $f$ is computed from $u$ with
+$\eps=10^{-20}$. We fix the layer width on purpose, since $d=2\eps^{-1/2}$ would make the layer a
+jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0=1$.}
+
+\paragraph{Spatial adaptivity and the remeshing transient}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/space_study.png}
+  \caption{\chg{Example~2}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
+  error against wall time (bottom).}
+  \label{fig:spacestudy}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{\chg{Example~2}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
+solves include one Ritz solve per mesh change.}
+\label{tab:hump}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Run & nodes at $T$ & steps (rej.) & solves & SUPG err. & $L^2$ err. & wall\\
+\midrule
+uniform $h=1/128$ & 16641 & 25 (1) & 26 & 0.0622 & $1.1\cdot10^{-3}$ & 97 s\\
+uniform $h=1/256$ & 66049 & 25 (0) & 25 & 0.0219 & $2.2\cdot10^{-4}$ & 460 s\\
+adaptive, $\TOL_1=2.5\cdot10^{-3}$, interpolation, every step & 8999 & 241 (29) & 270 & 0.0199 & $3.9\cdot10^{-4}$ & 486 s\\
+adaptive, $\TOL_1=2.5\cdot10^{-3}$, interpolation, every 20th step & 10285 & 148 (17) & 165 & 0.0198 & $3.3\cdot10^{-4}$ & 211 s\\
+adaptive, $\TOL_1=2.5\cdot10^{-3}$, damped Ritz, every step & 8376 & 29 (0) & 29 + 29 & 0.0207 & $3.9\cdot10^{-4}$ & 32 s\\
+adaptive, $\TOL_1=1.25\cdot10^{-3}$, damped Ritz, every step & 14285 & 29 (0) & 29 + 29 & 0.0131 & $2.3\cdot10^{-4}$ & 48 s\\
+\bottomrule
+\end{tabular}}
+\end{table}
+\chg{For $P_1$, SUPG converges with order $1.5$ in the SUPG norm. The adaptive meshes keep this rate
+with $6$ to $8$ times fewer nodes (\cref{fig:spacestudy}). With interpolation after remeshing, a
+transient raises the number of steps from $25$ to more than $200$. It is caused neither by coarsening
+nor by the transfer error, and remeshing less often does not remove it. The damped Ritz start
+removes the transient. The adaptive runs then take about $30$ steps and are $7$ to $15$ times faster
+than with interpolation at the same $\TOL_1$ (\cref{tab:hump}).}
+
+\paragraph{Effectivity of the spatial estimator}
+\chg{We evaluate $\eta$ on fixed uniform meshes and vary $\eps$ with the layer width fixed, so that
+$u$ does not change. In the convection-dominated regime, $w_K=48\,\delta_K$ in \eqref{eq:etaweights}.
+Since $f$ is computed from $u$, we have $R_K=\bb\cdot\nabla(u-u_h)+c\,(u-u_h)+(u_t-d_h)$ up to the
+diffusive terms. Hence $I^h_{\mathrm{eff}}\approx\sqrt{48}\approx6.93$ whenever the streamline part
+dominates the SUPG norm. \Cref{tab:effh} confirms this. For $h=1/16$ to $1/128$ and
+$\eps=10^{-20}$ to $10^{-2}$, the index lies between $6.82$ and $7.19$, while the error decreases by
+a factor of $12$. On the adaptive meshes of \cref{fig:spacestudy}, it stays between $6.87$ and
+$7.02$ in time. This differs from Example~1 (\cref{sec:afc}), where $f=0$, the residual nearly
+vanishes, and the index drops to $0.46$.}
+
+\begin{table}[!htbp]
+\centering
+\caption{\chg{Example~2}. Effectivity of the spatial estimator on fixed meshes.}
+\label{tab:effh}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & $h=1/16$ & $h=1/32$ & $h=1/64$ & $h=1/128$\\
+\midrule
+$\|u(T)-u_h(T)\|_{\mathrm{SUPG}}$, $\eps=10^{-20}$ & 0.781 & 0.402 & 0.171 & 0.0622\\
+\midrule
+$I^h_{\mathrm{eff}}$, $\eps=10^{-20}$ & 6.92 & 6.92 & 6.92 & 6.93\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-6}$  & 6.92 & 6.92 & 6.92 & 6.93\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-4}$  & 6.91 & 6.92 & 6.91 & 6.90\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-3}$  & 6.90 & 6.88 & 6.85 & 6.82\\
+$I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
 % AFC also gives a $12$--$15\,\%$ lower $L^2$ error with roughly one third fewer
 % cells. The dG(1) and dG(2) results differ by at most $2\,\%$, indicating a small time-discretization
 % error.
