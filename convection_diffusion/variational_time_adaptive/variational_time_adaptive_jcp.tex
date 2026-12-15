@@ -30,6 +30,7 @@
 \newcommand{\rev}[1]{#1}% third revision (no colour)
 \newcommand{\revb}[1]{#1}% fourth revision (no colour)
 \newcommand{\ext}[1]{{\color{blue}#1}}% extension of the introduction, blue
+\newcommand{\chg}[1]{{\color{red}#1}}% rephrased numerical results, red
 \newcommand{\bb}{\mathbf b}
 \newcommand{\TOL}{\mathrm{TOL}}
 \newcommand{\TOLT}{\mathrm{TOL}_t}
@@ -739,59 +740,50 @@ diverged.
 % ===========================================================================
 \section{Numerical results}\label{sec:numerics}
 
-This section validates the adaptive algorithm and compares the two spatial discretizations. All
-computations were performed with ParMooN~\cite{ParMooN} on one core, unless stated otherwise.
-%, with $\eps=10^{-20}$ \new{in two dimensions}. 
-%\new{The maximal refinement level is 7 unless stated otherwise.} 
-Wall times were measured on a shared workstation and are comparable only within a table.
+\chg{All computations use ParMooN~\cite{ParMooN} on one core, unless stated otherwise. Wall times
+were measured on a shared workstation and are comparable only within one table.}
 
 \subsection{Error measures and indicators}\label{sec:measures}
-The error at the final time is
+\chg{We measure the error at the final time by}
 \[
   L^2(T)=\|u(T)-u_h(T)\|_{L^2(\Omega)},
 \]
-with the exact solution, or with a reference solution where stated. 
+\chg{with the exact or, where stated, a reference solution.} 
 %At $t=0$ the error is the interpolation error of the discontinuous initial condition. It behaves like $h^{1/2}$ and is $0.046$ for the finest cells of level 7 and $0.029$ for level 8.\status{checked} 
-On the hump example we also use the SUPG norm
+\chg{For Example~2 we also use the SUPG norm}
 \[
   \|e\|_{\mathrm{SUPG}}=\Bigl(\eps|e|_1^2+\sum_K\delta_K\|\bb\cdot\nabla e\|_K^2+c\|e\|^2\Bigr)^{1/2}.
 \]
-\rev{In three dimensions we use the discrete diagnostic $D_h$ of \cref{sec:3d-problem} instead.}
-On a time interval, the error and the error of the post-processed solution are measured in the same norm as
-$r_n$,
+\chg{and for Example~3 the diagnostic $D_h$ of \cref{sec:3d-problem}. On $I_n$, we measure the errors of
+$u_h$ and $\Pi u_h$ in the norm of $r_n$,}
 \[
   e_n=\Bigl(\frac1\tau\int_{I_n}\|u_{\mathrm{ref}}-u_h\|^2_{L^2(\Omega)}\dd t\Bigr)^{1/2},\qquad
-  e_n^\Pi=\Bigl(\frac1\tau\int_{I_n}\|u_{\mathrm{ref}}-\Pi u_h\|^2_{L^2(\Omega)}\dd t\Bigr)^{1/2}.
+  e_n^\Pi=\Bigl(\frac1\tau\int_{I_n}\|u_{\mathrm{ref}}-\Pi u_h\|^2_{L^2(\Omega)}\dd t\Bigr)^{1/2},
 \]
-Here $u_{\mathrm{ref}}$ is a cGP(3) solution with 20 substeps from the same $U^0$ on the same mesh, so
-that only the time error is measured. The integrals are evaluated with the $(k+2)$-point Gauss rule.
-%here 
-The effectivity index of the time indicator is
+\chg{where $u_{\mathrm{ref}}$ is the cGP(3) solution with 20 substeps from the same $U^0$ on the same
+mesh, so that only the time error is measured. The integrals use the $(k+2)$-point Gauss rule. The
+effectivity index of the time indicator is}
 \begin{equation}\label{eq:eff}
   I_{\mathrm{eff},n}=\frac{r_n}{e_n}.
 \end{equation}
-\new{Since $u_h-\Pi u_h=(u_h-u_{\mathrm{ref}})+(u_{\mathrm{ref}}-\Pi u_h)$, the reverse triangle
-inequality gives $|I_{\mathrm{eff},n}-1|\le e^\Pi_n/e_n$, so the indicator is asymptotically exact
-if $e^\Pi_n/e_n\to0$.
-%\status{proved}
-}
-\new{The effectivity index of the spatial estimator is
+\chg{Since $u_h-\Pi u_h=(u_h-u_{\mathrm{ref}})+(u_{\mathrm{ref}}-\Pi u_h)$, the reverse triangle
+inequality gives $|I_{\mathrm{eff},n}-1|\le e^\Pi_n/e_n$. The indicator is therefore asymptotically
+exact if $e^\Pi_n/e_n\to0$. For the spatial estimator \eqref{eq:etaK} we use}
 \begin{equation}\label{eq:effh}
   I_{\mathrm{eff}}^h=\frac{\eta}{\|u-u_h\|_{\mathrm{SUPG}}},
 \end{equation}
-where $\eta$ is the estimator of \eqref{eq:etaK} and the error is taken at the same time.}
+\chg{with both quantities at the same time.}
 
 
 
 
 \subsection{Example 1: Rotating bodies with variable speed}\label{sec:examples}
 % \paragraph{ (Example~1 of~\cite{AJ15}).}
-We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$, with diffusion
-$\eps=10^{-20}$, reaction coefficient $c=0$, source $f=0$, and homogeneous Dirichlet data
-$g=0$. Let $\mathbf x_C=(0.5,0.75)$, $\mathbf x_H=(0.25,0.5)$, and
-$\mathbf x_K=(0.5,0.25)$ denote the centers of the slotted cylinder, hump, and cone, respectively.
-For $j\in\{C,H,K\}$, define $r_j(\mathbf x)=|\mathbf x-\mathbf x_j|/r_0$ with $r_0=0.15$.
-The initial profile is $u_0=u_C+u_H+u_K$, where
+\chg{We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$ with $\eps=10^{-20}$,
+$c=0$, $f=0$ and homogeneous Dirichlet data. The slotted cylinder, the hump and the cone have the
+centres $\mathbf x_C=(0.5,0.75)$, $\mathbf x_H=(0.25,0.5)$ and $\mathbf x_K=(0.5,0.25)$. With
+$r_j(\mathbf x)=|\mathbf x-\mathbf x_j|/r_0$ and $r_0=0.15$, the initial profile is
+$u_0=u_C+u_H+u_K$, where}
 \begin{align*}
 u_C(\mathbf x)&=
 \begin{cases}
@@ -805,34 +797,29 @@ u_K(\mathbf x)&=
 0, & \text{otherwise}.
 \end{cases}
 \end{align*}
-Thus the three bodies are disjoint, and the hump profile vanishes outside its disk. The convection
-field is
+\chg{The bodies are disjoint. The convection field}
 \[
  \bb(t,\mathbf x)=s(t)(0.5-y,\,x-0.5),\qquad
  s(t)=\frac{1}{1+0.98\sin(4t)}\in\left[\frac1{1.98},50\right],
 \]
-which induces rotation about $\mathbf x_c=(0.5,0.5)$ with time-dependent angular speed $s(t)$.
-Writing $\Theta(t)=\int_0^t s(\xi)\,\mathrm d\xi$ and letting $R(\theta)$ be the planar rotation
-matrix, the exact solution in the convection limit is
+\chg{rotates the bodies about $\mathbf x_c=(0.5,0.5)$ with the angular speed $s(t)$. With
+$\Theta(t)=\int_0^ts(\xi)\dd\xi$ and the rotation matrix $R(\theta)$, the exact solution in the
+convection limit is}
 \[
  u(t,\mathbf x)=u_0\bigl(\mathbf x_c+R(-\Theta(t))(\mathbf x-\mathbf x_c)\bigr).
 \]
-Following~\cite{AJ15}, we set $T=6.164546203$, the endpoint reported for five revolutions. For the
-stated speed $s(t)$, this gives $\Theta(T)\approx10\pi$.
-%\status{checked}
- The speed attains four maxima in $(0,T)$ at
-$t=3\pi/8+m\pi/2$, $m=0,\ldots,3$. Most of the angular displacement accumulates near these times.
-We use $\mu_0=0$ for the rotating bodies.
+\chg{As in~\cite{AJ15}, $T=6.164546203$, so that $\Theta(T)\approx10\pi$, that is, five
+revolutions. The speed has four maxima, at $t=3\pi/8+m\pi/2$, $m=0,\ldots,3$, and most of the
+rotation happens near them. We use $\mu_0=0$.}
 
 \paragraph{Time-dependent SUPG mass matrix}
-The quadrature form and the column form of the SUPG mass part (\cref{sec:slab}) differ when $C(t)$
-changes with the speed. We compare them on this example with $P_1$, $h=1/32$, $\delta_K=0.25h_K$,
-cGP(2) and $T=1.6$, against cGP(3) with $3200$ steps on the same mesh. With the column form, the time
-error at $T$ stalls at $1.2\cdot10^{-3}$. With the quadrature form, it decreases to $1.0\cdot10^{-5}$
-with $1600$ steps, with an order approaching the nodal order $4$ of cGP(2) ($2.8$, $3.75$ and $3.9$
-between $200$, $400$, $800$ and $1600$ steps). For $\delta_K=\delta_0h_K/|\bb|_K$, used in all other
-computations, $C(t)$ depends only on the direction of $\bb$, which does not change with the speed.
-The two forms then coincide.
+\chg{The quadrature and the column form of the SUPG mass part (\cref{sec:slab}) differ when $C(t)$
+changes with the speed. We compare them with $P_1$, $h=1/32$, $\delta_K=0.25h_K$, cGP(2) and
+$T=1.6$, against cGP(3) with $3200$ steps on the same mesh. With the column form, the time error at
+$T$ stalls at $1.2\cdot10^{-3}$. With the quadrature form, it reaches $1.0\cdot10^{-5}$ with $1600$
+steps, with the orders $2.8$, $3.75$ and $3.9$ between $200$, $400$, $800$ and $1600$ steps, which
+approach the nodal order $4$ of cGP(2). For $\delta_K=\delta_0h_K/|\bb|_K$, used in all other
+computations, $C(t)$ depends only on the direction of $\bb$, and the two forms coincide.}
 %\status{proved, checked}
 
 
@@ -843,30 +830,24 @@ fixed error $e$ is
   \delta_K\|\bb\cdot\nabla e\|_K^2=\delta_0h_K|\bb|\,\|\hat{\bb}\cdot\nabla e\|_K^2,\qquad
   \hat\bb=\bb/|\bb| .
 \]
-It therefore grows like $|\bb|^{1/2}$, while the semi-discrete problem written in the rotation angle
-$\Theta(t)$ does not depend on the speed.
-%\status{proved}
- Fixed tolerances thus refine the
-mesh whenever the speed rises. We use
+\chg{It grows like $|\bb|^{1/2}$, while the semi-discrete problem in the rotation angle $\Theta(t)$
+does not depend on the speed. Fixed tolerances would therefore refine the mesh whenever the speed
+rises. We use}
 \begin{equation}\label{eq:speedtol}
   \TOL_{1,2}(t)=\TOL_{1,2}\Bigl(\frac{\max|\bb(t)|}{\max|\bb(t_0)|}\Bigr)^{p},\qquad p=\tfrac12 .
 \end{equation}
-\new{With $p=\frac12$ the mesh stays nearly flat when the speed changes. In our tests the saving in work
-was small, so we use \eqref{eq:speedtol} only to keep the mesh from following the speed.
-%\status{checked}
-}
+\chg{With $p=\frac12$ the mesh hardly changes with the speed. The saving in work was small, so
+\eqref{eq:speedtol} serves only to keep the mesh from following the speed.}
 
 \paragraph{Effectivity of the time indicator}
-We report the effectivity index \eqref{eq:eff} with the reference solution discussed in \cref{sec:measures}.
-We use $P_1$ on triangles with $h=1/64$ (4225 degrees of freedom), SUPG with $\delta_0=0.5$ and a
-fixed mesh. We first check one time interval after a lead-in of fixed steps. The interval
-$(1.16,1.16+\tau]$ lies at the first maximum of the speed, where $s\approx45$, and the lead-in starts
-at $t=1.14$. The interval $(0.5,0.5+\tau]$ lies in a slow phase, where $s\approx0.5$, and the lead-in
-starts at $t=0.3$.
+\chg{We use $P_1$-SUPG with $\delta_0=0.5$ on a fixed mesh with $h=1/64$ (4225 degrees of freedom).
+We first check single intervals after a lead-in of fixed steps, namely $(1.16,1.16+\tau]$ at the
+first maximum of the speed ($s\approx45$, lead-in from $t=1.14$) and $(0.5,0.5+\tau]$ in a slow
+phase ($s\approx0.5$, lead-in from $t=0.3$).}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.9\linewidth]{figures/effectivity_sweep.png}
-  \caption{Example~\ref{sec:examples}. SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
+  \caption{\chg{Example~1}. SUPG with $P_1$, $h=1/64$, fixed mesh, one time interval
   against $\tau$. Top, error $e_n$ and indicator $r_n$. Middle, effectivity index. Bottom, the ratio
   $e_n^\Pi/e_n$ of the bound $|I_{\mathrm{eff},n}-1|\le e_n^\Pi/e_n$ and the deviation
   $|I_{\mathrm{eff},n}-1|$. Left, at the first maximum of the speed. Right, in a slow phase.}
@@ -877,41 +858,42 @@ starts at $t=0.3$.
 % The split panels in \cref{fig:eff-split} show the same data as the original \cref{fig:eff} for
 % comparison.
 
-\Cref{fig:eff} shows that the effectivity index approaches one as $\tau$ decreases, both near the speed maximum and in a slow phase. For large steps, the indicator underestimates the error by at most $25\,\%$. The bound
-$|I_{\mathrm{eff},n}-1|\le e^\Pi_n/e_n$ holds on every checked interval. It is not sharp, since the
-deviation decreases one order faster.
+\chg{In both phases the effectivity index tends to one as $\tau$ decreases (\cref{fig:eff}). For large
+steps the indicator underestimates the error by at most $25\,\%$. The bound
+$|I_{\mathrm{eff},n}-1|\le e^\Pi_n/e_n$ holds on every interval but is not sharp, since the
+deviation decreases one order faster.}
 %\status{checked}
 
 
-We also study the indicator over complete adaptive runs on $[0,T]$ for three values of $\TOLT$, see \cref{fig:effull}.
+\chg{Over complete adaptive runs on $[0,T]$, the effectivity index also tends to one as $\TOLT$
+decreases (\cref{fig:effull}).}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/effectivity_full.png}
-  \caption{Example~\ref{sec:examples}. Effectivity $r_n/e_n$ on adaptive runs over $[0,T]$, $P_1$-SUPG,
+  \caption{\chg{Example~1}. Effectivity $r_n/e_n$ on adaptive runs over $[0,T]$, $P_1$-SUPG,
   $h=1/64$, for $\TOLT\in\{10^{-2},10^{-3},10^{-4}\}$. The dotted line is the speed $s(t)$ on a logarithmic
   scale.}
   \label{fig:effull}
 \end{figure}
-Over full adaptive runs, the effectivity index also approaches one as $\TOLT$ decreases. The
-indicator underestimates the local error, most near the maxima of the speed. For $\TOLT\le10^{-3}$
-the underestimation stays below $40\,\%$. Thus $\TOLT$ controls the local error up to this factor.%\status{checked}
+\chg{The indicator underestimates the local error most near the maxima of the speed, by less than
+$40\,\%$ for $\TOLT\le10^{-3}$. Thus $\TOLT$ controls the local error up to this factor.}%\status{checked}
 
-\paragraph{Time error at the final time} We use $P_1$-SUPG with $h=1/32$ on a fixed mesh and set $T=1.6$. The reference solution is computed using cGP(3) with 6400 uniform steps on the same mesh. The difference from the solution with 3200 steps is $5\cdot10^{-11}$. We compare uniform and
-% steps, where $\tau=T/n$ and $n=25$ to $1600$, with 
-adaptive steps for $\TOLT=10^{-2}$ to $10^{-6}$. No step was rejected. As a measure of work we count
-the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ per step for cGP($k$).
+\paragraph{Time error at the final time} \chg{We use $P_1$-SUPG on a fixed mesh with $h=1/32$ and $T=1.6$. The reference is cGP(3) with
+$6400$ uniform steps, which differs from $3200$ steps by $5\cdot10^{-11}$. We compare uniform steps
+with adaptive steps for $\TOLT=10^{-2}$ to $10^{-6}$, where no step was rejected. As the work we count
+the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ for cGP($k$).}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/time_study.png}
-  \caption{Example~\ref{sec:examples}. $P_1$-SUPG with $h=1/32$. Error at $T=1.6$ against the temporal degrees of
+  \caption{\chg{Example~1}. $P_1$-SUPG with $h=1/32$. Error at $T=1.6$ against the temporal degrees of
   freedom for adaptive and uniform steps (left) and against $\TOLT$ with the predicted slope (right).}
   \label{fig:timestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-  \caption{Example~\ref{sec:examples}. Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
+  \caption{\chg{Example~1}. Time error at $T=1.6$. Orders of uniform steps, steps and temporal degrees of freedom at
 the error $10^{-6}$, and the exponents $a$, $p$ fitted for $\TOLT\in[10^{-6},10^{-4}]$, with the
 predictions in parentheses. $^\ast$ marks extrapolated counts.}
 \label{tab:timestudy}
@@ -926,46 +908,44 @@ cGP(3) & 5.97 & 99 / 604            & 300  & 1.47 (1.50) & 4.68 (4)\\
 \bottomrule
 \end{tabular}}
 \end{table}
-The error at $T$ is not proportional to $\TOLT$. The controller keeps $r_n\approx\TOLT$, and $r_n$ is
-of order $k+1$, so $N\sim\TOLT^{-1/(k+1)}$ and an error of nodal order $q$ behaves like
+\chg{The error at $T$ is not proportional to $\TOLT$. Since the controller keeps $r_n\approx\TOLT$ and
+$r_n$ is of order $k+1$, we have $N\sim\TOLT^{-1/(k+1)}$, and an error of nodal order $q$ behaves like}
 \begin{equation}\label{eq:tolexp}
 \begin{aligned}
   &\|u_{\mathrm{ref}}(T)-u_h(T)\|_{L^2(\Omega)}\sim N^{-q}\sim\TOLT^{\,q/(k+1)},\\
   &q=2k+1\ \text{for dG}(k),\qquad q=2k\ \text{for cGP}(k).
 \end{aligned}
 \end{equation}
-\Cref{fig:timestudy} and \cref{tab:timestudy} show the results. The adaptive counts are interpolated
-to the error $10^{-6}$, and the starred uniform counts are extrapolated with the last measured order.
-The exponents $a$ and $p$ are fitted to $\mathrm{error}\sim\TOLT^a$ and $N\sim\TOLT^{-1/p}$ for
-$\TOLT\in[10^{-6},10^{-4}]$. The measured orders are the nodal orders $2k+1$ for dG($k$) and $2k$
-for cGP($k$)~\cite{EJT85,AM15}. At equal error, adaptive steps save a factor of $6$ to $6.5$, and
-cGP(3) is the cheapest scheme.
-
-The fitted exponents agree with this prediction. Thus $\TOLT$ is a local control parameter. It does not bound the
-error at $T$, and an estimate of that error requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error estimation~\cite{LV07}.
+\chg{\Cref{fig:timestudy} and \cref{tab:timestudy} show the results, with the adaptive counts
+interpolated to the error $10^{-6}$ and the starred uniform counts extrapolated with the last
+measured order. Uniform steps give the nodal orders $2k+1$ for dG($k$) and $2k$ for
+cGP($k$)~\cite{EJT85,AM15}. The exponents $a$ and $p$ of $\mathrm{error}\sim\TOLT^a$ and
+$N\sim\TOLT^{-1/p}$ agree with \eqref{eq:tolexp}. At equal error, adaptive steps save a factor of $6$
+to $6.5$, and cGP(3) is the cheapest scheme. Thus $\TOLT$ is a local control parameter. It does not
+bound the error at $T$, which requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error
+estimation~\cite{LV07}.}
 
 \subsection{Example 2: Hump with a layer of fixed width}\label{sec:hump}
 Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
 \[
 u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
 \] with
-$\mathbf x_0=(0.5,0.5)$, $r_0=0.25$ and $d=200$, and $f$ is computed from $u$ with $\eps=10^{-20}$.
-We decouple the width of the layer from $\eps$ on purpose, since $d=2\eps^{-1/2}$ would turn the
-layer into a jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0=1$, and we measure
-the errors at $T$ in the SUPG norm and in $L^2$.
+$\mathbf x_0=(0.5,0.5)$, $r_0=0.25$ and $d=200$. \chg{The right-hand side $f$ is computed from $u$ with
+$\eps=10^{-20}$. We fix the layer width on purpose, since $d=2\eps^{-1/2}$ would make the layer a
+jump. We use cGP(2), $\TOLT=10^{-5}$, $\TOL_2=\TOL_1/10$ and $\mu_0=1$.}
 
 \paragraph{Spatial adaptivity and the remeshing transient}
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/space_study.png}
-  \caption{Hump problem in \cref{sec:hump}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
+  \caption{\chg{Example~2}. SUPG-norm and $L^2$ errors against the number of nodes (top) and SUPG-norm
   error against wall time (bottom).}
   \label{fig:spacestudy}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering
-\caption{Hump problem in \cref{sec:hump}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
+\caption{\chg{Example~2}. Selected runs. Steps are accepted intervals (rejected in parentheses), and
 solves include one Ritz solve per mesh change.}
 \label{tab:hump}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
@@ -981,38 +961,26 @@ adaptive, $\TOL_1=1.25\cdot10^{-3}$, damped Ritz, every step & 14285 & 29 (0) & 
 \bottomrule
 \end{tabular}}
 \end{table}
-For $P_1$, SUPG converges with order $1.5$ in the SUPG norm. \Cref{fig:spacestudy} shows that the
-adaptive meshes keep this rate with $6$ to $8$ times fewer nodes. The figure compares interpolation
-after every step or every 20th step with the damped Ritz start after every step. \Cref{tab:hump}
-lists selected runs.
-
-Interpolation after remeshing triggers a transient that raises the step count from 25 to
-more than 200. Neither coarsening nor transfer error causes it, and changing the mesh
-less often does not remove it.%\status{checked} 
-The damped Ritz start value removes
-the transient. The adaptive runs then take about $30$ steps and are $7$ to $15$ times faster
-than with interpolation at the same $\TOL_1$ (\cref{tab:hump}).%\status{checked} 
-% We recommend
-% \eqref{eq:ritz} for problems with reaction or inflow.
-% \draftnote{The earlier recommendation of interpolation for purely rotating flows was removed, since
-% no data in the paper back it. Restore it only together with numbers (e.g.\ one line in \cref{tab:hump}).}
+\chg{For $P_1$, SUPG converges with order $1.5$ in the SUPG norm. The adaptive meshes keep this rate
+with $6$ to $8$ times fewer nodes (\cref{fig:spacestudy}). With interpolation after remeshing, a
+transient raises the number of steps from $25$ to more than $200$. It is caused neither by coarsening
+nor by the transfer error, and remeshing less often does not remove it. The damped Ritz start
+removes the transient. The adaptive runs then take about $30$ steps and are $7$ to $15$ times faster
+than with interpolation at the same $\TOL_1$ (\cref{tab:hump}).}
 
 \paragraph{Effectivity of the spatial estimator}
-To separate the estimator from the adaptivity, we evaluate $\eta$ on uniform meshes that are not
-changed during the run, with cGP(2) and $\TOLT=10^{-5}$ as above. We also vary $\eps$ and keep the
-width of the layer fixed, so that $u$ does not change. In the convection-dominated regime the weight
-in \eqref{eq:etaweights} is $w_K=48\,\delta_K$. Since $f$ is computed from $u$, the residual is
-$R_K=\bb\cdot\nabla(u-u_h)+c\,(u-u_h)+(u_t-d_h)$ up to the diffusive terms. One therefore expects
-$I^h_{\mathrm{eff}}$ of \eqref{eq:effh} to be about $\sqrt{48}\approx6.93$ whenever the streamline part dominates the SUPG norm.
-\Cref{tab:effh} confirms this. The index lies between $6.82$ and $7.19$ for $h=1/16$ to $1/128$ and
-$\eps=10^{-20}$ to $10^{-2}$, while the error decreases by a factor of $12$. In this range the
-index is thus independent of $h$ and of $\eps$. On the adaptive meshes of \Cref{fig:spacestudy} it is
-also nearly constant in time, between $6.87$ and $7.02$ when the mesh is changed after every
-step.%\status{checked, the value $\sqrt{48}$ plausible (heuristic argument)}
+\chg{We evaluate $\eta$ on fixed uniform meshes and vary $\eps$ with the layer width fixed, so that
+$u$ does not change. In the convection-dominated regime, $w_K=48\,\delta_K$ in \eqref{eq:etaweights}.
+Since $f$ is computed from $u$, we have $R_K=\bb\cdot\nabla(u-u_h)+c\,(u-u_h)+(u_t-d_h)$ up to the
+diffusive terms. Hence $I^h_{\mathrm{eff}}\approx\sqrt{48}\approx6.93$ whenever the streamline part
+dominates the SUPG norm. \Cref{tab:effh} confirms this. For $h=1/16$ to $1/128$ and
+$\eps=10^{-20}$ to $10^{-2}$, the index lies between $6.82$ and $7.19$, while the error decreases by
+a factor of $12$. On the adaptive meshes of \cref{fig:spacestudy}, it stays between $6.87$ and
+$7.02$ in time.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Hump problem in \ref{sec:hump}. Effectivity of the spatial estimator on fixed meshes.}
+\caption{\chg{Example~2}. Effectivity of the spatial estimator on fixed meshes.}
 \label{tab:effh}
 \small
 \begin{tabular}{lrrrr}
@@ -1033,25 +1001,19 @@ $I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
 
 \subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}
 \paragraph{SUPG and AFC on an identical mesh}\label{sec:samemesh}
-To separate the stabilization from the spatial adaptivity, we first compare the methods on the
-rotating bodies with variable speed on the same uniform mesh $h=1/128$
-(16641 unknowns) with the same adaptive time control, $\TOLT=10^{-3}$. AFC is used in the
-configuration S2-MR, with the operator assembled once and scaled with the speed $s(t)$ at every
-time node. The errors on disjoint disks of radius $0.17$ around the bodies and on their complement
-are evaluated on a $1000^2$ grid. The initial
-interpolation error is $0.046$ for every method and contributes to each error. Wall times are from
-five runs on four cores and are comparable only within this table.
+\chg{We first compare the stabilizations without spatial adaptivity, on the uniform mesh $h=1/128$
+(16641 unknowns) with $\TOLT=10^{-3}$. AFC uses S2-MR, with the operator assembled once and scaled
+with $s(t)$ at every time node. The errors on disjoint disks of radius $0.17$ around the bodies and on
+their complement are evaluated on a $1000^2$ grid. The initial interpolation error $0.046$ enters
+every error. Wall times are from runs on four cores.
 
-% \paragraph{Comparison with AFC}
-By \cref{prop:dmp}, AFC should stay in $[0,1]$. On the identical mesh it does, and it is also more
-accurate than SUPG with $\delta_0=0.5$ in every measure of \Cref{tab:samemesh}.%\status{checked, one run per point} 
-This costs about three to four times the wall
-time. SUPG with $\delta_0=0.1$ reaches a similar error, but with overshoots of almost 20\,\%. Almost the
-whole error comes from the slotted cylinder, so $L^2(T)$ mainly measures how well the discontinuous
-body is transported.%\status{checked}
+AFC stays in $[0,1]$, as predicted by \cref{prop:dmp}, and is more accurate than SUPG with
+$\delta_0=0.5$ in every measure of \cref{tab:samemesh}, at three to four times the wall time. SUPG
+with $\delta_0=0.1$ reaches a similar error, with overshoots of almost $20\,\%$. Almost the whole
+error comes from the slotted cylinder.}
 \begin{table}[!htbp]
 \centering
-\caption{Example~\ref{sec:examples}. Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
+\caption{\chg{Example~1}. Rotating bodies on the identical uniform mesh $h=1/128$, $\TOLT=10^{-3}$. Errors at $T$
 in total and on the disks around the bodies, peaks, slot mean, extrema for $t>0.5$, steps and wall time.}
 \label{tab:samemesh}
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrrr}
@@ -1066,62 +1028,50 @@ AFC S2\new{, dG(1)}, no relaxation & 0.0890 & \new{0.0884} & \new{0.0066} & \new
 \bottomrule
 \end{tabular}}
 \end{table}
-Without relaxation (S2) the limiter clips the cone and the hump, and the
-relaxation of S2-MR removes most of this clipping (\cref{tab:samemesh}). \rev{Without
-relaxation the nonlinear solver did not reach its tolerance on four intervals, with residuals up to
-\revb{$3.3\cdot10^{-7}$}, and there the bounds were violated by up to \revb{$1.0\cdot10^{-3}$}. This
-illustrates that \cref{prop:dmp} holds for the exact interval solution only. For S2-MR with dG(1),
-the solver reached its tolerance on every interval of all runs\revb{, except for one interval of one
-run with the residual $1.8\cdot10^{-9}$}. With dG(2) it missed the tolerance on \revb{$13$ to $21$
-intervals per run in the adaptive runs of \cref{fig:equalcost} and on $30$ intervals in the dG(2) run
-of \cref{fig:schemes}, with residuals up to $1.1\cdot10^{-6}$ and bound violations up to
-$3\cdot10^{-6}$}.}
+\chg{Without relaxation (S2), the limiter clips the cone and the hump. S2-MR removes most of this
+clipping. For S2, the nonlinear solver missed its tolerance on four intervals, with residuals up to
+$3.3\cdot10^{-7}$, and there the bounds were violated by up to $1.0\cdot10^{-3}$. Thus
+\cref{prop:dmp} holds for the exact interval solution only. For S2-MR with dG(1), the solver missed
+the tolerance on one interval of one run, with the residual $1.8\cdot10^{-9}$. With dG(2), it missed
+the tolerance on $13$ to $21$ intervals per run in \cref{fig:equalcost} and on $30$ intervals in
+\cref{fig:schemes}, with residuals up to $1.1\cdot10^{-6}$ and violations up to $3\cdot10^{-6}$.}
 % Halving $\TOLT$ twice hardly changes the error.
 
 \paragraph{SUPG and AFC on adaptive meshes}\label{sec:afc}
-The adaptive rotating-body comparisons use $P_1$ and the speed-scaled tolerances
-\eqref{eq:speedtol} with $\TOLT=10^{-3}$, $p=\frac12$ and $\TOL_2=\TOL_1/10$. We vary $\TOL_1$ for
-both stabilizations and for dG(1) and dG(2), with one run per point. The maximal level is 7 for the
-main curves of \cref{fig:equalcost} and 8 for its open markers. \Cref{tab:tuned} repeats the two
-best combinations on level 8, namely SUPG with dG(2) and AFC with dG(1).
+\chg{On adaptive meshes we use $P_1$, the tolerances \eqref{eq:speedtol} with $\TOLT=10^{-3}$,
+$p=\frac12$ and $\TOL_2=\TOL_1/10$, and vary $\TOL_1$. The maximal level is 7, and 8 for the open
+markers of \cref{fig:equalcost}. \Cref{tab:tuned} repeats the two best combinations on level 8,
+namely SUPG with dG(2) and AFC with dG(1).}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/equal_cost.png}
-  \caption{Example~\ref{sec:examples}. $L^2$ error at $T$ against the unknowns summed over the steps (left),
+  \caption{\chg{Example~1}. $L^2$ error at $T$ against the unknowns summed over the steps (left),
   the wall time (middle) and the mean number of unknowns (right), for SUPG and AFC S2-MR with dG(1)
   (solid) and dG(2) (dashed). Open markers, level 8.}
   \label{fig:equalcost}
 \end{figure}
 
-On adaptive meshes AFC again keeps $u_h$ in $[0,1]$, up to the tolerance of the nonlinear solver,
-while SUPG leaves the range by up to 28\,\% (\Cref{tab:tuned}, $\delta_0=0.1$).%\status{checked}%
+\chg{AFC again keeps $u_h$ in $[0,1]$ up to the solver tolerance, while SUPG leaves this range by up
+to $28\,\%$ (\cref{tab:tuned}). \Cref{fig:equalcost} shows three trends. First, dG(2) makes SUPG
+about three times cheaper than dG(1). Second, SUPG has an accuracy floor set by the maximal level,
+and above it SUPG is the cheapest method. Third, only AFC reduces the error below this floor. For
+AFC, dG(1) is more efficient than dG(2), since the nonlinear solver dominates the cost. With
+$\delta_0=0.1$, SUPG reaches the best AFC error in a quarter of the wall time, but with larger
+oscillations. Thus a tuned SUPG is cheaper, while only AFC preserves the bounds.}
 
-
-The comparison in \Cref{fig:equalcost} highlights three trends in accuracy and computational cost.
-First, dG(2) makes SUPG about three times cheaper than dG(1). Second, SUPG has an
-accuracy floor set by the maximal level, and above this floor it is the cheapest method. Third, below
-the floor only AFC reduces the error further. For AFC, dG(1) is more efficient than dG(2), because
-the nonlinear solver dominates the cost.
-
-With $\delta_0=0.1$, SUPG reaches the best AFC $L^2$ error in a quarter of the wall time, but with
-larger oscillations (\cref{tab:tuned}). Thus a tuned SUPG is cheaper in this measure, while AFC
-preserves the physical bounds.
-
-For these rotating-body SUPG runs, the estimator behaves differently than in the hump example
-(\Cref{tab:effh}). Since $f=0$ and $d_h$ is computed from the same discrete equation as $u_h$,
-$R_K=-d_h-\bb\cdot\nabla u_h$ nearly vanishes. Thus, $\eta$ reflects error relative to the steady
-problem with right-hand side $-d_h$, not the error to $u$. On level 8, the median effectivity index
-drops from $0.98$ to $0.46$ as $\TOL_1$ decreases from $6\cdot10^{-3}$ to $1.875\cdot10^{-4}$,
-indicating underestimation by up to a factor of two.
-Because marking uses the distribution of $\eta_K$, the meshes can still follow the bodies, but
-$\TOL_1$ does not control the error here. This interpretation is tentative, since $\bb\cdot\nabla u$
-is not square integrable for the discontinuous solution and the SUPG-norm error is evaluated at
-quadrature points.
+\chg{Here the spatial estimator behaves differently than in Example~2. Since $f=0$ and $d_h$
+solves the same discrete equation as $u_h$, the residual $R_K=-d_h-\bb\cdot\nabla u_h$ nearly
+vanishes. Thus $\eta$ measures the error of the steady problem with right-hand side $-d_h$, not the
+error to $u$. On level 8, the median effectivity index drops from $0.98$ to $0.46$ as $\TOL_1$
+decreases from $6\cdot10^{-3}$ to $1.875\cdot10^{-4}$. The meshes still follow the bodies, since
+marking uses the distribution of $\eta_K$, but $\TOL_1$ does not control the error. This
+interpretation is tentative, since $\bb\cdot\nabla u\notin L^2(\Omega)$ for the discontinuous
+solution and the SUPG-norm error is evaluated at quadrature points.}
 
 \begin{table}[!htbp]
 \centering
-\caption{Example~\ref{sec:examples}. Level 8 with SUPG dG(2) and AFC S2-MR dG(1). Errors after one
+\caption{\chg{Example~1}. Level 8 with SUPG dG(2) and AFC S2-MR dG(1). Errors after one
 revolution ($t=1.2328$) and at $T$ (five revolutions), extrema over the run, for $t>0.5$ and at
 $T$, mean unknowns and wall time.}
 \label{tab:tuned}
@@ -1155,11 +1105,10 @@ AFC, $\TOLT=3\cdot10^{-4}$ & 0.0493 & 0.0661 & $-5\cdot10^{-8}/1.000$ & $-5\cdot
   \label{fig:schemes}
 \end{figure}
 
-We also consider Example~4 of~\cite{FGJN14}, where three bodies rotate clockwise at constant speed
-with $\eps=10^{-6}$ and $T=2\pi$ is one revolution. \Cref{fig:schemes} compares the profiles at this
-time. For both time discretizations, AFC produces a less oscillatory profile near the slotted
-cylinder and stays within $[0,1]$, whereas SUPG shows ripples and leaves this range by about
-$8$--$10\,\%$. 
+\chg{Finally, we consider Example~4 of~\cite{FGJN14}, with constant clockwise rotation,
+$\eps=10^{-6}$ and one revolution, $T=2\pi$. For both time discretizations, AFC gives a less
+oscillatory profile near the slotted cylinder and stays in $[0,1]$, while SUPG shows ripples and
+leaves this range by $8$--$10\,\%$ (\cref{fig:schemes}).}
 % AFC also gives a $12$--$15\,\%$ lower $L^2$ error with roughly one third fewer
 % cells. The dG(1) and dG(2) results differ by at most $2\,\%$, indicating a small time-discretization
 % error.
@@ -1168,66 +1117,56 @@ $8$--$10\,\%$.
 \renewcommand{\new}[1]{#1}
 \subsection{Example 3: Three-dimensional transport with an interior layer}\label{sec:3d}
 
-We next consider a three-dimensional transport problem with interior layers. This example tests the
-damped Ritz start value \eqref{eq:ritz} on \new{regenerated} unstructured meshes. It also compares
-the four time discretizations.
+\chg{This example tests the damped Ritz start \eqref{eq:ritz} on regenerated unstructured meshes
+and compares the four time discretizations.}
 
 \paragraph{Problem and reference solution}\label{sec:3d-problem}
-The domain is $\Omega=(0,1)^3$. The species enters through
-$\Gamma_{\mathrm{in}}=\{0\}\times(\frac58,\frac68)^2$ and exits through
-$\Gamma_{\mathrm{out}}=\{1\}\times(\frac38,\frac48)\times(\frac48,\frac58)$~\cite{JS09}. The
-convection field is $\bb=(1,-\frac14,-\frac18)^T$. It joins the inlet and outlet centres. We set
-$\eps=10^{-6}$ and $f=0$. The reaction coefficient is one inside the radius-$0.1$ tube around the
-line $g$ through the two centres. It is zero outside the tube. The inlet data are
+\chg{Let $\Omega=(0,1)^3$, with the inlet $\Gamma_{\mathrm{in}}=\{0\}\times(\frac58,\frac68)^2$ and
+the outlet $\Gamma_{\mathrm{out}}=\{1\}\times(\frac38,\frac48)\times(\frac48,\frac58)$~\cite{JS09}.
+The field $\bb=(1,-\frac14,-\frac18)^T$ joins their centres. We set $\eps=10^{-6}$ and $f=0$. The
+reaction coefficient is one in the tube of radius $0.1$ around the line $g$ through the two centres,
+and zero outside. The inlet data are}
 \[
   u_{\mathrm{in}}(t)=\begin{cases}\sin(\pi t/2), & t\in[0,1],\\ 1, & t\in(1,2],\\
   \sin(\pi(t-1)/2), & t\in(2,3].\end{cases}
 \]
-We impose a homogeneous Neumann condition at the outlet and set $u=0$ on the rest of the boundary.
-The initial value is $u_0=0$, and the final time is $T=3$. \new{The inflow profile is continuous.
-Thus, the limit solution jumps only across the boundary of the transported concentration region.}
+\chg{At the outlet we impose a homogeneous Neumann condition, and $u=0$ on the rest of the boundary.
+We set $u_0=0$ and $T=3$.}
 
-The problem has no known exact solution. When $\eps=0$, its solution follows straight characteristics
-parallel to $\bb$. \new{Every inlet point lies within $\sqrt2/16\approx0.088$ of the inlet centre.
-Distance to $g$ is constant along each characteristic. Thus,} each characteristic from the inlet
-stays inside the reaction tube and reaches the outlet\new{. Its cross-section at $x=1$ is exactly
-$\Gamma_{\mathrm{out}}$}. A particle at position $x$ entered at time $t-x$. Hence,
+\chg{No exact solution is known. For $\eps=0$, the solution is transported along characteristics
+parallel to $\bb$. The distance to $g$ is constant along them, and every inlet point lies within
+$\sqrt2/16\approx0.088$ of the inlet centre. Thus each characteristic stays in the tube and hits the
+outlet, whose cross-section is exactly $\Gamma_{\mathrm{out}}$. Since a particle at $x$ entered at
+time $t-x$, we get}
 \begin{equation}\label{eq:3d-u0}
   u^0(t,\mathbf x)=\begin{cases} e^{-x}\,u_{\mathrm{in}}(t-x), &
   (y+\frac x4,\,z+\frac x8)\in(\frac58,\frac68)^2,\ t\ge x,\\ 0, & \text{otherwise}.\end{cases}
 \end{equation}
 
 %\status{proved}
- \new{The transported region lies in $y\ge\frac38$ and $z\ge\frac12$. It does not
-meet the outflow faces $y=0$ or $z=0$. No boundary layer forms there.
-%\status{proved}
-}
-We measure errors against $u^0$\rev{, the solution of the limit problem}. The $L^2$ error is well
-defined.
+\chg{The limit solution jumps across the boundary of the transported region. This region lies in
+$y\ge\frac38$, $z\ge\frac12$, so no boundary layer forms on the outflow faces. We measure errors
+against $u^0$.}
 
-\revb{For $\eps>0$, diffusion smooths the jump along the sides of the transported region. A particle
-that reaches the point $\mathbf x$ has entered the domain at the inlet about the time $x$ earlier.
-Since the diffusion is isotropic in $(x,y,z)$ and the transverse coordinates
-$(\eta,\zeta)=(y+\frac x4,z+\frac x8)$ of \eqref{eq:3d-u0} also depend on $x$, the transverse
-displacement of the particle is Gaussian with the covariance
+\chg{For $\eps>0$, diffusion smooths the jump on the sides of the transported region. In the
+transverse coordinates $(\eta,\zeta)=(y+\frac x4,z+\frac x8)$, the displacement of a particle that
+travelled the distance $x$ is Gaussian with covariance}
 \[
   \Sigma(x)=2\eps x\,C,\qquad C=\begin{pmatrix}17/16&1/32\\1/32&65/64\end{pmatrix}.
 \]
-We therefore model the solution $u^\eps$ for $\eps>0$ by
-$\tilde u^\eps=e^{-x}u_{\mathrm{in}}(t-x)\,(\chi*G_{\Sigma(x)})(\eta,\zeta)$, where $\chi$ is the
-indicator of the inlet square $(\frac58,\frac68)^2$ of side $w=\frac18$ and $G_\Sigma$ is the Gaussian
-density with covariance $\Sigma$. Let $\sigma_1,\sigma_2$ be the standard deviations of $\Sigma$. For
-$\sigma_1,\sigma_2\ll w$,
+\chg{We model $u^\eps$ by $\tilde u^\eps=e^{-x}u_{\mathrm{in}}(t-x)\,(\chi*G_{\Sigma(x)})(\eta,\zeta)$,
+where $\chi$ is the indicator of the inlet square of side $w=\frac18$ and $G_\Sigma$ the Gaussian
+density with covariance $\Sigma$. For standard deviations $\sigma_1,\sigma_2\ll w$,}
 \begin{equation}\label{eq:3d-square}
   \int_{\mathbb R^2}\bigl(\chi-\chi*G_\Sigma\bigr)^2\dd\eta\dd\zeta
   =w\,(2-\sqrt2)\sqrt{\tfrac2\pi}\,(\sigma_1+\sigma_2),
 \end{equation}
-up to terms of order $e^{-w^2/(2\sigma_i^2)}$. Indeed, the left-hand side equals
-$w^2-2F(\Sigma)+F(2\Sigma)$ with $F(\Sigma)=\mathbb E[(w-|D_1|)(w-|D_2|)]$ for $D\sim N(0,\Sigma)$.
-Since $\mathbb E|D_i|=\sqrt{2/\pi}\,\sigma_i$ and $\mathbb E|D_1D_2|$ is homogeneous of degree one in
-$\Sigma$, the corner terms cancel, and with them the off-diagonal entry of $\Sigma$. With
-$\sigma_1=\kappa_1\sqrt{2\eps x}$, $\sigma_2=\kappa_2\sqrt{2\eps x}$, $\kappa_1=\sqrt{17}/4$ and
-$\kappa_2=\sqrt{65}/8$, integration over $x$ gives
+\chg{up to terms of order $e^{-w^2/(2\sigma_i^2)}$. Indeed, the left-hand side equals
+$w^2-2F(\Sigma)+F(2\Sigma)$ with $F(\Sigma)=\mathbb E[(w-|D_1|)(w-|D_2|)]$, $D\sim N(0,\Sigma)$.
+Since $\mathbb E|D_i|=\sqrt{2/\pi}\,\sigma_i$ and $\mathbb E|D_1D_2|$ is homogeneous of degree one,
+the corner terms cancel, and with them the off-diagonal entry of $\Sigma$. With
+$\sigma_i=\kappa_i\sqrt{2\eps x}$, $\kappa_1=\sqrt{17}/4$, $\kappa_2=\sqrt{65}/8$, integration over
+$x$ gives}
 \begin{equation}\label{eq:3d-delta}
 \begin{aligned}
   \delta(t)^2&=\|u^0(t)-\tilde u^\eps(t)\|_{L^2(\Omega)}^2\\
@@ -1235,33 +1174,28 @@ $\kappa_2=\sqrt{65}/8$, integration over $x$ gives
   u_{\mathrm{in}}(t-x)^2\sqrt x\dd x .
 \end{aligned}
 \end{equation}
-For $\kappa_1=\kappa_2=1$ this is the estimate of an isotropic transverse diffusion. The anisotropy
-of $C$ increases $\delta$ by $1\,\%$. A two-dimensional numerical convolution confirms
-\eqref{eq:3d-square} to $0.2\,\%$. For $\eps=10^{-6}$ we obtain $\delta(t)\le\delta(2)\approx
-6.2\cdot10^{-3}$ and $\delta(T)\approx4.2\cdot10^{-3}$.
+\chg{The anisotropy of $C$ increases $\delta$ by $1\,\%$ compared with $\kappa_1=\kappa_2=1$. A
+two-dimensional numerical convolution confirms \eqref{eq:3d-square} to $0.2\,\%$. For
+$\eps=10^{-6}$, $\delta(t)\le\delta(2)\approx6.2\cdot10^{-3}$ and $\delta(T)\approx4.2\cdot10^{-3}$.
 
-The model $\tilde u^\eps$ neglects three effects. First, the fluctuation of the travel time smooths
-$u_{\mathrm{in}}$ in time. Its mean effect is of order $\eps x|u_{\mathrm{in}}''|$, and near the
-kinks of $u_{\mathrm{in}}$ at $t=1,2$ it is of order $\sqrt{\eps}$ only on a set of width
-$O(\sqrt\eps)$. By these orders of magnitude, both change $\delta$ by less than $0.1\,\%$. Second, the reaction
-jump at the tube is at least $0.011$ away from the transported region and enters through a Gaussian
-tail of order $e^{-0.011^2/(4\eps)}<10^{-13}$. Third, the transported region does not meet the
-lateral boundary. These are order-of-magnitude arguments, not error bounds. We therefore use
-$\delta(t)$ as a model estimate of the distance between $u^0$ and $u^\eps$, and not as a validated
-uncertainty.}
+The model neglects three effects. The fluctuation of the travel time smooths $u_{\mathrm{in}}$ in
+time. Its effect is of order $\eps x|u_{\mathrm{in}}''|$, and of order $\sqrt\eps$ on sets of width
+$O(\sqrt\eps)$ near the kinks at $t=1,2$. Both change $\delta$ by less than $0.1\,\%$. The reaction
+jump is at least $0.011$ away from the transported region and enters through a tail of order
+$e^{-0.011^2/(4\eps)}<10^{-13}$. The region does not meet the lateral boundary. These are
+order-of-magnitude arguments, not bounds. We therefore use $\delta(t)$ as a model estimate of
+$\|u^0-u^\eps\|$, not as a validated uncertainty.
 
-\rev{If $\delta(t)$ were the exact distance, the triangle inequality would give
+If $\delta(t)$ were exact, the triangle inequality would give
 $\bigl|\|u_h(t)-u^0(t)\|-\|u_h(t)-u^\eps(t)\|\bigr|\le\delta(t)$. The $L^2$ errors at $T$ in
-\cref{tab:3d-schemes-4} are about $1.1\cdot10^{-2}$, so this model error is not negligible. The
-errors that we report are errors with respect to the limit solution $u^0$. They indicate the error
-with respect to $u^\eps$ only up to about $\pm\delta(t)$, that is, up to about $40\,\%$ at $T$\revb{ if the model estimate is accurate}.
-Differences between runs that are smaller than $\delta$ cannot be attributed to the error with respect
-to $u^\eps$, and we do not rank the methods by such differences.}
+\cref{tab:3d-schemes-4} are about $1.1\cdot10^{-2}$. Our errors with respect to $u^0$ thus indicate
+the error with respect to $u^\eps$ only up to about $40\,\%$ at $T$. We do not rank methods by
+differences smaller than $\delta$.}
 
-\rev{\emph{Discrete SUPG diagnostic.} The streamline derivative $\bb\cdot\nabla u^0$ is a function in
-$L^2(\Omega)$. Indeed, $\bb$ is tangent to the lateral faces of the transported region, and $u^0$ is
-continuous across its front $x=t$, since $u_{\mathrm{in}}(0)=0$. The full gradient of $u^0$, however,
-contains a measure on the lateral faces, so $\eps|u_h-u^0|_1^2$ is not defined. We therefore report
+\chg{\emph{Discrete SUPG diagnostic.} We have $\bb\cdot\nabla u^0\in L^2(\Omega)$, since $\bb$ is
+tangent to the lateral faces of the transported region and $u^0$ is continuous across the front
+$x=t$, because $u_{\mathrm{in}}(0)=0$. The full gradient, however, has a singular part on the lateral
+faces, so $\eps|u_h-u^0|_1^2$ is not defined. We therefore report}
 \[
 \begin{aligned}
   D_h(t)^2={}&\eps\sum_KQ_K\bigl(|\nabla u_h-\nabla_{\mathrm{pw}}u^0|^2\bigr)
@@ -1269,63 +1203,55 @@ contains a measure on the lateral faces, so $\eps|u_h-u^0|_1^2$ is not defined. 
   &+\sum_KQ_K\bigl(c\,(u_h-u^0)^2\bigr),
 \end{aligned}
 \]
-where $\nabla_{\mathrm{pw}}u^0$ is the gradient of $u^0$ away from the jump, and $Q_K$ is the
-quadrature rule with equal weights at the centroids of the $64$ subtetrahedra of $K$ obtained by two
-uniform refinements, or of the $512$ subtetrahedra of three refinements if these $64$ points lie
-on both sides of the jump.
-$D_h$ is a discrete diagnostic, not the SUPG norm of $u_h-u^0$. It omits the singular part of the
-diffusive term, which is weighted by $\eps=10^{-6}$, and the quadrature does not resolve the jump
-inside a cut cell. Its streamline and reaction terms approximate the corresponding terms of the
-SUPG norm, which are well defined.}
+\chg{where $\nabla_{\mathrm{pw}}u^0$ is the gradient away from the jump and $Q_K$ is the equal-weight
+rule at the centroids of the $64$ subtetrahedra of two uniform refinements of $K$, or of the $512$
+subtetrahedra of three refinements if $K$ is cut by the jump. $D_h$ is not the SUPG norm of
+$u_h-u^0$. It omits the singular diffusive part, weighted by $\eps=10^{-6}$, and does not resolve
+the jump inside cut cells. Its streamline and reaction terms approximate those of the SUPG norm.}
 
-\rev{\emph{Mean errors.} For a run with accepted intervals $I_1,\dots,I_N$ we report
+\chg{\emph{Mean errors.} For accepted intervals $I_1,\dots,I_N$ we report}
 \begin{equation}\label{eq:3d-mean}
   \overline{E}=\frac1T\sum_{n=1}^N\tau_n\,E(t_n),
 \end{equation}
-where $E(t_n)$ is $\|u_h(t_n)-u^0(t_n)\|_{L^2(\Omega)}$ (``mean $L^2$'') or $D_h(t_n)$ (``mean
-$D_h$''). Rejected steps do not enter.}
+\chg{where $E(t_n)$ is $\|u_h(t_n)-u^0(t_n)\|_{L^2(\Omega)}$ (``mean $L^2$'') or $D_h(t_n)$ (``mean}
+$D_h$'').
 \paragraph{Adaptivity in three dimensions}\label{sec:3d-method}
-We use $P_2$ elements on tetrahedra, SUPG with $\delta_K=0.25\,h_K$, where $h_K$ is the longest
-edge, and the time methods of \cref{sec:slab}. GMRES with a block Gauss--Seidel preconditioner and
-ILU(0) blocks solves each interval system. Our code cannot refine 3D meshes locally, so we regenerate
-the mesh \revb{with an unstructured mesh generator} after each adaptation. Bulk marking refines the
-cells that carry $70\,\%$ of $\sum_K\eta_K^2$ and coarsens the cells with the smallest $\eta_K$ that
-carry at most $1\,\%$. The size field halves or doubles the mean edge length of these cells, within
-$[h_{\min},1/8]$. The solution and its time derivative are transferred by point location, and the
-start value is computed by \eqref{eq:ritz}. Setting E2 starts from a uniform mesh with $h=1/16$ and
-adapts after every accepted step. Unless stated otherwise, it uses $h_{\min}=1/96$,
-$\tau_{\max}=0.3$ and $\TOLT=10^{-3}$.
+\chg{We use $P_2$ on tetrahedra and SUPG with $\delta_K=0.25\,h_K$, $h_K$ the longest edge. GMRES
+with a block Gauss--Seidel preconditioner and ILU(0) blocks solves the interval systems. Our code
+cannot refine 3D meshes locally, so we regenerate the mesh with an unstructured mesh generator after
+each adaptation. Bulk marking refines the cells carrying $70\,\%$ of $\sum_K\eta_K^2$ and coarsens
+the cells with the smallest $\eta_K$ carrying at most $1\,\%$. The size field halves or doubles the
+mean edge length there, within $[h_{\min},1/8]$. The solution and its time derivative are
+transferred by point location, followed by \eqref{eq:ritz}. Setting E2 starts from $h=1/16$ and
+adapts after every accepted step, with $h_{\min}=1/96$, $\tau_{\max}=0.3$ and $\TOLT=10^{-3}$ unless
+stated otherwise.
 
-The refinement follows the transported species and then the tube, while the mesh stays coarse
-elsewhere (\cref{fig:3d-mesh}). At $t=3$ the inflow vanishes, and $u^0=e^{-x}\sin(\pi x/2)$ along the
-tube, with the maximum $0.45$ near $x=0.64$. The pale band in the last row of \cref{fig:3d-mesh} is
-therefore the reference profile, not numerical damping. Each mesh change costs a mesh generation, a
-transfer and a Ritz solve, so the saving in wall time is smaller than that in degrees of freedom.
+The mesh follows the transported species and then the tube, and stays coarse elsewhere
+(\cref{fig:3d-mesh}). At $t=3$, $u^0=e^{-x}\sin(\pi x/2)$ along the tube, with the maximum $0.45$
+near $x=0.64$. The pale band in the last row is thus the reference profile, not numerical damping.
+Each mesh change costs a mesh generation, a transfer and a Ritz solve, so the saving in wall time is
+smaller than in degrees of freedom.}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/adaptive_E2_dg2_slices_2.pdf}
-  \caption{\new{Example~\ref{sec:3d}, setting E2 with dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
+  \caption{\new{\chg{Example~3}, setting E2 with dG(2), at $t=1.11$, $2.01$ and $3$ (rows). Left $u_h$ on the plane
   through the inlet and the outlet, from $0$ (blue) to $1$ (red), right the cut of the mesh with
   this plane.}}
   \label{fig:3d-mesh}
 \end{figure}
 
-The start-value study uses cGP(2), dG(2) and cGP(3) with $\TOLT=10^{-3}$, $\tau_{\max}=0.1$ and
-$h_{\min}=1/64$. It adapts every second step and stops refining when $\eta$ falls below $2.3$ times
-the SUPG norm of $u_h$. The comparison of the time discretizations uses dG(1), dG(2), cGP(2) and
-cGP(3) in the setting E2 with $\TOLT=10^{-4}$.
-
 \paragraph{Start value after a mesh change}\label{sec:3d-transfer}
-
-We check the local time error on every interval. An interpolated start value does not satisfy the
-discrete equation on the new mesh, which can start a transient (\cref{sec:hump}). We measure this by
-the mismatch $\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$, with
-$u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.
+\chg{We use cGP(2), dG(2) and cGP(3) with $\TOLT=10^{-3}$, $\tau_{\max}=0.1$ and $h_{\min}=1/64$,
+adapt every second step, and stop refining when $\eta$ falls below $2.3$ times the SUPG norm of
+$u_h$. The local time error is checked on every interval. An interpolated start value does not
+satisfy the discrete equation on the new mesh (\cref{sec:hump}). We measure this by the mismatch
+$\|M^{-1}(F-Au_{\mathrm{tr}})-d_{\mathrm{tr}}\|_{L^2}/\|d_{\mathrm{tr}}\|_{L^2}$, with
+$u_{\mathrm{tr}}$ replaced by $U$ of \eqref{eq:ritz} for the Ritz start.}
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{Example~\ref{sec:3d}. Start value after a mesh change. Median mismatch, steps, median step, median
+\caption{\new{\chg{Example~3}. Start value after a mesh change. Median mismatch, steps, median step, median
 effectivity (first interval after a change, others), and mean errors \rev{\eqref{eq:3d-mean} with
 respect to $u^0$}.}}
 \label{tab:3d-transfer}
@@ -1346,35 +1272,33 @@ cGP(3) & \eqref{eq:ritz} & 0.080 & 36 & 0.1 & 0.71, 0.65 & 0.0182 & 0.0310\\
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/ex3d_transfer.png}
-  \caption{\new{Example~\ref{sec:3d}. Start value after a mesh change. Step, mismatch (circles interpolation, squares
+  \caption{\new{\chg{Example~3}. Start value after a mesh change. Step, mismatch (circles interpolation, squares
   \eqref{eq:ritz}), local time error against $\tau$, and effectivity (filled, first interval after a
   change).}}
   \label{fig:3d-transfer}
 \end{figure}
 
-With interpolation the mismatch is $3.0$ for cGP(2) and $5.9$ for dG(2), and the Ritz start reduces
-it below $0.1$ (\cref{tab:3d-transfer,fig:3d-transfer}). With interpolation, the cGP(2) indicator
-overestimates the local error by a factor of $1.4$ to $1.6$, and the run needs $104$ instead of $36$
-steps. The extra steps thus respond to the transient, not to a larger error. For dG(2) the step
-count changes little, $39$ against $36$. The mean errors of all runs differ by at most $4\,\%$, below
-the model error $\delta$. The Ritz start therefore reduces the cost without changing the accuracy,
-and we use it in the remaining experiments.
+\chg{The Ritz start reduces the mismatch from $3.0$ (cGP(2)) and $5.9$ (dG(2)) to below $0.1$
+(\cref{tab:3d-transfer,fig:3d-transfer}). With interpolation, the cGP(2) indicator overestimates the
+local error by a factor of $1.4$ to $1.6$, and the run needs $104$ instead of $36$ steps. The extra
+steps respond to the transient, not to a larger error. For dG(2), the count changes little, $39$
+against $36$. The mean errors differ by at most $4\,\%$, below $\delta$. The Ritz start thus reduces
+the cost without changing the accuracy.}
 
-\revb{To follow the transient, we repeated the cGP(2) and dG(2) runs with the mesh changed after
-every $10$th step (\cref{tab:3d-decay}). Up to the first change at $t=0.427$ the four runs are
-identical. With interpolation, the local error of dG(2) on the first interval after this change is
-$24$ times that with the Ritz start, and the excess decays to a factor of $2.5$ near $t=1.3$. It
-causes no rejection and four extra steps. For cGP(2), every change causes two or three rejections,
-and the step drops to between $0.003$ and $0.01$. Afterwards the error stays about $7$ times that with
-the Ritz start until the next change, and the run needs $59$ steps and $13$ rejections instead of
-$36$ steps. Thus the transient decays over several intervals for dG(2) and is hardly damped within ten
-intervals for cGP(2). This agrees with dG(2) being strongly A-stable and cGP(2) only A-stable, which
-we have not tested. With the Ritz start, the error on the first interval after a change is at most
-about five times that before it.}
+\chg{To follow the transient, we change the mesh after every $10$th step (\cref{tab:3d-decay}). The
+runs agree up to the first change at $t=0.427$. With interpolation, the dG(2) local error on the
+first interval after this change is $24$ times that with the Ritz start. The excess decays to a
+factor of $2.5$ near $t=1.3$ and costs four extra steps and no rejection. For cGP(2), every change
+causes two or three rejections and steps between $0.003$ and $0.01$. The error then stays about $7$
+times that with the Ritz start until the next change, and the run needs $59$ steps with $13$
+rejections instead of $36$ steps. The transient thus decays over several intervals for dG(2) and
+hardly at all for cGP(2). This agrees with dG(2) being strongly A-stable and cGP(2) only A-stable,
+which we have not tested. With the Ritz start, the error after a change is at most about five times
+that before it.}
 
 \revb{\begin{table}[!htbp]
 \centering
-\caption{Example~\ref{sec:3d}. Decay of the remeshing transient with the mesh changed
+\caption{\chg{Example~3}. Decay of the remeshing transient with the mesh changed
 after every $10$th step. Steps (rejected), number of mesh changes, and the median over the changes
 of the local time error divided by $\tau^3$ on the $k$-th accepted interval after a change.}
 \label{tab:3d-decay}
@@ -1398,23 +1322,20 @@ dG(2)  & \eqref{eq:ritz} & 36 (0) & 3 & 0.0164 & 0.00714 & 0.00410 & 0.00240 & 0
 
 \paragraph{Comparison of the time discretizations}\label{sec:3d-schemes}
 
-We compare the four methods in setting E2 with $\TOLT=10^{-4}$ and check the local time error on
-every interval. At $\TOLT=10^{-3}$, the maximum step size is active, and all methods take 18 or 19 steps.
-At $10^{-4}$, \rev{their errors with respect to $u^0$ differ by at most $2\,\%$ at $T$ and $3\,\%$
-in the mean $D_h$ (see \cref{tab:3d-schemes-4}). These differences are far below $\delta$, so the
-four methods cannot be ranked by accuracy in this example, and we compare their cost.} dG(1) takes about twice
-as many steps as dG(2) and cGP(3). dG(2) has the lowest wall time.
-
-Wall time includes the interval checks, so we also compare temporal degrees of freedom. The counts
-are $90$ for dG(1), $63$ for dG(2), $66$ for cGP(2), and $69$ for cGP(3). By this measure, dG(2),
-cGP(2), and cGP(3) have similar costs. dG(1) costs about $40\,\%$ more. The indicator is less
-effective for cGP than for dG, and its effectivity decreases with order. It is close to one for dG(1)
-and about $0.5$ for cGP(3). For cGP(3), it underestimates the local error by up to a factor of $2.5$
-(minimum effectivity $0.39$). Thus, $\TOLT$ controls its local error only up to this factor.
+\chg{We use setting E2 with $\TOLT=10^{-4}$ and check the local time error on every interval. At
+$\TOLT=10^{-3}$, the maximal step is active and all methods take 18 or 19 steps. At $10^{-4}$, the
+errors differ by at most $2\,\%$ at $T$ and $3\,\%$ in the mean $D_h$ (\cref{tab:3d-schemes-4}).
+This is far below $\delta$, so we compare only the cost. dG(1) takes about twice as many steps as
+dG(2) and cGP(3), and dG(2) has the lowest wall time. Since wall time includes the interval checks,
+we also count the temporal degrees of freedom, namely $90$ for dG(1), $63$ for dG(2), $66$ for cGP(2)
+and $69$ for cGP(3). By this measure, dG(1) costs about $40\,\%$ more than the others. The
+effectivity of the indicator is lower for cGP than for dG and decreases with the order, from close
+to one for dG(1) to about $0.5$ for cGP(3). For cGP(3), $\TOLT$ controls the local error only up to
+a factor of $2.5$ (minimum effectivity $0.39$).}
 
 \begin{table}[!htbp]
 \centering
-\caption{\new{Example~\ref{sec:3d}. Four time discretizations in setting E2 with $\TOLT=10^{-4}$. Steps (rejected), median
+\caption{\new{\chg{Example~3}. Four time discretizations in setting E2 with $\TOLT=10^{-4}$. Steps (rejected), median
 step, errors \rev{with respect to $u^0$ (mean errors as in \eqref{eq:3d-mean})}, median and minimum
 effectivity, and wall time including the check of every interval.}}
 \label{tab:3d-schemes-4}
