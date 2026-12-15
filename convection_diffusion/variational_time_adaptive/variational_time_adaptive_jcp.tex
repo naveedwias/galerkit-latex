@@ -49,6 +49,22 @@
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
 
+% Section headings of the numerical results: \exnumtrue numbered examples (Example 1-3, separate
+% subsection for SUPG and AFC), \exnumfalse no example numbers (one subsection for the hump and SUPG/AFC).
+\newif\ifexnum
+\exnumtrue
+\ifexnum
+  \newcommand{\secRot}{Example 1: Rotating bodies with variable speed}
+  \newcommand{\secHump}{Example 2: Hump with a layer of fixed width}
+  \newcommand{\secThreeD}{Example 3: Three-dimensional transport with an interior layer}
+  \newcommand{\exRot}{Example~1}
+\else
+  \newcommand{\secRot}{Rotating bodies with variable speed}
+  \newcommand{\secHump}{Spatial adaptivity, and SUPG against AFC}
+  \newcommand{\secThreeD}{Three-dimensional transport with an interior layer}
+  \newcommand{\exRot}{the rotating-body example}
+\fi
+
 \begin{document}
 
 \begin{frontmatter}
@@ -395,7 +411,7 @@ flux between $(a,i)$ and $(a,j)$ receives $\theta=\min\{R^+_{ai},R^-_{aj}\}$ if 
 $\min\{R^-_{ai},R^+_{aj}\}$ otherwise. We use $\gamma_t=4$, which removes a residual clipping near
 the global bounds.
 
-\paragraph{Configurations S2 and S2-MR.} S2 is the scheme above, with lumped mass and the bounds
+\paragraph{Configurations S2 and S2-MR} S2 is the scheme above, with lumped mass and the bounds
 $u^{\max/\min}_{ai}$. S2-MR, which we use in the comparisons, adds (i) and (ii).
 
 (i) \emph{Consistent-mass fluxes.} Let $m_{ab}=(M_C)_{ab}\ge0$ for $b\in S_a$ and
@@ -626,7 +642,7 @@ part (b) remain. The computed solutions satisfy the bounds up to the accuracy of
 described next.
 \end{remark}
 
-\paragraph{Nonlinear solver.} Let $U=(U^1,\dots,U^q)$ at the free vertices and
+\paragraph{Nonlinear solver} Let $U=(U^1,\dots,U^q)$ at the free vertices and
 \[
   \mathcal R_{ai}(U)=L_{ai}(U)-\sum_{\phi\in\mathcal F_{ai}}\theta_\phi(U)\,\phi(U),
 \]
@@ -639,7 +655,7 @@ iterate, with the generalized Jacobian on the current branch of the limiters, an
 with smallest step $10^{-4}$ and at most $50$ Jacobians. We stop when
 $\|\mathcal R(U)\|_2\le10^{-10}$. Otherwise the best iterate is accepted and the interval is
 recorded. The matrix $P$ is refactorized on every interval for the speed-dependent operator of
-Example~1 and reused for equal step lengths otherwise.}
+\exRot{} and reused for equal step lengths otherwise.}
 
 
 % ===========================================================================
@@ -784,7 +800,7 @@ where $\eta$ is the estimator of \eqref{eq:etaK} and the error is taken at the s
 
 
 
-\subsection{Rotating bodies with variable speed}\label{sec:examples}
+\subsection{\secRot}\label{sec:examples}
 % \paragraph{ (Example~1 of~\cite{AJ15}).}
 We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$, with diffusion
 $\eps=10^{-20}$, reaction coefficient $c=0$, source $f=0$, and homogeneous Dirichlet data
@@ -824,7 +840,7 @@ stated speed $s(t)$, this gives $\Theta(T)\approx10\pi$.
 $t=3\pi/8+m\pi/2$, $m=0,\ldots,3$. Most of the angular displacement accumulates near these times.
 We use $\mu_0=0$ for the rotating bodies.
 
-\paragraph{Time-dependent SUPG mass matrix.}
+\paragraph{Time-dependent SUPG mass matrix}
 The quadrature form and the column form of the SUPG mass part (\cref{sec:slab}) differ when $C(t)$
 changes with the speed. We compare them on this example with $P_1$, $h=1/32$, $\delta_K=0.25h_K$,
 cGP(2) and $T=1.6$, against cGP(3) with $3200$ steps on the same mesh. With the column form, the time
@@ -836,7 +852,7 @@ The two forms then coincide.
 %\status{proved, checked}
 
 
-\paragraph{Speed-scaled tolerances.}
+\paragraph{Speed-scaled tolerances}
 For $\eps\to0$, $c=0$ and $\delta_K=\delta_0h_K/|\bb|$, the streamline part of the SUPG norm of a
 fixed error $e$ is
 \[
@@ -856,7 +872,7 @@ was small, so we use \eqref{eq:speedtol} only to keep the mesh from following th
 %\status{checked}
 }
 
-\paragraph{Effectivity of the time indicator.}
+\paragraph{Effectivity of the time indicator}
 We report the effectivity index \eqref{eq:eff} with the reference solution discussed in \cref{sec:measures}.
 We use $P_1$ on triangles with $h=1/64$ (4225 degrees of freedom), SUPG with $\delta_0=0.5$ and a
 fixed mesh. We first check one time interval after a lead-in of fixed steps. The interval
@@ -896,7 +912,7 @@ Over full adaptive runs, the effectivity index also approaches one as $\TOLT$ de
 indicator underestimates the local error, most near the maxima of the speed. For $\TOLT\le10^{-3}$
 the underestimation stays below $40\,\%$. Thus $\TOLT$ controls the local error up to this factor.%\status{checked}
 
-\paragraph{Time error at the final time.} We use $P_1$-SUPG with $h=1/32$ on a fixed mesh and set $T=1.6$. The reference solution is computed using cGP(3) with 6400 uniform steps on the same mesh. The difference from the solution with 3200 steps is $5\cdot10^{-11}$. We compare uniform and
+\paragraph{Time error at the final time} We use $P_1$-SUPG with $h=1/32$ on a fixed mesh and set $T=1.6$. The reference solution is computed using cGP(3) with 6400 uniform steps on the same mesh. The difference from the solution with 3200 steps is $5\cdot10^{-11}$. We compare uniform and
 % steps, where $\tau=T/n$ and $n=25$ to $1600$, with 
 adaptive steps for $\TOLT=10^{-2}$ to $10^{-6}$. No step was rejected. As a measure of work we count
 the temporal degrees of freedom, $k+1$ per step for dG($k$) and $k$ per step for cGP($k$).
@@ -944,8 +960,8 @@ cGP(3) is the cheapest scheme.
 The fitted exponents agree with this prediction. Thus $\TOLT$ is a local control parameter. It does not bound the
 error at $T$, and an estimate of that error requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error estimation~\cite{LV07}.
 
-\subsection{Spatial adaptivity and the remeshing transient}\label{sec:hump}
-\paragraph{Hump with a layer of fixed width.}
+\subsection{\secHump}\label{sec:hump}
+\ifexnum\else\paragraph{Hump with a layer of fixed width}\fi
 Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
 \[
 u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
@@ -998,7 +1014,7 @@ than with interpolation at the same $\TOL_1$ (\cref{tab:hump}).%\status{checked}
 % \draftnote{The earlier recommendation of interpolation for purely rotating flows was removed, since
 % no data in the paper back it. Restore it only together with numbers (e.g.\ one line in \cref{tab:hump}).}
 
-\paragraph{Effectivity of the spatial estimator.}
+\paragraph{Effectivity of the spatial estimator}
 To separate the estimator from the adaptivity, we evaluate $\eta$ on uniform meshes that are not
 changed during the run, with cGP(2) and $\TOLT=10^{-5}$ as above. We also vary $\eps$ and keep the
 width of the layer fixed, so that $u$ does not change. In the convection-dominated regime the weight
@@ -1032,6 +1048,7 @@ $I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
 \end{table}
 
 
+\ifexnum\subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}\fi
 \paragraph{SUPG and AFC on an identical mesh}\label{sec:samemesh}
 To separate the stabilization from the spatial adaptivity, we first compare the methods on the
 rotating bodies with variable speed on the same uniform mesh $h=1/128$
@@ -1042,7 +1059,7 @@ are evaluated on a $1000^2$ grid. The initial
 interpolation error is $0.046$ for every method and contributes to each error. Wall times are from
 five runs on four cores and are comparable only within this table.
 
-% \paragraph{Comparison with AFC.}
+% \paragraph{Comparison with AFC}
 By \cref{prop:dmp}, AFC should stay in $[0,1]$. On the identical mesh it does, and it is also more
 accurate than SUPG with $\delta_0=0.5$ in every measure of \Cref{tab:samemesh}.%\status{checked, one run per point} 
 This costs about three to four times the wall
@@ -1166,7 +1183,7 @@ $8$--$10\,\%$.
 % ===========================================================================
 \begingroup
 \renewcommand{\new}[1]{#1}
-\subsection{Example 2: Three-dimensional transport with an interior layer}\label{sec:3d}
+\subsection{\secThreeD}\label{sec:3d}
 
 We next consider a three-dimensional transport problem with interior layers. This example tests the
 damped Ritz start value \eqref{eq:ritz} on \new{regenerated} unstructured meshes. It also compares
