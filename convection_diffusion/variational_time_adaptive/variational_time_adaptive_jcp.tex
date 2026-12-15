@@ -96,78 +96,72 @@ SUPG \sep algebraic flux correction \sep discrete maximum principle
 % ===========================================================================
 \section{Introduction}\label{sec:intro}
 
-Convection-dominated transport produces thin layers and can involve widely varying time scales.
-Spatial adaptivity helps resolve the layers. Adaptive time stepping follows the changing dynamics.
-A uniform time step must resolve the fastest phase, which wastes work during slower phases~\cite{AJ15}.
-Existing controllers estimate time error by comparing a solution with a predictor. Examples include
+Convection-dominated transport produces thin layers and often has phases of very different speed.
+Spatial adaptivity resolves the layers, and adaptive time stepping follows the changing dynamics. A
+uniform time step has to resolve the fastest phase and wastes work in the slow ones~\cite{AJ15}. Most
+time step controllers compare the solution with a second, cheaper approximation, for example
 Crank--Nicolson with an explicit Adams--Bashforth predictor~\cite{GGS08}, the fractional-step
-$\theta$-scheme~\cite{Tur99}, and embedded methods~\cite{JR10}.
+$\theta$-scheme~\cite{Tur99} or embedded methods~\cite{JR10}.
 
-Higher-order variational methods offer another approach. These include continuous
-Galerkin--Petrov methods cGP($k$)~\cite{Sch10} and discontinuous Galerkin methods dG($k$)~\cite{EJT85}.
-Both are A-stable, and dG($k$) is strongly A-stable. They have order $k+1$ inside each time interval
-and are superconvergent at the time nodes~\cite{EJT85}. Matthies and Schieweck~\cite{MS11} showed
-that inexpensive post-processing raises the solution order to $k+2$. This enables standard ODE error
-estimators~\cite{HW10,Soe02}. Ahmed and John~\cite{AJ15} combined this approach with the PC11
-controller and SUPG stabilization on a fixed mesh. On a rotating-body benchmark with speeds from
-$0.5$ to $50$, the controller selected steps that reflected the solution dynamics.
+Higher-order variational time discretizations offer another approach. The continuous
+Galerkin--Petrov methods cGP($k$)~\cite{Sch10} and the discontinuous Galerkin methods
+dG($k$)~\cite{EJT85} are A-stable, and dG($k$) is even strongly A-stable. They have order $k+1$
+inside each time interval and are superconvergent at the time nodes~\cite{EJT85}. Matthies and
+Schieweck~\cite{MS11} showed that an inexpensive post-processing raises the order to $k+2$, so that
+standard techniques of step size control apply~\cite{HW10,Soe02}. Ahmed and John~\cite{AJ15}
+combined this post-processing with the PC11 controller and SUPG on a fixed mesh. On a rotating-body
+benchmark with speeds between $0.5$ and $50$, the selected steps followed the dynamics of the
+solution.
 
-\ext{Spatial adaptivity for SUPG rests on a sound basis in the stationary case. John and
-Novo~\cite{JN13} derived a residual a posteriori estimator for the SUPG norm that is robust with
-respect to the diffusion. De Frutos et al.~\cite{FGJN14} applied it to evolutionary problems by
-regarding the solution at a time node as the solution of a steady problem. Dual weighted residual
-methods offer an alternative for goal-oriented space-time adaptivity with SUPG~\cite{BBBK}. For AFC,
-residual estimators are available for stationary problems~\cite{Jha21}. To our knowledge, none of
-these estimators has been combined with higher-order variational time discretizations and their
-post-processed time indicators.}
+\ext{For the spatial part, John and Novo~\cite{JN13} derived a residual a posteriori estimator for
+the SUPG norm of stationary problems that is robust with respect to the diffusion. De Frutos et
+al.~\cite{FGJN14} used it for evolutionary problems by regarding the solution at a time node as the
+solution of a steady problem. Dual weighted residual methods provide goal-oriented space-time
+adaptivity with SUPG~\cite{BBBK}, and residual estimators for AFC exist for stationary
+problems~\cite{Jha21}. To our knowledge, none of these estimators has been combined with
+higher-order variational time discretizations and their post-processed time indicators.}
 
-\ext{The work of~\cite{AJ15}} leaves two questions. How should variational time stepping be coupled with spatial
-adaptivity? How can it be combined with bounded spatial discretizations? SUPG can produce spurious
-oscillations near layers~\cite{JS08}. On the benchmark in~\cite{AJ15}, its solution leaves the
-physical range $[0,1]$ by up to $28\,\%$ (\cref{sec:afc}). Flux-corrected transport
-(FCT)~\cite{Zal79,Kuz09} and algebraic flux correction (AFC)~\cite{BJK17} can satisfy a discrete
-maximum principle. \rev{FEM-FCT is well developed for one-step time discretizations, such as the
-$\theta$-scheme, backward Euler and Runge--Kutta methods~\cite{KMT03,Kuz09}. There the limiter acts on
-spatial fluxes, and bounds for $\theta<1$ require a time step restriction of CFL type. The methods
-cGP($k$) and dG($k$), $k\ge1$, instead couple several unknown levels inside each time interval, with
-coefficients of both signs. Limiting the spatial fluxes at every level therefore does not preserve
-bounds at the time nodes, whatever the time step. To our knowledge, no limiter has been formulated for
-this coupled system. The question was left open in~\cite[Section~2]{AJ15}.}
+\ext{The work of~\cite{AJ15} thus} leaves two questions. How should variational time stepping be
+coupled with spatial adaptivity? How can it be combined with a bounded spatial discretization? The
+second question matters, since SUPG produces spurious oscillations near layers~\cite{JS08}. On the
+benchmark of~\cite{AJ15}, its solution leaves the physical range $[0,1]$ by up to $28\,\%$
+(\cref{sec:afc}). Flux-corrected transport (FCT)~\cite{Zal79,Kuz09} and algebraic flux correction
+(AFC)~\cite{BJK17} satisfy a discrete maximum principle. FEM-FCT is well developed for one-step time
+discretizations, such as the $\theta$-scheme, backward Euler and Runge--Kutta
+methods~\cite{KMT03,Kuz09}. There the limiter acts on spatial fluxes, and bounds for $\theta<1$
+require a time step restriction of CFL type.
 
-\ext{The difficulty is structural. Bolley and Crouzeix~\cite{BC78} showed that a time discretization
-that preserves positivity for every step length is at most of first order. Hence cGP($k$) and
-dG($k$) with $k\ge1$ cannot be positive for all $\tau$, and the time coupling itself has to be
-limited. The same holds for the explicit start-value term of cGP($k$), whose coefficients can be
-negative.}
+The methods cGP($k$) and dG($k$), $k\ge1$, instead couple several unknown levels inside each time
+interval, with coefficients of both signs. Limiting the spatial fluxes at every level therefore does
+not keep the bounds at the time nodes, whatever the time step. \ext{This difficulty is structural.
+By a result of Bolley and Crouzeix~\cite{BC78}, a time discretization that preserves positivity for
+every step length is at most of first order. The time coupling itself therefore has to be limited,
+and so has the explicit start-value term of cGP($k$), whose coefficients can be negative.} To our
+knowledge, no limiter has been formulated for this coupled system, and~\cite[Section~2]{AJ15} left
+the question open.
 
-Here, we develop a space--time adaptive algorithm that combines cGP($k$) and dG($k$) with SUPG and
-AFC. Our AFC formulation limits temporal and spatial fluxes together. \rev{Compared with FEM-FCT, the
-new element is the decomposition of the interval system into a low-order part and fluxes between the
-time levels, to the start value and, for cGP, of the explicit start-value term
-(\cref{sec:afc-method,rem:fct}).} This gives a maximum principle at the time nodes \rev{for every
-time step} (\cref{prop:dmp}). We include every quadrature term in the time-discrete equations and
-show that the start-value term is necessary for consistency (\cref{prop:u0}). We also identify a
-remeshing transient that can increase the step count by an order of magnitude. A damped Ritz start
-value on the new mesh suppresses it (\cref{eq:ritz,sec:hump}).
+In this paper, we develop a space--time adaptive algorithm that combines cGP($k$) and dG($k$) with
+SUPG and with AFC. Our AFC formulation limits the temporal and the spatial fluxes together. Compared
+with FEM-FCT, the new element is the decomposition of the interval system into a low-order part and
+fluxes between the time levels, to the start value and, for cGP, of the explicit start-value term
+(\cref{sec:afc-method,rem:fct}). This gives a maximum principle at the time nodes for every time step
+(\cref{prop:dmp}). We include every quadrature term in the time-discrete equations and show that the
+start-value term is necessary for consistency (\cref{prop:u0}). \ext{Adaptive meshes add a
+difficulty of their own. The solution transferred to a new mesh does not satisfy the discrete
+equation there. The time indicator sees this mismatch, and the controller responds with rejected and
+small steps.} We show that this remeshing transient can increase the number of steps by an order of
+magnitude, and that a damped Ritz start value removes it at the cost of one linear solve per mesh
+change (\cref{eq:ritz,sec:hump}).
 
-\ext{Adaptive meshes add a difficulty of their own. After a mesh change, the solution is transferred,
-and the transferred function does not satisfy the discrete equation on the new mesh. A sensitive time
-indicator sees this mismatch, and the controller responds with rejected steps and small step lengths.
-We quantify this effect and show that a damped Ritz projection of the transferred solution removes it
-at the cost of one linear solve per mesh change.}
-
-\ext{We assess the algorithm in four steps. First, we check the effectivity of the time indicator on a
-rotating-body benchmark whose speed varies by two orders of magnitude~\cite{AJ15}. Second, we study
-the error at the final time and the role of the tolerance. Third, we study spatial adaptivity and the
-remeshing transient on an example with an interior layer of fixed width, and we compare SUPG with AFC
-on identical and on adaptive meshes. Finally, we apply the method to a three-dimensional transport
-problem with an interior layer~\cite{JS09}, on meshes that are regenerated at every adaptation.}
-
-The paper is organized as follows. Section~\ref{sec:discretization} presents the model and the
-time and space discretizations. Section~\ref{sec:adaptivity} describes the adaptive procedures.
-Section~\ref{sec:numerics} evaluates the time indicator and the final-time error, studies spatial
-adaptivity, compares SUPG with AFC and treats a three-dimensional problem with an interior layer.
-Section~\ref{sec:conclusions} summarizes the findings.
+The paper is organized as follows. \Cref{sec:discretization} presents the model problem and the time
+and space discretizations, including the space-time limiter. \Cref{sec:adaptivity} describes the
+control of the time step and of the mesh. \Cref{sec:numerics} presents the numerical results.
+\ext{We first check the effectivity of the time indicator on a rotating-body benchmark whose speed
+varies by two orders of magnitude~\cite{AJ15}, and we study the error at the final time. We then
+study spatial adaptivity and the remeshing transient on an example with an interior layer of fixed
+width, and we compare SUPG with AFC on identical and on adaptive meshes. Finally, we apply the method
+to a three-dimensional transport problem with an interior layer~\cite{JS09}, on meshes that are
+regenerated at every adaptation.} \Cref{sec:conclusions} summarizes the findings.
 
 % ===========================================================================
 \section{Problem and discretization}\label{sec:discretization}
