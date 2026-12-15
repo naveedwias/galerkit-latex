@@ -49,22 +49,6 @@
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
 
-% Section headings of the numerical results: \exnumtrue numbered examples (Example 1-3, separate
-% subsection for SUPG and AFC), \exnumfalse no example numbers (one subsection for the hump and SUPG/AFC).
-\newif\ifexnum
-\exnumtrue
-\ifexnum
-  \newcommand{\secRot}{Example 1: Rotating bodies with variable speed}
-  \newcommand{\secHump}{Example 2: Hump with a layer of fixed width}
-  \newcommand{\secThreeD}{Example 3: Three-dimensional transport with an interior layer}
-  \newcommand{\exRot}{Example~1}
-\else
-  \newcommand{\secRot}{Rotating bodies with variable speed}
-  \newcommand{\secHump}{Spatial adaptivity, and SUPG against AFC}
-  \newcommand{\secThreeD}{Three-dimensional transport with an interior layer}
-  \newcommand{\exRot}{the rotating-body example}
-\fi
-
 \begin{document}
 
 \begin{frontmatter}
@@ -655,7 +639,7 @@ iterate, with the generalized Jacobian on the current branch of the limiters, an
 with smallest step $10^{-4}$ and at most $50$ Jacobians. We stop when
 $\|\mathcal R(U)\|_2\le10^{-10}$. Otherwise the best iterate is accepted and the interval is
 recorded. The matrix $P$ is refactorized on every interval for the speed-dependent operator of
-\exRot{} and reused for equal step lengths otherwise.}
+Example~1 and reused for equal step lengths otherwise.}
 
 
 % ===========================================================================
@@ -800,7 +784,7 @@ where $\eta$ is the estimator of \eqref{eq:etaK} and the error is taken at the s
 
 
 
-\subsection{\secRot}\label{sec:examples}
+\subsection{Example 1: Rotating bodies with variable speed}\label{sec:examples}
 % \paragraph{ (Example~1 of~\cite{AJ15}).}
 We use the rotating-body benchmark of~\cite{AJ15} on $\Omega=(0,1)^2$, with diffusion
 $\eps=10^{-20}$, reaction coefficient $c=0$, source $f=0$, and homogeneous Dirichlet data
@@ -960,8 +944,7 @@ cGP(3) is the cheapest scheme.
 The fitted exponents agree with this prediction. Thus $\TOLT$ is a local control parameter. It does not bound the
 error at $T$, and an estimate of that error requires duality~\cite{BBBK,BBBK2002,BBBK2407} or global error estimation~\cite{LV07}.
 
-\subsection{\secHump}\label{sec:hump}
-\ifexnum\else\paragraph{Hump with a layer of fixed width}\fi
+\subsection{Example 2: Hump with a layer of fixed width}\label{sec:hump}
 Let $\Omega=(0,1)^2$, $\bb=(2,3)$, $c=1$ and $T=0.5$. The exact solution is
 \[
 u=16\sin(\pi t)\,x(1-x)y(1-y)\bigl(0.5+\pi^{-1}\arctan(d(r_0^2-|\mathbf x-\mathbf x_0|^2))\bigr)
@@ -1048,7 +1031,7 @@ $I^h_{\mathrm{eff}}$, $\eps=10^{-2}$  & 7.13 & 7.18 & 6.88 & 7.19\\
 \end{table}
 
 
-\ifexnum\subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}\fi
+\subsection{SUPG and AFC on the rotating bodies}\label{sec:supgafc}
 \paragraph{SUPG and AFC on an identical mesh}\label{sec:samemesh}
 To separate the stabilization from the spatial adaptivity, we first compare the methods on the
 rotating bodies with variable speed on the same uniform mesh $h=1/128$
@@ -1183,7 +1166,7 @@ $8$--$10\,\%$.
 % ===========================================================================
 \begingroup
 \renewcommand{\new}[1]{#1}
-\subsection{\secThreeD}\label{sec:3d}
+\subsection{Example 3: Three-dimensional transport with an interior layer}\label{sec:3d}
 
 We next consider a three-dimensional transport problem with interior layers. This example tests the
 damped Ritz start value \eqref{eq:ritz} on \new{regenerated} unstructured meshes. It also compares
