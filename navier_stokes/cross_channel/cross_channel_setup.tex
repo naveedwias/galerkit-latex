@@ -1,6 +1,8 @@
 % Cross-shaped channel with a square obstacle and two switched inlets: geometry and data,
 % transcribed from the hand sketch "tnse_example.pdf" (DAEDALUS RTG 2433).
-% Mesh and boundary description for ParMooN: ParMooN-2026 scripts/make_cross_channel_mesh.py
+% Mesh and boundary description for ParMooN: ParMooN-2026 scripts/make_cross_channel_mesh.py;
+% example header include/Examples/TNSE_2D/TNSE_cross_channel.h (Example_TimeNSE2D 39), input file
+% data/input_files/tnse2d_adaptive_spg_cross_channel.dat
 % (same geometry, same boundary numbering). The macros \aArm, \wHalf, \sObs set the geometry.
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,bm}
@@ -131,7 +133,11 @@ comp. & type & segment & comp. & type & segment\\
 \item $\nu$: the sketch asks for laminar flow only. Example: $\nu=10^{-2}$ gives $Re_D=50$, $Re_{2w}\approx133$.
 Whether the wake behind the square stays steady at this $Re_D$ in this confined crossing is not known here.
 \item $\bm u_0$: $g_1(0)=1$, so $\bm u_0=\bm 0$ is incompatible with the inflow at $t=0$ (impulsive start). Options: a ramp
-of $g_1$ on $[0,t_r]$, or $\bm u_0$ the steady solution with inlet~1 only.
+of $g_1$ on $[0,t_r]$, or $\bm u_0$ the steady solution with inlet~1 only. Observed with the adaptive
+SUPG/PSPG/grad-div program (\texttt{tnse2d\_adaptive\_spg}, example 39): without ramp the initial mesh adaptation
+refines everywhere (1\,794 $\to$ 114\,692 cells in two steps); with $g_1(t)\,S(t/t_r)$,
+$S(\tau)=\tau^3(10-15\tau+6\tau^2)$, $t_r=0.25$, the run is regular (5\,408 cells at $t=0.6$). The ParMooN input file
+uses $t_r=0.25$.
 \item Length of the arms: the sketch notes that inlets and outlets may have to be moved further away from
 the obstacle; $a$ is a parameter (\verb|--arm| in the mesh script, \verb|\aArm| here).
 \end{itemize}
