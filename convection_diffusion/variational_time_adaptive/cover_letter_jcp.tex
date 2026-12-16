@@ -23,17 +23,19 @@ Journal of Computational Physics}
 
 \opening{Dear Editor,}
 
-I submit the manuscript \emph{Space-time adaptive variational time discretizations of
-convection-dominated transport: SUPG versus algebraic flux correction} for consideration in the
+I submit the manuscript \emph{Space-time adaptive variational time discretizations for
+evolutionary convection diffusion reaction equations} for consideration in the
 Journal of Computational Physics.
 
 Convection-dominated transport has thin layers and phases of very different speed. Higher-order
 variational time discretizations, the continuous Galerkin--Petrov methods cGP($k$) and the
 discontinuous Galerkin methods dG($k$), provide inexpensive and accurate indicators of the time
-error. So far they have been combined with linear stabilizations on fixed meshes. Bounded spatial
-discretizations, such as algebraic flux correction (AFC), have not been formulated for them. For
-$k\ge1$, these methods couple several time levels inside each interval with coefficients of both
-signs. Limiting the spatial fluxes alone therefore does not preserve bounds at the time nodes.
+error. So far they have been combined with linear stabilizations such as SUPG. Flux-corrected transport
+and algebraic flux correction (AFC) are well developed for one-step time discretizations, where the
+limiter acts on spatial fluxes. For $k\ge1$, however, cGP($k$) and dG($k$) couple several time
+levels inside each interval with coefficients of both signs. Limiting the spatial fluxes alone
+therefore does not preserve bounds at the time nodes. To our knowledge, no limiter has been
+formulated for this coupled system.
 
 The manuscript closes this gap and studies the resulting space-time adaptive algorithm. Its main
 contributions are the following.
@@ -52,8 +54,9 @@ contributions are the following.
   order of magnitude, and remove it with a damped Ritz start value.
 \item Numerical studies in two and three dimensions show that the time indicators are asymptotically
   exact and that the tolerance controls the local error up to a moderate factor. On the
-  rotating-body benchmark, AFC keeps the solution in its physical range, while a tuned SUPG reaches
-  the same $L^2$ accuracy at lower cost but with growing oscillations. In three dimensions, on
+  rotating-body benchmark, AFC keeps the solution in its physical range and, with the standard
+  stabilization parameter, is more accurate than SUPG on the same mesh, at a higher cost. A tuned
+  SUPG reaches the same $L^2$ accuracy at lower cost, but with growing oscillations. In three dimensions, on
   regenerated unstructured meshes, the Ritz start reduces the time steps of cGP(2) by a factor of
   about three, and dG(2) is the cheapest of four time discretizations.
 \end{itemize}
