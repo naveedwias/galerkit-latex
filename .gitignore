@@ -5,3 +5,6 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# run summaries read by the two-inlet figure script
+!navier_stokes/two_inlets/runs/*/run.log
