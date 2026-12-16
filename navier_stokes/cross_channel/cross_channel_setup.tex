@@ -1,0 +1,138 @@
+% Cross-shaped channel with a square obstacle and two switched inlets: geometry and data,
+% transcribed from the hand sketch "tnse_example.pdf" (DAEDALUS RTG 2433).
+% Mesh and boundary description for ParMooN: ParMooN-2026 scripts/make_cross_channel_mesh.py
+% (same geometry, same boundary numbering). The macros \aArm, \wHalf, \sObs set the geometry.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,bm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\aArm}{3}     % half length a of the channels
+\newcommand{\wHalf}{1}    % half width w of the channels
+\newcommand{\sObs}{0.25}  % half side s of the obstacle
+\definecolor{cIn}{HTML}{D62728}
+\definecolor{cOut}{HTML}{2CA02C}
+
+\begin{document}
+\section*{Cross channel with a square obstacle and two switched inlets}
+
+\paragraph{Domain.} With $a=3$, $w=1$, $s=0.25$,
+\[
+\Omega=\bigl((-a,a)\times(-w,w)\ \cup\ (-w,w)\times(-a,a)\bigr)\setminus[-s,s]^2 ,
+\]
+a horizontal and a vertical channel of width $2w=2$ crossing at the origin, with the square obstacle
+$[-s,s]^2=[-0.25,0.25]^2$ (side $D=0.5$) in the crossing; $|\Omega|=8aw-4w^2-4s^2=19.75$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=1.15cm,>=Stealth]
+  \pgfmathsetmacro{\a}{\aArm}\pgfmathsetmacro{\w}{\wHalf}\pgfmathsetmacro{\s}{\sObs}
+  \fill[gray!8] (-\a,-\w) -- (-\w,-\w) -- (-\w,-\a) -- (\w,-\a) -- (\w,-\w) -- (\a,-\w) -- (\a,\w)
+        -- (\w,\w) -- (\w,\a) -- (-\w,\a) -- (-\w,\w) -- (-\a,\w) -- cycle;
+  \draw[->,gray] (-\a-0.7,0) -- (\a+0.9,0) node[right,black]{$x$};
+  \draw[->,gray] (0,-\a-0.6) -- (0,\a+0.9) node[above,black]{$y$};
+  \draw[thick] (-\a,-\w) -- (-\w,-\w) -- (-\w,-\a);
+  \draw[thick] (\w,-\a) -- (\w,-\w) -- (\a,-\w);
+  \draw[thick] (\a,\w) -- (\w,\w) -- (\w,\a);
+  \draw[thick] (-\w,\a) -- (-\w,\w) -- (-\a,\w);
+  \draw[very thick,cIn]  (-\a,-\w) -- (-\a,\w) node[midway,left=2pt,yshift=14pt]{$\Gamma_{\mathrm{in},1}$};
+  \draw[very thick,cIn]  (-\w,\a) -- (\w,\a) node[midway,above=8pt]{$\Gamma_{\mathrm{in},2}$};
+  \draw[very thick,cOut] (\a,-\w) -- (\a,\w) node[midway,right=2pt,yshift=14pt]{$\Gamma_{\mathrm{out},1}$};
+  \draw[very thick,cOut] (-\w,-\a) -- (\w,-\a) node[midway,below=2pt]{$\Gamma_{\mathrm{out},2}$};
+  \foreach \t in {0.1,0.2,...,0.95} {
+    \pgfmathsetmacro{\yy}{-\w+2*\w*\t}\pgfmathsetmacro{\v}{0.6*(1-(\yy/\w)^2)}
+    \draw[->,cIn,thin] (-\a,\yy) -- (-\a+\v,\yy);
+    \draw[->,cIn,thin] (\yy,\a) -- (\yy,\a-\v);
+  }
+  \fill[gray!60,draw=black,thick] (-\s,-\s) rectangle (\s,\s);
+  \node[font=\small,anchor=west] at (0.35,0.35) {$[-s,s]^2$};
+  \foreach \p in {1,2,3} {
+    \draw[gray] (\p,0.05) -- (\p,-0.05) node[below,font=\scriptsize,black]{$\p$};
+    \draw[gray] (-\p,0.05) -- (-\p,-0.05) node[below,font=\scriptsize,black]{$-\p$};
+    \draw[gray] (0.05,\p) -- (-0.05,\p) node[left,font=\scriptsize,black]{$\p$};
+    \draw[gray] (0.05,-\p) -- (-0.05,-\p) node[left,font=\scriptsize,black]{$-\p$};
+  }
+  \node at (2.1,2.1) {$\Omega$};
+\end{tikzpicture}
+\caption{Geometry (to scale) with the inflow profiles at full strength. Red: inlets, green: outlets
+(do nothing), black: no-slip walls.}
+\end{figure}
+
+\paragraph{Problem.} Find $(\bm u,p)$ on $(0,T]\times\Omega$, $T=2$, with
+\[
+\partial_t\bm u-\nu\Delta\bm u+(\bm u\cdot\nabla)\bm u+\nabla p=\bm 0,\qquad \nabla\cdot\bm u=0,
+\]
+and the boundary conditions
+\begin{align*}
+\bm u&=g_1(t)\,U\Bigl(1-\frac{y^2}{w^2}\Bigr)\begin{pmatrix}1\\0\end{pmatrix}&&\text{on }\Gamma_{\mathrm{in},1}=\{-a\}\times(-w,w),\\
+\bm u&=g_2(t)\,U\Bigl(1-\frac{x^2}{w^2}\Bigr)\begin{pmatrix}0\\-1\end{pmatrix}&&\text{on }\Gamma_{\mathrm{in},2}=(-w,w)\times\{a\},\\
+(\nu\nabla\bm u-p\mathbb I)\bm n&=\bm 0&&\text{on }\Gamma_{\mathrm{out},1}=\{a\}\times(-w,w)\text{ and }\Gamma_{\mathrm{out},2}=(-w,w)\times\{-a\},\\
+\bm u&=\bm 0&&\text{on the walls and on }\partial[-s,s]^2,
+\end{align*}
+with $U=1$ and
+\[
+g_1(t)=\begin{cases}1,&t\in[0,\tfrac12),\\ \cos^2\bigl(\tfrac\pi2(t-\tfrac12)\bigr),&t\in[\tfrac12,\tfrac32],\\ 0,&t\in(\tfrac32,2],\end{cases}
+\qquad
+g_2(t)=\begin{cases}0,&t\in[0,\tfrac12),\\ \sin^2\bigl(\tfrac\pi2(t-\tfrac12)\bigr),&t\in[\tfrac12,\tfrac32],\\ 1,&t\in(\tfrac32,2].\end{cases}
+\]
+For $w=1$, $U=1$ these are the sketch's $(-(y-1)(y+1),0)^T$ and $(0,(x-1)(x+1))^T$: inflow to the right at
+$x=-a$ and downwards at $y=a$.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,height=3.4cm,xmin=0,xmax=2,ymin=-0.05,ymax=1.1,xlabel={$t$},
+    xtick={0,0.5,1,1.5,2},ytick={0,0.5,1},legend style={draw=none,font=\small,at={(1.03,0.5)},anchor=west},
+    tick label style={font=\small},label style={font=\small}]
+  \addplot[cIn,thick,domain=0:2,samples=300] {x<0.5 ? 1 : (x>1.5 ? 0 : cos(deg(pi/2*(x-0.5)))^2)};
+  \addlegendentry{$g_1$}
+  \addplot[blue,thick,dashed,domain=0:2,samples=300] {x<0.5 ? 0 : (x>1.5 ? 1 : sin(deg(pi/2*(x-0.5)))^2)};
+  \addlegendentry{$g_2$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Properties} (checked).
+\begin{itemize}
+\item $g_1+g_2\equiv1$; the inflow rate $\int_{\Gamma_{\mathrm{in},1}}u_1\,dy+\int_{\Gamma_{\mathrm{in},2}}(-u_2)\,dx=\frac43Uw$ is
+constant; only the position of the inflow changes. The split between the two outlets is not prescribed.
+\item $g_1,g_2\in C^1([0,2])$, not $C^2$: $g_i''$ jumps by $\pm\pi^2/2$ at $t=\frac12,\frac32$.
+\item Mean inflow velocity $\bar U=\frac23U$; Reynolds numbers $Re_D=UD/\nu=0.5/\nu$ (obstacle),
+$Re_{2w}=2\bar Uw/\nu=\frac43/\nu$ (channel).
+\end{itemize}
+
+\paragraph{Boundary components} (ParMooN numbering of \texttt{make\_cross\_channel\_mesh.py}; outer boundary
+counterclockwise from $(-a,-w)$, obstacle clockwise from $(-s,-s)$; mesh edge reference $=$ component $+1$).
+\begin{center}\small
+\begin{tabular}{@{}rll@{\qquad}rll@{}}
+\toprule
+comp. & type & segment & comp. & type & segment\\
+\midrule
+0 & wall & $y=-w$, $x\in(-a,-w)$ & 8 & inlet 2 & $y=a$, $x\in(-w,w)$\\
+1 & wall & $x=-w$, $y\in(-a,-w)$ & 9 & wall & $x=-w$, $y\in(w,a)$\\
+2 & outlet 2 & $y=-a$, $x\in(-w,w)$ & 10 & wall & $y=w$, $x\in(-a,-w)$\\
+3 & wall & $x=w$, $y\in(-a,-w)$ & 11 & inlet 1 & $x=-a$, $y\in(-w,w)$\\
+4 & wall & $y=-w$, $x\in(w,a)$ & 12 & obstacle & $x=-s$\\
+5 & outlet 1 & $x=a$, $y\in(-w,w)$ & 13 & obstacle & $y=s$\\
+6 & wall & $y=w$, $x\in(w,a)$ & 14 & obstacle & $x=s$\\
+7 & wall & $x=w$, $y\in(w,a)$ & 15 & obstacle & $y=-s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Not specified in the sketch} (to be decided).
+\begin{itemize}
+\item $\nu$: the sketch asks for laminar flow only. Example: $\nu=10^{-2}$ gives $Re_D=50$, $Re_{2w}\approx133$.
+Whether the wake behind the square stays steady at this $Re_D$ in this confined crossing is not known here.
+\item $\bm u_0$: $g_1(0)=1$, so $\bm u_0=\bm 0$ is incompatible with the inflow at $t=0$ (impulsive start). Options: a ramp
+of $g_1$ on $[0,t_r]$, or $\bm u_0$ the steady solution with inlet~1 only.
+\item Length of the arms: the sketch notes that inlets and outlets may have to be moved further away from
+the obstacle; $a$ is a parameter (\verb|--arm| in the mesh script, \verb|\aArm| here).
+\end{itemize}
+\end{document}
