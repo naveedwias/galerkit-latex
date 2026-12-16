@@ -1,0 +1,8 @@
+ramp     t in [0, 0.25]: c_D 0.0013 .. 7.3221, c_L -2.8054 .. -0.0005, cells 1794 .. 6791
+inlet 1  t in [0.25, 0.5]: c_D 0.7783 .. 1.2423, c_L -0.5610 .. -0.3987, cells 5478 .. 6126
+switch   t in [0.5, 1.5]: c_D -0.5057 .. 0.7708, c_L -1.5434 .. -0.4030, cells 5221 .. 5478
+inlet 2  t in [1.5, 2]: c_D 0.3133 .. 0.4232, c_L -0.7093 .. -0.6074, cells 4910 .. 5221
+at T = 2: c_D 0.4232, c_L -0.6074, cells 4910
+accepted steps 765, dt 1.51e-04 .. 2.00e-02
+TR-AB2: 765 accepted and 67 rejected steps (152 backward Euler)
+--- TIME: time for entire ParMooN program: 1318.67, 1338.91 s (CPU time, wall time)

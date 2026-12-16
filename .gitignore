@@ -8,3 +8,4 @@
 
 # run summaries read by the two-inlet figure script
 !navier_stokes/two_inlets/runs/*/run.log
+!navier_stokes/cross_channel/runs/*/run.log

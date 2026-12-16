@@ -16,3 +16,10 @@ ParMooN-2026 `scripts/make_cross_channel_mesh.py` (same numbering of the boundar
 python3 ../ParMooN-2026/scripts/make_cross_channel_mesh.py --out data/mesh/cross_channel --plot cross_channel.png
 pdflatex cross_channel_setup.tex
 ```
+
+## Run and figures
+
+`runs/std/`: the run of `tnse2d_adaptive_spg` with the repository input file (cross_channel_ramp 0.25,
+T = 2; 765 accepted steps, 22 min on one core): step table, `run.log` summary, `ti.dat`, `meta.txt`
+(provenance), and the vtk files of the figures (solutions at t = 0.25, 0.5, 1, 1.5, 2 and the meshes
+nearest to these times). `scripts/cross_channel_figures.py` draws `fig/` from it (`make figures`).
