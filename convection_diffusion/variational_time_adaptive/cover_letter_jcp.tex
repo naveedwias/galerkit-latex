@@ -4,11 +4,7 @@
 \usepackage{amsmath,amssymb}
 \setlength{\parskip}{0.5em}
 
-\signature{Naveed Ahmed\\
-Department of Mathematics and Natural Sciences\\
-Gulf University for Science and Technology\\
-Mishref, Kuwait\\
-\texttt{ahmed.n@gust.edu.kw}}
+\signature{Naveed Ahmed}
 
 \address{Naveed Ahmed\\
 Department of Mathematics and Natural Sciences\\
@@ -18,60 +14,38 @@ Mishref, Kuwait\\
 
 \begin{document}
 
-\begin{letter}{The Editor\\
+\begin{letter}{The Editors\\
 Journal of Computational Physics}
 
-\opening{Dear Editor,}
+\opening{Dear Editors,}
 
-I submit the manuscript \emph{Space-time adaptive variational time discretizations for
-evolutionary convection diffusion reaction equations} for consideration in the
-Journal of Computational Physics.
+I would like to submit my manuscript
 
-Convection-dominated transport has thin layers and phases of very different speed. Higher-order
-variational time discretizations, the continuous Galerkin--Petrov methods cGP($k$) and the
-discontinuous Galerkin methods dG($k$), provide inexpensive and accurate indicators of the time
-error. So far they have been combined with linear stabilizations such as SUPG. Flux-corrected transport
-and algebraic flux correction (AFC) are well developed for one-step time discretizations, where the
-limiter acts on spatial fluxes. For $k\ge1$, however, cGP($k$) and dG($k$) couple several time
-levels inside each interval with coefficients of both signs. Limiting the spatial fluxes alone
-therefore does not preserve bounds at the time nodes. To our knowledge, no limiter has been
-formulated for this coupled system.
+\begin{center}
+N.~Ahmed\\
+\emph{Space-time adaptive variational time discretizations for evolutionary convection diffusion
+reaction equations}
+\end{center}
 
-The manuscript closes this gap and studies the resulting space-time adaptive algorithm. Its main
-contributions are the following.
-\begin{itemize}
-\item A space-time AFC scheme for cGP($k$) and dG($k$). The interval system is split into a
-  low-order part and fluxes between the time levels, to the start value and, for cGP, of the
-  explicit start-value term. All fluxes are limited together. We prove a maximum principle at the
-  time nodes for every time step, under two conditions on the time scheme that hold for all
-  cGP($k$) and dG($k$) with $k\le3$. It is local without relaxation and global with the relaxed
-  bounds used in the computations. The scheme is defined completely, including the nonlinear solver.
-\item We show that the start-value term is necessary for consistency. For time-dependent
-  convection and a stabilization parameter that does not scale with the convection, the SUPG mass
-  matrix must follow the quadrature of the variational form. With the simpler form, the time error
-  stalls.
-\item We identify a transient after mesh changes, which can increase the number of time steps by an
-  order of magnitude, and remove it with a damped Ritz start value.
-\item Numerical studies in two and three dimensions show that the time indicators are asymptotically
-  exact and that the tolerance controls the local error up to a moderate factor. On the
-  rotating-body benchmark, AFC keeps the solution in its physical range and, with the standard
-  stabilization parameter, is more accurate than SUPG on the same mesh, at a higher cost. A tuned
-  SUPG reaches the same $L^2$ accuracy at lower cost, but with growing oscillations. In three dimensions, on
-  regenerated unstructured meshes, the Ritz start reduces the time steps of cGP(2) by a factor of
-  about three, and dG(2) is the cheapest of four time discretizations.
-\end{itemize}
+to the \emph{Journal of Computational Physics}.
 
-I believe that the work fits the scope of the Journal of Computational Physics. It combines new
-algorithms with their analysis and a careful assessment of accuracy and cost, for a problem class
-that is central in computational physics. The comparison of a linear and a bounded stabilization
-under the same adaptive control should also help practitioners to choose between them.
+This paper proposes a space-time adaptive algorithm for convection-dominated transport. The
+continuous Galerkin--Petrov methods cGP($k$) and the discontinuous Galerkin methods dG($k$) are used
+in time, and the SUPG method or algebraic flux correction (AFC) in space. For $k\ge1$, these time
+discretizations couple several time levels with coefficients of both signs, so that limiting the
+spatial fluxes alone does not preserve bounds. To this end, the temporal and the spatial fluxes are
+limited together. This gives a maximum principle at the time nodes for every time step. Moreover, it
+is shown that the start-value term is necessary for consistency, and that a damped Ritz start value
+removes a transient after mesh changes that can increase the number of time steps by an order of
+magnitude. Numerical studies in two and three dimensions show that the time indicators are
+asymptotically exact. They also compare SUPG and AFC under the same adaptive control. AFC keeps the
+solution in its physical range, while a tuned SUPG is cheaper but produces growing oscillations.
 
-The manuscript is original. It has not been published and is not under consideration for
-publication elsewhere. I am the sole author and declare no competing interests. The implementation
-is part of the finite element package ParMooN. The scripts and data that reproduce all figures and
-tables are available from the author on request.
+I think that the contents and the results of this manuscript are of interest for the audience of
+the \emph{Journal of Computational Physics}.
 
-Thank you for considering this manuscript.
+The manuscript has not been published and is not under consideration for publication elsewhere. I
+declare no competing interests.
 
 \closing{Sincerely,}
 
