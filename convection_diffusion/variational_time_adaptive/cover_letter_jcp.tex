@@ -29,23 +29,16 @@ reaction equations}
 
 to the \emph{Journal of Computational Physics}.
 
-This paper proposes a space-time adaptive algorithm for convection-dominated transport. The
-continuous Galerkin--Petrov methods cGP($k$) and the discontinuous Galerkin methods dG($k$) are used
-in time, and the SUPG method or algebraic flux correction (AFC) in space. For $k\ge1$, these time
-discretizations couple several time levels with coefficients of both signs, so that limiting the
-spatial fluxes alone does not preserve bounds. To this end, the temporal and the spatial fluxes are
-limited together. This gives a maximum principle at the time nodes for every time step. Moreover, it
-is shown that the start-value term is necessary for consistency, and that a damped Ritz start value
-removes a transient after mesh changes that can increase the number of time steps by an order of
-magnitude. Numerical studies in two and three dimensions show that the time indicators are
-asymptotically exact. They also compare SUPG and AFC under the same adaptive control. AFC keeps the
-solution in its physical range, while a tuned SUPG is cheaper but produces growing oscillations.
+This paper proposes a space-time adaptive algorithm for convection-dominated transport. To this
+end, the variational time discretizations cGP($k$) and dG($k$) are combined with the SUPG method or
+with algebraic flux correction (AFC) in space. For AFC, the temporal and the spatial fluxes are
+limited together, which gives a maximum principle at the time nodes for every time step. A damped
+Ritz start value removes a transient after mesh changes. Numerical studies in two and three
+dimensions show that the time indicators are asymptotically exact. Finally, SUPG and AFC are
+compared under the same adaptive control.
 
 I think that the contents and the results of this manuscript are of interest for the audience of
 the \emph{Journal of Computational Physics}.
-
-The manuscript has not been published and is not under consideration for publication elsewhere. I
-declare no competing interests.
 
 \closing{Sincerely,}
 
