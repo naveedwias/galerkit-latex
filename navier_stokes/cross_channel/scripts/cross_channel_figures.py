@@ -11,6 +11,11 @@ Writes to OUTDIR:
   cc_flow.png    speed |u| and vorticity at the given times (one column per time)
   cc_mesh.pdf    adaptive meshes at the given times (black edges on white)
   cc_numbers.txt ranges of c_D, c_L per phase, step counts, cells
+  cc_mirror.pdf  (with --mirror) c_D, c_L against the mirror image of the state before the switch,
+                 and the flux through the two outlets over t (from all solution files)
+Mirror check: the reflection (x, y) -> (-y, -x) maps the domain onto itself and inlet 1 / outlet 2
+onto inlet 2 / outlet 1, so a steady state with inlet 2 is the reflection of the steady state with
+inlet 1: c_D(after) = -c_L(before), c_L(after) = -c_D(before), flux out_1(after) = flux out_2(before).
 """
 import argparse
 import glob
@@ -25,7 +30,7 @@ from matplotlib.collections import PolyCollection
 
 plt.rcParams.update({'font.size': 8, 'savefig.bbox': 'tight'})
 TABLE = 'tnse2d_adaptive_spg_cross_channel_table.txt'
-OUT_DT = 0.05          # adaptive_output_time of the input file
+OUT_DT = 0.05          # adaptive_output_time of the input file (--out_dt)
 
 
 def read_table(rundir):
@@ -140,6 +145,57 @@ def fig_mesh(rundir, times, out):
     plt.close(fig)
 
 
+def outlet_fluxes(rundir):
+    """flux through x = a (out_1) and y = -a (out_2) from the vertex values of every solution file;
+    cached in RUNDIR/outlet_fluxes.txt (t, flux out_1, flux out_2, min u.n), which is read instead
+    when it exists (so that only the snapshot files need to be kept)"""
+    cache = os.path.join(rundir, 'outlet_fluxes.txt')
+    if os.path.exists(cache):
+        return np.atleast_2d(np.loadtxt(cache))
+    res = []
+    for f in glob.glob(os.path.join(rundir, 'vtk', 'tnse_cross_channel[0-9]*.vtk')):
+        k = int(re.search(r'(\d+)\.vtk$', f).group(1))
+        P, C, d = read_vtk(f)
+        a = P[:, 0].max()
+        r = np.abs(P[:, 0] - a) < 1e-9
+        b = np.abs(P[:, 1] + a) < 1e-9
+        o1, o2 = np.argsort(P[r, 1]), np.argsort(P[b, 0])
+        q1 = np.trapezoid(d['u0'][r][o1], P[r, 1][o1])
+        q2 = np.trapezoid(-d['u1'][b][o2], P[b, 0][o2])
+        res.append((k * OUT_DT, q1, q2, min(d['u0'][r].min(), (-d['u1'][b]).min())))
+    res = np.array(sorted(res))
+    np.savetxt(cache, res, fmt='%.6e', header='t flux_out1 flux_out2 min_u.n (vertex values, trapezoidal rule)')
+    return res
+
+
+def fig_mirror(T, rundir, out, ramp, sw):
+    t = T['time']
+    i0 = np.searchsorted(t, sw[0]) - 1          # last step before the switch
+    cd0, cl0 = T['drag'][i0], T['lift'][i0]
+    Q = outlet_fluxes(rundir)
+    fig, ax = plt.subplots(3, 1, figsize=(6.5, 6.0), sharex=True)
+    for a, key, lab, target in ((ax[0], 'drag', r'$c_D$', -cl0), (ax[1], 'lift', r'$c_L$', -cd0)):
+        shade(a, ramp, sw)
+        a.plot(t, T[key], 'k', lw=1)
+        a.axhline(target, color='tab:red', ls='--', lw=1)
+        a.text(t[-1], target, ' mirror of t = %.2f' % t[i0], color='tab:red', va='bottom', ha='right', fontsize=7)
+        a.set_ylabel(lab)
+        a.grid(alpha=0.3)
+    shade(ax[2], ramp, sw)
+    ax[2].plot(Q[:, 0], Q[:, 1], 'o-', ms=2.5, lw=1, color='tab:blue', label='out$_1$ (x = a)')
+    ax[2].plot(Q[:, 0], Q[:, 2], 's-', ms=2.5, lw=1, color='tab:orange', label='out$_2$ (y = -a)')
+    ax[2].plot(Q[:, 0], Q[:, 1] + Q[:, 2], '-', lw=0.8, color='0.4', label='sum (inflow 4/3)')
+    ax[2].axhline(4 / 3, color='0.4', ls=':', lw=0.8)
+    ax[2].set_ylabel('outlet flux')
+    ax[2].set_xlabel('t')
+    ax[2].legend(fontsize=7, ncol=3, loc='lower right')
+    ax[2].grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    return Q, i0
+
+
 def numbers(T, rundir, out, ramp, sw):
     t = T['time']
     lines = []
@@ -166,13 +222,31 @@ def main():
     ap.add_argument('--times', type=float, nargs='+', default=[0.5, 1.0, 1.5, 2.0])
     ap.add_argument('--ramp', type=float, default=0.25)
     ap.add_argument('--switch', type=float, nargs=2, default=[0.5, 1.5])
+    ap.add_argument('--out_dt', type=float, default=0.05, help='adaptive_output_time of the run')
+    ap.add_argument('--mirror', action='store_true', help='also draw cc_mirror.pdf')
     o = ap.parse_args()
+    global OUT_DT
+    OUT_DT = o.out_dt
     os.makedirs(o.outdir, exist_ok=True)
     T = read_table(o.rundir)
     fig_qoi(T, os.path.join(o.outdir, 'cc_qoi.pdf'), o.ramp, o.switch)
     fig_flow(o.rundir, o.times, os.path.join(o.outdir, 'cc_flow.png'))
     fig_mesh(o.rundir, o.times, os.path.join(o.outdir, 'cc_mesh.pdf'))
     numbers(T, o.rundir, os.path.join(o.outdir, 'cc_numbers.txt'), o.ramp, o.switch)
+    if o.mirror:
+        Q, i0 = fig_mirror(T, o.rundir, os.path.join(o.outdir, 'cc_mirror.pdf'), o.ramp, o.switch)
+        lines = ['mirror check (state before the switch at t = %.3f, state at T = %.3f):' % (T['time'][i0], T['time'][-1]),
+                 '  c_D(T) = %.4f  vs  -c_L(before) = %.4f' % (T['drag'][-1], -T['lift'][i0]),
+                 '  c_L(T) = %.4f  vs  -c_D(before) = %.4f' % (T['lift'][-1], -T['drag'][i0])]
+        k0 = np.argmin(np.abs(Q[:, 0] - o.switch[0]))
+        lines += ['  outlet fluxes at t = %g: out_1 %.4f, out_2 %.4f; at t = %g: out_1 %.4f, out_2 %.4f'
+                  % (Q[k0, 0], Q[k0, 1], Q[k0, 2], Q[-1, 0], Q[-1, 1], Q[-1, 2]),
+                  '  min u.n on the outlets over all files: %.2e' % Q[:, 3].min(),
+                  '  outflow / inflow (4/3) for t >= ramp: %.4f .. %.4f'
+                  % ((Q[Q[:, 0] >= o.ramp, 1] + Q[Q[:, 0] >= o.ramp, 2]).min() * 0.75,
+                     (Q[Q[:, 0] >= o.ramp, 1] + Q[Q[:, 0] >= o.ramp, 2]).max() * 0.75)]
+        open(os.path.join(o.outdir, 'cc_numbers.txt'), 'a').write('\n'.join(lines) + '\n')
+        print('\n'.join(lines))
 
 
 if __name__ == '__main__':

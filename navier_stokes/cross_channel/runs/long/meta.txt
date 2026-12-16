@@ -1,0 +1,13 @@
+name cc_long
+host vm
+cpu Intel(R) Xeon(R) Processor @ 2.30GHz
+submit_file manual
+repo_at_run 1967008a9fd26f03526988e28b416781314bab31 branch claude/kind-babbage-cp1hqc clean
+program /home/user/parmoon-build/parMooN_tnse2d_adaptive_spg_SEQUENTIAL md5 419137da4da4bb014171349bf108210c
+build_commit unknown (no parmoon_build_info.txt next to the program; build with build.sub)
+input ../ParMooN-2026/data/input_files/tnse2d_adaptive_spg_cross_channel.dat md5 e60391c76c0b2085982aa9528f2e3ba7
+arguments ../ParMooN-2026/data/input_files/tnse2d_adaptive_spg_cross_channel.dat cross_channel_ramp=1.0 cross_channel_switch_start=10.0 cross_channel_switch_end=13.0 time_end=20.0 adaptive_output_time=0.5 trab2_dt_max=0.05
+start 2026-12-16T19:55:27+00:00
+end 2026-12-16T20:30:56+00:00
+wall 2128.4
+status 0

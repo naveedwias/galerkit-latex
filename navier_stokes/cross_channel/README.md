@@ -23,3 +23,10 @@ pdflatex cross_channel_setup.tex
 T = 2; 765 accepted steps, 22 min on one core): step table, `run.log` summary, `ti.dat`, `meta.txt`
 (provenance), and the vtk files of the figures (solutions at t = 0.25, 0.5, 1, 1.5, 2 and the meshes
 nearest to these times). `scripts/cross_channel_figures.py` draws `fig/` from it (`make figures`).
+
+`runs/long/`: the same with the time scales stretched (cross_channel_ramp 1, switch on [10, 13],
+T = 20, output every 0.5, trab2_dt_max 0.05; 1608 accepted steps, 35 min): table, `run.log`
+summary, `ti.dat`, `meta.txt`, `outlet_fluxes.txt` (fluxes through both outlets from all 41
+solution files, cached by the script) and the vtk files of the snapshots t = 5, 10, 11.5, 13, 20.
+Figures in `fig/long/`, including `cc_mirror.pdf` (state after the switch against the mirror image
+of the state before it, outlet fluxes over t).
