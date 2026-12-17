@@ -15,7 +15,7 @@ and lift coefficients on the obstacle.
 
 The code is in `include/Examples/TNSE_2D/TNSE_two_inlets.h`. The input file is
 `data/input_files/tnse2d_adaptive_spg_two_inlets.dat`. The mesh comes from
-`scripts/make_two_inlets_mesh.py` (`data/mesh/two_inlets/two_inlets.{PRM,mesh}`).
+`scripts/navier_stokes/time_dependent/make_two_inlets_mesh.py` (`data/mesh/two_inlets/two_inlets.{PRM,mesh}`).
 
 Status of the claims below:
 - *checked*: read off the run tables, logs or vtk files.
@@ -243,7 +243,7 @@ The campaign is prepared:
 bash ../ParMooN-2026/scripts/run_two_inlets_cylinder_study.sh inlets_tol inlets_time inlets_ref plots
 ```
 
-On Condor, use `condor_submit ../ParMooN-2026/scripts/condor/inlets_cyl.sub` and the
+On Condor, use `condor_submit ../ParMooN-2026/scripts/navier_stokes/time_dependent/condor/inlets_cyl.sub` and the
 merge commands in that file.
 
 The figures and tables come from `scripts/two_inlets_cylinder_plots.py --inlets`. For

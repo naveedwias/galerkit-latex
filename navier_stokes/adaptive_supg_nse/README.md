@@ -33,7 +33,7 @@ Not reproducible from `runs/` (the PNG files in `figures/` are kept as they are)
   t = 0.503. Running `make fig FIG="fig6 fig7a fig7b"` would replace the paper's versions, so these are
   not part of `make figures`.
 
-To redo them, rerun the pair studies with ParMooN (`ParMooN-2026/scripts/condor/ls_pairs.sub`,
+To redo them, rerun the pair studies with ParMooN (`ParMooN-2026/scripts/navier_stokes/time_dependent/condor/ls_pairs.sub`,
 merged with `collect_layer_switch.sh`) and copy `pairs_nu1e-2/`, `pairs_nu1e-3/` with their
 `*_files/*/vtk/*mesh_t*.vtk` into `runs/`.
 
@@ -42,5 +42,5 @@ for legend wording in Figures 9, 10b and 11 (the script was edited after those P
 
 Split between the repositories: the running side (ParMooN program, example code, input files, mesh
 generator, run and Condor scripts) is in ParMooN-2026; the plotting scripts are only here.
-`ParMooN-2026/scripts/condor/collect_layer_switch.sh` (part `figures`) calls the script here, found via
+`ParMooN-2026/scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh` (part `figures`) calls the script here, found via
 `GALERKIT_DIR` (default `../galerkit-latex`).

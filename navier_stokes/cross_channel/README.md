@@ -10,17 +10,17 @@ ParMooN example: `include/Examples/TNSE_2D/TNSE_cross_channel.h` (Example_TimeNS
 `data/input_files/tnse2d_adaptive_spg_cross_channel.dat`, mesh `data/mesh/cross_channel/`.
 
 Mesh, boundary description (.PRM) and the boundary data as Python functions:
-ParMooN-2026 `scripts/make_cross_channel_mesh.py` (same numbering of the boundary components).
+ParMooN-2026 `scripts/navier_stokes/time_dependent/make_cross_channel_mesh.py` (same numbering of the boundary components).
 
 ```bash
-python3 ../ParMooN-2026/scripts/make_cross_channel_mesh.py --out data/mesh/cross_channel --plot cross_channel.png
+python3 ../ParMooN-2026/scripts/navier_stokes/time_dependent/make_cross_channel_mesh.py --out data/mesh/cross_channel --plot cross_channel.png
 pdflatex cross_channel_setup.tex
 ```
 
 ## Run and figures
 
-Workflow: the runs are made with ParMooN-2026 (`scripts/condor/cross_channel.sub`, 4 jobs: std,
-long, a8, a8_long; submit from the build folder). `scripts/condor/collect_cross_channel.sh` there
+Workflow: the runs are made with ParMooN-2026 (`scripts/navier_stokes/time_dependent/condor/cross_channel.sub`, 4 jobs: std,
+long, a8, a8_long; submit from the build folder). `scripts/navier_stokes/time_dependent/condor/collect_cross_channel.sh` there
 copies into `runs/<name>/` what the figures need (and computes `outlet_fluxes.txt` from all
 solution files with `scripts/cross_channel_figures.py --fluxes_only`); then `make figures` here.
 Running scripts live in ParMooN, plotting scripts here.

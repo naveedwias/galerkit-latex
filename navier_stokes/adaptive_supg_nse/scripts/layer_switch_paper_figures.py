@@ -2,8 +2,8 @@
 """Figures 1-11 of the manuscript (adaptive SUPG/PSPG/grad-div method for the time-dependent
 Navier-Stokes equations, Section 5, Examples 1 and 2) from the merged run stores.
 
-Run from the build folder after the Condor jobs (scripts/condor/ls_*.sub) have finished and
-scripts/condor/collect_layer_switch.sh has merged them:
+Run from the build folder after the Condor jobs (scripts/navier_stokes/time_dependent/condor/ls_*.sub) have finished and
+scripts/navier_stokes/time_dependent/condor/collect_layer_switch.sh has merged them:
 
   python3 ../ParMooN-2026/scripts/layer_switch_paper_figures.py [--root .] [--out paper_figures] [fig ...]
 

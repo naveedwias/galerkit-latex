@@ -238,7 +238,7 @@ def main():
                     help='flow and mesh figures: show [-zoom, zoom]^2 only (default: whole domain)')
     ap.add_argument('--fluxes_only', action='store_true',
                     help='only write RUNDIR/outlet_fluxes.txt from all solution files (used by '
-                    'ParMooN scripts/condor/collect_cross_channel.sh before the vtk files are thinned out)')
+                    'ParMooN scripts/navier_stokes/time_dependent/condor/collect_cross_channel.sh before the vtk files are thinned out)')
     o = ap.parse_args()
     global OUT_DT, ZOOM
     OUT_DT = o.out_dt
