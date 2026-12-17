@@ -50,9 +50,17 @@ uniform outlet with n edges the rule gives (1 - 1/n^2) times the flux of a parab
 5 edges of length 0.4 at the unrefined outlets of `a8` this is 0.96, which accounts for the
 outflow/inflow ratio 0.954..0.988. The ratio is therefore not a mass-conservation measure.
 
-`runs/a8_long/` (when collected): as `a8` with the switch on [25, 28] and T = 50, so that the state
-before the switch is steady and the mirror check is meaningful; figures in `fig/a8_long/`
-(snapshots t = 10, 25, 26.5, 28, 35, 50).
+`runs/a8_long/`: as `a8` with the switch on [25, 28] and T = 50 (2525 accepted steps, 110 min);
+figures in `fig/a8_long/` (snapshots t = 10, 25, 26.5, 28, 35, 50). The state before the switch
+is steady to about 1e-3 (c_D in [1.0167, 1.0189] on [20, 25]). Mirror check, state at T = 50
+against the reflection of the state at t = 25: c_D 0.0437 vs 0.0440, c_L -1.0137 vs -1.0189
+(agreement to 0.5 % of |c_L|); this confirms that the mismatch of `a8` came from the unsteady
+state at t = 10. Outlet fluxes: out_1(50) = 0.663 vs out_2(25) = 0.654, out_2(50) = 0.618 vs
+out_1(25) = 0.628, i.e. 1.5 % apart; both outlets have the same 6 vertices at both times, the
+fluxes wobble by about 0.005 in time, and the vertex quadrature itself is 4 % low, so this
+difference is within the accuracy of the flux evaluation (the meshes are not mirror-symmetric
+either). No backflow (min u.n >= 0.156 for t >= 1). `meta.txt` of this run: end/wall/status
+added by hand from run.log (the job script was edited while it ran).
 
 `min u.n` in `outlet_fluxes.txt` is taken over the outlet vertices without the two wall corners
 (where u = 0); for `a8` it is at least 0.156 for t >= 1 (no backflow), for `long` -0.311.

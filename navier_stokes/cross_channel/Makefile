@@ -2,7 +2,7 @@
 #   make figures   fig/cc_*: run std (sketch times, T = 2); fig/long/cc_*: run long (switch on
 #                  [10, 13], T = 20) with the mirror check cc_mirror.pdf;
 #                  fig/a8/cc_*: run a8 (arms of length 8, switch on [10, 13], T = 30);
-#                  fig/a8_long/cc_*: run a8_long (switch on [25, 28], T = 50), if collected
+#                  fig/a8_long/cc_*: run a8_long (switch on [25, 28], T = 50; mirror check)
 # The runs come from ParMooN-2026 scripts/navier_stokes/time_dependent/condor/cross_channel.sub; collect_cross_channel.sh
 # there copies them into runs/<name> (the snapshot times below must match its TIMES table).
 #   make pdf       compile cross_channel_setup.tex

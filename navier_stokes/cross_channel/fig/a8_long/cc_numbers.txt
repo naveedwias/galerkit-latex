@@ -1,0 +1,14 @@
+ramp     t in [0, 1]: c_D 0.0000 .. 2.3125, c_L -0.8423 .. -0.0000, cells 4424 .. 8042
+inlet 1  t in [1, 25]: c_D 0.6388 .. 1.0198, c_L -0.3716 .. -0.0034, cells 5888 .. 8047
+switch   t in [25, 28]: c_D 0.4211 .. 1.0183, c_L -0.7800 .. -0.0447, cells 5967 .. 6753
+inlet 2  t in [28, 50]: c_D -0.0071 .. 0.4221, c_L -1.0206 .. -0.6308, cells 6005 .. 6665
+at T = 50: c_D 0.0437, c_L -1.0137, cells 6018
+accepted steps 2525, dt 6.24e-04 .. 5.00e-02
+TR-AB2: 2525 accepted and 283 rejected steps (350 backward Euler)
+--- TIME: time for entire ParMooN program: 6375.76, 6570.91 s (CPU time, wall time)
+mirror check (state before the switch at t = 24.993, state at T = 50.000):
+  c_D(T) = 0.0437  vs  -c_L(before) = 0.0440
+  c_L(T) = -1.0137  vs  -c_D(before) = -1.0189
+  outlet fluxes at t = 25: out_1 0.6276, out_2 0.6536; at t = 50: out_1 0.6627, out_2 0.6179
+  min u.n on the outlets (without the wall corners) over the files with t >= ramp: 1.556e-01
+  outflow / inflow (4/3) for t >= ramp: 0.9540 .. 0.9876
