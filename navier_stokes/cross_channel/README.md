@@ -30,3 +30,16 @@ summary, `ti.dat`, `meta.txt`, `outlet_fluxes.txt` (fluxes through both outlets 
 solution files, cached by the script) and the vtk files of the snapshots t = 5, 10, 11.5, 13, 20.
 Figures in `fig/long/`, including `cc_mirror.pdf` (state after the switch against the mirror image
 of the state before it, outlet fluxes over t).
+
+`runs/a8/`: as `runs/long` on the mesh with arms of length 8 (ParMooN
+`data/mesh/cross_channel_a8`, 4424 initial cells), T = 30; 2032 accepted steps, 87 min. Snapshots
+t = 5, 10, 11.5, 13, 20, 30; figures in `fig/a8/` (flow and mesh zoomed to [-4, 4]^2;
+`cc_flow_full.png` shows the whole domain at t = 10 and 30). Results: no backflow at either outlet
+at any output time (min u.n = 0, attained at the wall corners); the mirror check is closer than for
+a = 3 but not exact (c_D(30) = 0.042 vs 0.075, c_L(30) = -1.018 vs -0.989), consistent with the
+state at t = 10 not yet being steady (c_D still rises by about 0.02 per unit time on [8.5, 10]).
+
+Note on `outlet_fluxes.txt`: the fluxes use the trapezoidal rule on the vertex values only. On a
+uniform outlet with n edges the rule gives (1 - 1/n^2) times the flux of a parabolic profile; with
+5 edges of length 0.4 at the unrefined outlets of `a8` this is 0.96, which accounts for the
+outflow/inflow ratio 0.954..0.988. The ratio is therefore not a mass-conservation measure.
