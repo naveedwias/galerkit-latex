@@ -1,7 +1,7 @@
 Highlights
 
 - Space-time adaptivity with cGP/dG in time and SUPG or AFC in space.
-- Space-time flux limiting gives bounds for every time step.
+- Space-time flux limiting gives bounds at the time nodes for every step.
 - A damped Ritz start value removes the remeshing transient.
 - The time indicators are asymptotically exact.
-- Tuned SUPG is cheaper, but only AFC keeps the solution bounded.
+- At equal L2 error tuned SUPG is cheaper, but only AFC stays bounded.
