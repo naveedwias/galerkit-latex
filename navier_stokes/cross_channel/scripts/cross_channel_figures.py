@@ -2,10 +2,11 @@
 """Figures of the cross-channel example (ParMooN Example_TimeNSE2D 39, tnse2d_adaptive_spg).
 
 python3 cross_channel_figures.py RUNDIR OUTDIR [--times 0.25 0.5 ...] [--ramp 0.25]
-        [--switch 0.5 1.5]
+        [--switch 0.5 1.5] [--out_dt 0.05] [--mirror] [--zoom L]
+python3 cross_channel_figures.py RUNDIR --fluxes_only [--out_dt 0.05]
 
 RUNDIR holds tnse2d_adaptive_spg_cross_channel_table.txt (one line per accepted step) and
-vtk/ (solutions tnse_cross_channel<k>.vtk at t = k * 0.05, meshes tnse_cross_channel_mesh_t<t>.vtk).
+vtk/ (solutions tnse_cross_channel<k>.vtk at t = k * out_dt, meshes tnse_cross_channel_mesh_t<t>.vtk).
 Writes to OUTDIR:
   cc_qoi.pdf     drag and lift coefficients, number of cells, time step, estimator over t
   cc_flow.png    speed |u| and vorticity at the given times (one column per time)
@@ -153,8 +154,10 @@ def fig_mesh(rundir, times, out):
 
 def outlet_fluxes(rundir):
     """flux through x = a (out_1) and y = -a (out_2) from the vertex values of every solution file;
-    cached in RUNDIR/outlet_fluxes.txt (t, flux out_1, flux out_2, min u.n), which is read instead
-    when it exists (so that only the snapshot files need to be kept)"""
+    cached in RUNDIR/outlet_fluxes.txt (t, flux out_1, flux out_2, min u.n without the wall
+    corners), which is read instead when it exists (so that only the snapshot files need to be
+    kept). The trapezoidal rule on the vertex values gives (1 - 1/n^2) times the flux of a
+    parabolic profile on n uniform edges: the sum of the fluxes is no mass-conservation measure."""
     cache = os.path.join(rundir, 'outlet_fluxes.txt')
     if os.path.exists(cache):
         return np.atleast_2d(np.loadtxt(cache))
@@ -168,7 +171,8 @@ def outlet_fluxes(rundir):
         o1, o2 = np.argsort(P[r, 1]), np.argsort(P[b, 0])
         q1 = np.trapezoid(d['u0'][r][o1], P[r, 1][o1])
         q2 = np.trapezoid(-d['u1'][b][o2], P[b, 0][o2])
-        res.append((k * OUT_DT, q1, q2, min(d['u0'][r].min(), (-d['u1'][b]).min())))
+        # min u.n over the outlet vertices without the two wall corners (where u = 0)
+        res.append((k * OUT_DT, q1, q2, min(d['u0'][r][o1][1:-1].min(), (-d['u1'][b][o2][1:-1]).min())))
     res = np.array(sorted(res))
     np.savetxt(cache, res, fmt='%.6e', header='t flux_out1 flux_out2 min_u.n (vertex values, trapezoidal rule)')
     return res
@@ -224,7 +228,7 @@ def numbers(T, rundir, out, ramp, sw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('rundir')
-    ap.add_argument('outdir')
+    ap.add_argument('outdir', nargs='?', help='not needed with --fluxes_only')
     ap.add_argument('--times', type=float, nargs='+', default=[0.5, 1.0, 1.5, 2.0])
     ap.add_argument('--ramp', type=float, default=0.25)
     ap.add_argument('--switch', type=float, nargs=2, default=[0.5, 1.5])
@@ -232,10 +236,19 @@ def main():
     ap.add_argument('--mirror', action='store_true', help='also draw cc_mirror.pdf')
     ap.add_argument('--zoom', type=float, default=None,
                     help='flow and mesh figures: show [-zoom, zoom]^2 only (default: whole domain)')
+    ap.add_argument('--fluxes_only', action='store_true',
+                    help='only write RUNDIR/outlet_fluxes.txt from all solution files (used by '
+                    'ParMooN scripts/condor/collect_cross_channel.sh before the vtk files are thinned out)')
     o = ap.parse_args()
     global OUT_DT, ZOOM
     OUT_DT = o.out_dt
     ZOOM = o.zoom
+    if o.fluxes_only:
+        Q = outlet_fluxes(o.rundir)
+        print('%s: %d solution files, min u.n on the outlets for t > 0: %.3e' % (o.rundir, len(Q), Q[Q[:, 0] > 0, 3].min()))
+        return
+    if o.outdir is None:
+        ap.error('OUTDIR is required')
     os.makedirs(o.outdir, exist_ok=True)
     T = read_table(o.rundir)
     fig_qoi(T, os.path.join(o.outdir, 'cc_qoi.pdf'), o.ramp, o.switch)
@@ -250,7 +263,8 @@ def main():
         k0 = np.argmin(np.abs(Q[:, 0] - o.switch[0]))
         lines += ['  outlet fluxes at t = %g: out_1 %.4f, out_2 %.4f; at t = %g: out_1 %.4f, out_2 %.4f'
                   % (Q[k0, 0], Q[k0, 1], Q[k0, 2], Q[-1, 0], Q[-1, 1], Q[-1, 2]),
-                  '  min u.n on the outlets over all files: %.2e' % Q[:, 3].min(),
+                  '  min u.n on the outlets (without the wall corners) over the files with t >= ramp: %.3e'
+                  % Q[Q[:, 0] >= o.ramp, 3].min(),
                   '  outflow / inflow (4/3) for t >= ramp: %.4f .. %.4f'
                   % ((Q[Q[:, 0] >= o.ramp, 1] + Q[Q[:, 0] >= o.ramp, 2]).min() * 0.75,
                      (Q[Q[:, 0] >= o.ramp, 1] + Q[Q[:, 0] >= o.ramp, 2]).max() * 0.75)]

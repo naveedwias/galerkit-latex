@@ -19,6 +19,12 @@ pdflatex cross_channel_setup.tex
 
 ## Run and figures
 
+Workflow: the runs are made with ParMooN-2026 (`scripts/condor/cross_channel.sub`, 4 jobs: std,
+long, a8, a8_long; submit from the build folder). `scripts/condor/collect_cross_channel.sh` there
+copies into `runs/<name>/` what the figures need (and computes `outlet_fluxes.txt` from all
+solution files with `scripts/cross_channel_figures.py --fluxes_only`); then `make figures` here.
+Running scripts live in ParMooN, plotting scripts here.
+
 `runs/std/`: the run of `tnse2d_adaptive_spg` with the repository input file (cross_channel_ramp 0.25,
 T = 2; 765 accepted steps, 22 min on one core): step table, `run.log` summary, `ti.dat`, `meta.txt`
 (provenance), and the vtk files of the figures (solutions at t = 0.25, 0.5, 1, 1.5, 2 and the meshes
@@ -35,7 +41,7 @@ of the state before it, outlet fluxes over t).
 `data/mesh/cross_channel_a8`, 4424 initial cells), T = 30; 2032 accepted steps, 87 min. Snapshots
 t = 5, 10, 11.5, 13, 20, 30; figures in `fig/a8/` (flow and mesh zoomed to [-4, 4]^2;
 `cc_flow_full.png` shows the whole domain at t = 10 and 30). Results: no backflow at either outlet
-at any output time (min u.n = 0, attained at the wall corners); the mirror check is closer than for
+at any output time (min u.n >= 0.156 for t >= 1 away from the wall corners); the mirror check is closer than for
 a = 3 but not exact (c_D(30) = 0.042 vs 0.075, c_L(30) = -1.018 vs -0.989), consistent with the
 state at t = 10 not yet being steady (c_D still rises by about 0.02 per unit time on [8.5, 10]).
 
@@ -43,3 +49,10 @@ Note on `outlet_fluxes.txt`: the fluxes use the trapezoidal rule on the vertex v
 uniform outlet with n edges the rule gives (1 - 1/n^2) times the flux of a parabolic profile; with
 5 edges of length 0.4 at the unrefined outlets of `a8` this is 0.96, which accounts for the
 outflow/inflow ratio 0.954..0.988. The ratio is therefore not a mass-conservation measure.
+
+`runs/a8_long/` (when collected): as `a8` with the switch on [25, 28] and T = 50, so that the state
+before the switch is steady and the mirror check is meaningful; figures in `fig/a8_long/`
+(snapshots t = 10, 25, 26.5, 28, 35, 50).
+
+`min u.n` in `outlet_fluxes.txt` is taken over the outlet vertices without the two wall corners
+(where u = 0); for `a8` it is at least 0.156 for t >= 1 (no backflow), for `long` -0.311.

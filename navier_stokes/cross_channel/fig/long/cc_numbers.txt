@@ -10,5 +10,5 @@ mirror check (state before the switch at t = 9.989, state at T = 20.000):
   c_D(T) = 0.1961  vs  -c_L(before) = 0.0621
   c_L(T) = -0.9847  vs  -c_D(before) = -1.1310
   outlet fluxes at t = 10: out_1 0.7297, out_2 0.5859; at t = 20: out_1 0.7330, out_2 0.5845
-  min u.n on the outlets over all files: -3.11e-01
+  min u.n on the outlets (without the wall corners) over the files with t >= ramp: -3.111e-01
   outflow / inflow (4/3) for t >= ramp: 0.9764 .. 0.9882
