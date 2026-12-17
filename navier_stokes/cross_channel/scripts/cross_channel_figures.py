@@ -104,6 +104,9 @@ def fig_qoi(T, out, ramp, sw):
     plt.close(fig)
 
 
+ZOOM = None            # half width of the window of the flow and mesh figures (--zoom); None: whole domain
+
+
 def fig_flow(rundir, times, out):
     n = len(times)
     fig, ax = plt.subplots(2, n, figsize=(2.6 * n, 5.6), squeeze=False)
@@ -120,6 +123,8 @@ def fig_flow(rundir, times, out):
         for a in ax[:, c]:
             a.fill([-0.25, -0.25, 0.25, 0.25], [-0.25, 0.25, 0.25, -0.25], color='0.4')
             a.set_aspect('equal'); a.set_xticks([]); a.set_yticks([])
+            if ZOOM:
+                a.set_xlim(-ZOOM, ZOOM); a.set_ylim(-ZOOM, ZOOM)
             for s in a.spines.values():
                 s.set_visible(False)
     fig.colorbar(m0, ax=ax[0, :].tolist(), fraction=0.015, pad=0.01)
@@ -137,7 +142,8 @@ def fig_mesh(rundir, times, out):
         lev = d.get('level', np.zeros(len(C)))
         ax[0, c].add_collection(PolyCollection([P[q] for q in C], facecolors='white',
                                                edgecolors='black', linewidths=0.08))
-        ax[0, c].set_xlim(-3.05, 3.05); ax[0, c].set_ylim(-3.05, 3.05)
+        L = ZOOM if ZOOM else np.abs(P).max() * 1.02
+        ax[0, c].set_xlim(-L, L); ax[0, c].set_ylim(-L, L)
         ax[0, c].set_aspect('equal'); ax[0, c].set_xticks([]); ax[0, c].set_yticks([])
         ax[0, c].set_title(f't = {tf:.2f}: {len(C)} cells, levels {int(lev.min())}-{int(lev.max())}',
                            fontsize=7)
@@ -224,9 +230,12 @@ def main():
     ap.add_argument('--switch', type=float, nargs=2, default=[0.5, 1.5])
     ap.add_argument('--out_dt', type=float, default=0.05, help='adaptive_output_time of the run')
     ap.add_argument('--mirror', action='store_true', help='also draw cc_mirror.pdf')
+    ap.add_argument('--zoom', type=float, default=None,
+                    help='flow and mesh figures: show [-zoom, zoom]^2 only (default: whole domain)')
     o = ap.parse_args()
-    global OUT_DT
+    global OUT_DT, ZOOM
     OUT_DT = o.out_dt
+    ZOOM = o.zoom
     os.makedirs(o.outdir, exist_ok=True)
     T = read_table(o.rundir)
     fig_qoi(T, os.path.join(o.outdir, 'cc_qoi.pdf'), o.ramp, o.switch)
