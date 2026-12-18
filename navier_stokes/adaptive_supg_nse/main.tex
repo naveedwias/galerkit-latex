@@ -70,6 +70,8 @@ $|\Gamma_D|>0$, $T>0$, $0<\nu\le1$,
 \bf\in C([0,T];\bm L^2(\Omega)),\qquad \bg\in C([0,T];\bm L^2(\Gamma_N)),\qquad \bu_0\in\bm L^2(\Omega),\ \dive\bu_0=0 .
 \]
 \end{assumption}
+Continuity in $t$ is required because the scheme evaluates $\bf,\bg$ at the discrete times $t_n$. Inhomogeneous Dirichlet data (Example~3) are not
+covered (Remark~\ref{rem:ex3theory}).
 
 Find $(\bu,p)$ on $(0,T]\times\Omega$ with
 \begin{equation}\label{eq:nse}
@@ -97,7 +99,7 @@ $l=k-1$, equal order pairs $l=k$.
 \norm{q}_F&\le C\bigl(h_F^{-1/2}\norm{q}_K+\norm{q}_K^{1/2}\norm{\nabla q}_K^{1/2}\bigr)\qquad\forall q\in H^1(K),\ F\subset\partial K .\label{eq:trace}
 \end{align}
 \cite[Section~2]{AAJ27} states \eqref{eq:interp} with $|\bv|_{\bm H^t(K)}$ on the right; for $t=1$ and Scott--Zhang operators the patch $\omega_K$
-is needed.
+is needed, since $\Ih\bv|_K$ depends on $\bv$ on $\omega_K$ (facet averages at the nodes of $K$).
 \end{itemize}
 
 \subsection{SUPG/PSPG/grad-div forms}
@@ -120,7 +122,8 @@ jump term. Parameters:
 (\delta_0h_K^2,\ \mu_0h_K),&\text{equal order, }\nu\ge h_K,\end{cases}
 \qquad\delta_0=\mu_0=\tfrac12,\qquad \dmax:=\max_{K}\delta_K ,
 \end{equation}
-recomputed after each mesh change, independent of $\bb$. The analysis uses
+recomputed after each mesh change, independent of $\bb$: they depend only on $\Th$ and $\nu$, so neither the nonlinear iteration nor the
+step size changes them. The analysis uses
 \begin{equation}\label{eq:deltacond}
 \delta_K\le\frac{h_K^2}{8C_{\mathrm{inv}}^2\nu}\qquad\forall K\in\Th ,
 \end{equation}
@@ -255,8 +258,11 @@ m_{\bU^{n+1}}(\bud^{n+1},(\bv_h,q_h))+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q
 so $(\bud^{n+1},P^{n+1})$ is the solution for $(t,\bv_h)=(t_{n+1},\bU^{n+1})$; uniqueness gives \eqref{eq:Phi}. Same for \eqref{eq:BE}. Finally
 $\bU^{n+1}=\bU^n+\frac{\dt_n}2(\bud^n+\bud^{n+1})$.
 \end{proof}
-Hence on a fixed mesh, after a BE step, TR steps are trapezoidal steps for $\partial_t\bu_h=\Phi(t,\bu_h)$, i.e.\ \eqref{eq:semi}: local error
-$\mathcal O(\dt_n^3)$ (TR), $\mathcal O(\dt_n^2)$ (BE). Uniqueness requires $m_{\bv_h}$ nonsingular (e.g.\ $\max_K\delta_K\norm{\bv_h}_{L^\infty(K)}Ch_K^{-1}<1$, $C$ from $\norm{\nabla\bw_h}_K\le Ch_K^{-1}\norm{\bw_h}_K$)
+Hence on a fixed mesh, after a BE step, the scheme is an ODE method for the semidiscrete system and has its accuracy: TR steps are trapezoidal steps for $\partial_t\bu_h=\Phi(t,\bu_h)$, i.e.\ \eqref{eq:semi}: local error
+$\mathcal O(\dt_n^3)$ (TR), $\mathcal O(\dt_n^2)$ (BE). Uniqueness requires $m_{\bv_h}$ nonsingular, e.g.\
+\[
+\max_K\delta_K\norm{\bv_h}_{L^\infty(K)}Ch_K^{-1}<1,\qquad C\text{ from }\norm{\nabla\bw_h}_K\le Ch_K^{-1}\norm{\bw_h}_K ,
+\]
 and a nonsingular pressure Schur complement (Remark~\ref{rem:dtsupg}(iii)).
 
 \begin{remark}[First step]\label{rem:first}
@@ -310,6 +316,10 @@ hence the minima in the indicators.
 
 \subsection{Auxiliary problem and error splitting}\label{sec:aux}
 
+Following \cite[Section~3]{FGJN14}, the computed pair $(\bU^{n+1},P^{n+1})$ is regarded as the stabilized solution of a steady
+Navier--Stokes problem whose right-hand side contains the discrete time derivative; the a posteriori theory of \cite{AAJ27} then applies at each time
+level.
+
 \begin{equation}\label{eq:data}
 \bb^{n+1}:=\bU^{n+1},\qquad \bF^{n+1}:=\bf^{n+1}-\bud^{n+1}\in\bm L^2(\Omega),\qquad\norm{\cdot}_{\spg}:=\norm{\cdot}_{\spg,\bb^{n+1}} .
 \end{equation}
@@ -318,6 +328,8 @@ Auxiliary steady problem (as in \cite[Section~3]{FGJN14}: $\partial_t\bu(t_{n+1}
 -\nu\Delta\tu+(\tu\cdot\nabla)\tu+\nabla\tp=\bF^{n+1},\quad\dive\tu=0\ \text{ in }\Omega,\qquad
 \tu|_{\Gamma_D}=\bm0,\quad(\nu\nabla\tu-\tp\mathbb{I})\bn|_{\Gamma_N}=\bg^{n+1} .
 \end{equation}
+Problem \eqref{eq:aux} differs from \eqref{eq:nse} at $t_{n+1}$ only by $\partial_t\bu\mapsto\bud^{n+1}$. Thus $\tu$ is the steady solution that
+$\bU^{n+1}$ approximates in space, and $\tu-\bu(t_{n+1})$ carries the error of $\bud^{n+1}$ (Section~\ref{sec:neglected}).
 
 \begin{assumption}\label{ass:aux}
 \begin{itemize}
@@ -368,7 +380,7 @@ A^{\bb^{n+1}}(\be,(\bv_h,q_h))=-\Psi(\bv_h,q_h)\ \ \forall(\bv_h,q_h).
 \]
 Test with $\bv$, integrate by parts; add $(\dive\tu,q)=0$, $\sum_K\mu_K(\dive\tu,\dive\bv)_K=0$,
 $\sum_K\delta_K(-\nu\Delta\tu+(\bb^{n+1}\cdot\nabla)\tu+\nabla\tp-\bG,(\bb^{n+1}\cdot\nabla)\bv+\nabla q)_K=0$: $A^{\bb^{n+1}}((\tu,\tp),\cdot)=L^{\bb^{n+1}}_{\bG,\bg^{n+1}}
-=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}-\Psi$ ($\dive\bb^{n+1}=0$ not used). Second identity: subtract \eqref{eq:disc-aux}.
+=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}-\Psi$ ($\dive\bb^{n+1}=0$ not used; this matters because $\bU^{n+1}$ is only discretely divergence free). Second identity: subtract \eqref{eq:disc-aux}.
 \end{proof}
 
 Errors at $t_{n+1}$ and splitting (as in \cite[Section~3]{FGJN14}):
@@ -393,7 +405,8 @@ vanishes iff $\dive\bU^n=0$; whereas $\tu-\bU^{n+1}$ is the error of the steady 
 \br_F&:=\begin{cases}[|-\nu\nabla\bU^{n+1}+P^{n+1}\mathbb{I}|]_F\,\bn_F,&F\in\Fh^{\mathrm{in}},\\
 \bg^{n+1}-(\nu\nabla\bU^{n+1}-P^{n+1}\mathbb{I})\bn_F,&F\subset\Gamma_N,\\ \bm0,&F\subset\Gamma_D.\end{cases}\label{eq:rF}
 \end{align}
-$\br_K$ is the residual of Section~\ref{sec:cited} with $\bb=\bu_h=\bU^{n+1}$, $\bf=\bF^{n+1}$; $\bud^{n+1}\in\bV_h$ (no data approximation).
+$\br_K$ is the residual of Section~\ref{sec:cited} with $\bb=\bu_h=\bU^{n+1}$, $\bf=\bF^{n+1}$, i.e.\ the steady residual plus the discrete time
+derivative, as the residual of \cite{FGJN14} contains $\partial_tu_h$. Since $\bud^{n+1}\in\bV_h$, this term needs no data approximation.
 
 \begin{lemma}[Coercivity]\label{lem:prelim}
 Assume (A1), (A2), \eqref{eq:deltacond}; $\bm\eta_{\bu}:=\tu-\Ih\tu$. Then
@@ -472,7 +485,8 @@ With $(\tu,\tp)$ from (A2), $\bm\eta_{\bu}=\tu-\Ih\tu$, $\eta_p=\tp-\Iq\tp$, $E=
 \begin{remark}[On the hypotheses]\label{rem:hyp}
 \begin{enumerate}
 \item[(a)] (H1)--(H5): both sides have equal orders for uniform meshes, $\bu\in\bm H^{k+1}$ \cite[Hypothesis~1]{AAJ27}. Here
-$\bF^{n+1}\in\bm H^1(\Omega)$ at best ($\bud^{n+1}\in\bV_h$), so $\tu\in\bm H^{k+1}$ does not follow from elliptic regularity for $k\ge3$.
+$\bF^{n+1}\in\bm H^1(\Omega)$ at best ($\bud^{n+1}\in\bV_h$), so $\tu\in\bm H^{k+1}$ does not follow from elliptic regularity for $k\ge3$; for $k=2$ it needs more than convexity of $\Omega$. The
+comparison of orders in (H1)--(H4) is therefore formal for higher order pairs, as in \cite{FGJN14}.
 \item[(b)] (H0), formal: quasi-uniform meshes, $\dive\tu=0$, a priori rate $\norm{\nabla(\tu-\bU^{n+1})}_{L^2}=\mathcal O(h^k)$. Global inverse
 inequality:
 \[
@@ -686,7 +700,8 @@ the analogue of $\norm{u-\tilde u}_{\mathrm{SUPG}}\ll\norm{\tilde u-u_h}_{\mathr
 Theorem~\ref{thm:FGJN}. Differences: (i) $\bm s^{n+1}$ contains the time error of $\bud^{n+1}$, including the $(-1)^n$ mode of TR \cite{GGS08};
 (ii) $\bU^0$ is the $\bm L^2$ projection ($\bm s^{n+1}$ may have an initial layer); (iii) Remark~\ref{rem:dtsupg}(iv); (iv) a $\nu$-robust bound
 for \eqref{eq:d-eq} needs dual norms of the convective derivative \cite{Verf05}. For the evolutionary Oseen problem with given $\bb$, $\dive\bb=0$:
-$\Psi\equiv0$, (H0), (H6) void, (A1): $\bb\cdot\bn\ge0$ on $\Gamma_N$.
+$\Psi\equiv0$, (H0), (H6) void, (A1): $\bb\cdot\bn\ge0$ on $\Gamma_N$. Support for \eqref{eq:heur} is numerical only: effectivity indices in
+Section~\ref{sec:numerics}.
 
 \begin{remark}[Fully discrete solution; time error]\label{rem:fullydiscrete}
 \begin{enumerate}
@@ -767,7 +782,9 @@ $(1-8\kappa)^{-1}$ and $\Theta_h$ omitted.
 \end{equation}
 the factor $0.85$ on the updates of \cite{GGS08} is that of \cite[Section~3.3]{FGJN14}. Reject iff $\norm{\bm\epsilon^{n+1}}>\TOL_T$ and $\dt_n>\dt_{\min}$.
 Every $n^*$ accepted TR steps: $(\bU,\bud)\leftarrow(\frac12(\bU^{n+1}+\bU^n),\frac12(\bud^{n+1}+\bud^n))$ at $t_n+\frac12\dt_n$ \cite{GGS08}. After a BE step its
-$\bud$ replaces $\bud^n$ and $\bud^{n-1}$ in \eqref{eq:AB2}. $\dt_0$ prescribed.
+$\bud$ replaces $\bud^n$ and $\bud^{n-1}$ in \eqref{eq:AB2}. $\dt_0$ prescribed: the value $\dt_0=10^{-10}$ of \cite{GGS08} is below
+$\dt_{\min}$. $\dt_{\min}$ uses $\min_K\delta_K$, so the bound of Remark~\ref{rem:dtsupg} is enforced only on the finest cells; $\alpha_t\max_K\delta_K$
+would exclude the small steps needed when the flow switches.
 
 \paragraph{Coarsening.} A parent $K_P$ with leaf children $K_1,\dots,K_m$ (not in $\Th^0$, conforming closure kept) is derefinable if
 \begin{align}
@@ -790,6 +807,9 @@ cells changes by $<0.5\%$ (at most $10$ times); discard the trial step.
 \item \emph{Transfer.} Red refinement, green closure, derefinement; interpolate $\bU^{n+1},P^{n+1},\bud^{n+1},\bud^n$; Dirichlet values from the data;
 recompute $\delta_K,\mu_K,\dt_{\min}$. Back to 1 until $t=T$.
 \end{enumerate}
+Reasons. Step~0: an unresolved initial condition is transported and decays only on the viscous time scale; the trial step damps the inconsistent
+part of $\bU^0$, which would otherwise enlarge $\eta_K$ everywhere. Step~5: the threshold $\theta_c$ avoids a mesh change, with its BE step and
+transfer defect, when only a few cells would be coarsened.
 
 \begin{lemma}[Defect after a transfer; linear model]\label{lem:transfer}
 $M\dot{\bm y}=-S\bm y+\bm g$ a linear model of \eqref{eq:semi} on $\Th^{n+1}$, $M$ nonsingular, $L:=-M^{-1}S$. TR step of length $\tau$ from
@@ -808,7 +828,8 @@ subtract the steps from $\dot{\bm y}^0$ and $\dot{\bm y}^0-\bd$; diagonalize.
 $\bd$ is a commutator of interpolation and discrete operator plus the interpolation error of $\bud^{n+1}$:
 $\norm{\bd}\sim(\nu h^{-2}+\norm{\bU^{n+1}}_{L^\infty}h^{-1})\times$(interpolation error of $\bU^{n+1}$). After a TR step: $(-1)^m$-persistence in
 $\bF^m$, $m\ge n+2$, and $\bm\epsilon^{n+2}=\mathcal O(\tau\norm{\bd})$ instead of $\mathcal O(\tau^3)$. Hence BE after each mesh change; by
-Lemma~\ref{lem:TR}, it restores $\bud=\Phi(t,\bU)$ (local error $\mathcal O(\dt^2)$).
+Lemma~\ref{lem:TR}, it restores $\bud=\Phi(t,\bU)$ (local error $\mathcal O(\dt^2)$). Since $\bd$ is not small, TR cannot follow a transfer directly; the price is
+one first-order step per mesh change, accepted without local error estimate.
 
 \begin{remark}[Example 3 and the theory]\label{rem:ex3theory}
 Example~3 violates the assumptions of Theorem~\ref{thm:upper}: $\bu|_{\Gamma_D}\ne\bm0$ on the inlets (Dirichlet interpolation error not estimated);
