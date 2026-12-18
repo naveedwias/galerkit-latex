@@ -1,13 +1,12 @@
 % An adaptive SUPG/PSPG/grad-div method for the time-dependent incompressible
 % Navier--Stokes equations: Sections 2--6 (abstract and introduction omitted).
 %
-% main.tex (Dec 2026): working version. Copy of adaptive_supg_nse_full.tex (kept unchanged) with
-%   - the numerical results removed: Section 5 keeps the definitions, the settings and the
-%     example descriptions (geometry, data, discretization) and lists the results to be produced
-%     as TODO items;
-%   - the analysis of Sections 2--4 checked again against [AAJ27] and [FGJN14]; corrections are
-%     in the text, open points in the list "TODO (analysis)" at the end of Section 4.
-% Figures: Example 3 setup figure is drawn in TikZ; no result figures are included.
+% main.tex: working version (adaptive_supg_nse_full.tex kept unchanged).
+%   - Sections 2--4: statements in mathematical form; the results used from [AAJ27] and
+%     [FGJN14] are written out in Section 2.3 and cited by lemma/theorem/hypothesis, not by
+%     equation number; open points in the list "TODO (analysis)" at the end of Section 3.
+%   - Section 5: settings and example descriptions only; results to be produced are TODO items.
+% Figures: Example 3 setup figure drawn in TikZ; no result figures.
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm,bm}
 \usepackage[margin=2.6cm]{geometry}
@@ -59,176 +58,211 @@
 \setcounter{section}{1}% Sections 2--6 of the paper
 
 %======================================================================
-\section{Problem, spatial discretization, time stepping}\label{sec:problem}
+\section{Problem, discretization, results used}\label{sec:problem}
 %======================================================================
 
 \subsection{The Navier--Stokes equations}
 
 \begin{assumption}[Domain and data]\label{ass:data}
-$\Omega\subset\mathbb{R}^d$, $d\in\{2,3\}$, is a polygonal (polyhedral) Lipschitz domain,
-$\partial\Omega=\Gamma_D\cup\Gamma_N$, $\Gamma_D\cap\Gamma_N=\emptyset$, $|\Gamma_D|>0$, $T>0$, $0<\nu\ll1$,
+$\Omega\subset\mathbb{R}^d$, $d\in\{2,3\}$, polygonal (polyhedral) Lipschitz, $\partial\Omega=\bar\Gamma_D\cup\bar\Gamma_N$, $\Gamma_D\cap\Gamma_N=\emptyset$,
+$|\Gamma_D|>0$, $T>0$, $0<\nu\le1$,
 \[
 \bf\in C([0,T];\bm L^2(\Omega)),\qquad \bg\in C([0,T];\bm L^2(\Gamma_N)),\qquad \bu_0\in\bm L^2(\Omega),\ \dive\bu_0=0 .
 \]
 \end{assumption}
 
-Find $\bu\colon(0,T]\times\Omega\to\mathbb{R}^d$, $p\colon(0,T]\times\Omega\to\mathbb{R}$ with
+Find $(\bu,p)$ on $(0,T]\times\Omega$ with
 \begin{equation}\label{eq:nse}
 \begin{aligned}
-\partial_t\bu-\nu\Delta\bu+(\bu\cdot\nabla)\bu+\nabla p&=\bf &&\text{in }(0,T]\times\Omega,\qquad
-&\dive\bu&=0&&\text{in }(0,T]\times\Omega,\\
-\bu&=\bm 0&&\text{on }(0,T]\times\Gamma_D, &
-(\nu\nabla\bu-p\mathbb{I})\bn&=\bg&&\text{on }(0,T]\times\Gamma_N,\\
-\bu(0,\cdot)&=\bu_0&&\text{in }\Omega .
+\partial_t\bu-\nu\Delta\bu+(\bu\cdot\nabla)\bu+\nabla p&=\bf,\quad \dive\bu=0 &&\text{in }(0,T]\times\Omega,\\
+\bu&=\bm 0 &&\text{on }(0,T]\times\Gamma_D,\\
+(\nu\nabla\bu-p\mathbb{I})\bn&=\bg &&\text{on }(0,T]\times\Gamma_N,\qquad \bu(0)=\bu_0 .
 \end{aligned}
 \end{equation}
-Continuity of $\bf,\bg$ in $t$ is used because the scheme evaluates them at discrete times. The case
-$\bu|_{\Gamma_D}\neq\bm0$ (Example~3) is not covered by the analysis, see Remark~\ref{rem:ex3theory}.
 
-\paragraph{Notation.} As in \cite[Section~2]{AAJ27}: $\bV=\{\bv\in\bm H^1(\Omega):\bv|_{\Gamma_D}=\bm0\}$,
-$Q=L^2(\Omega)$ ($Q=L^2_0(\Omega)$ if $\Gamma_N=\emptyset$), $\tilde\bV\subset\bV$, $\tilde Q\subset Q$ the subspaces of sufficiently
-regular functions, $\Th$ a conforming simplicial triangulation from a shape-regular family ($h_K/\rho_K\le\vartheta$; all constants
-$C$, $C_{\mathrm{inv}}$, $C_1,C_2,C_3$ below depend on $\vartheta$, $k$, $l$, $d$ only), each boundary facet in $\bar\Gamma_D$ or $\bar\Gamma_N$, $\Fh$ its facets, $\Fh^{\mathrm{in}}$ the interior facets, $[|\cdot|]_F$ the
-jump across $F$, $h_K=\operatorname{diam}K$, $h:=\max_{K\in\Th}h_K$, $\omega_K$ the patch of cells sharing a vertex with $K$,
-$\bV_h\subset\bV$, $Q_h\subset Q\cap C(\bar\Omega)$ continuous finite element spaces of degrees $k\ge1$, $l\ge1$, and
-$\norm{\cdot}=\norm{\cdot}_{L^2(\Omega)}$, $\norm{\cdot}_K=\norm{\cdot}_{L^2(K)}$. $\Ih$, $\Iq$ are Scott--Zhang type quasi-interpolants,
-$\Ih\bv_h=\bv_h$ for $\bv_h\in\bV_h$, $\Iq q_h=q_h$ for $q_h\in Q_h$ ($\Iq$ maps into $L^2_0(\Omega)$ if $\Gamma_N=\emptyset$), with
+\paragraph{Notation.}
+\begin{itemize}
+\item $\bV=\{\bv\in\bm H^1(\Omega):\bv|_{\Gamma_D}=\bm0\}$; $Q=L^2(\Omega)$ if $|\Gamma_N|>0$, $Q=L^2_0(\Omega)$ if $\Gamma_N=\emptyset$.
+\item $\{\Th\}$ a shape-regular family of conforming simplicial triangulations, $h_K/\rho_K\le\vartheta$; $\bar\Gamma_N$ a union of facets;
+$h_K=\operatorname{diam}K$, $h=\max_Kh_K$; $\Fh$ the facets, $\Fh^{\mathrm{in}}$ the interior facets, $[|\cdot|]_F$ the jump, $\omega_K$ the
+vertex patch of $K$; $\tilde\bV=\{\bv\in\bV:\bv|_K\in\bm H^2(K)\ \forall K\}$, $\tilde Q=\{q\in Q:q|_K\in H^1(K)\ \forall K\}$.
+\item $\bV_h\subset\bV$, $Q_h\subset Q\cap C(\bar\Omega)$ continuous piecewise polynomials of degrees $k\ge1$, $l\ge1$; inf-sup stable pairs
+$l=k-1$, equal order pairs $l=k$.
+\item $\norm{\cdot}=\norm{\cdot}_{L^2(\Omega)}$, $\norm{\cdot}_\omega=\norm{\cdot}_{L^2(\omega)}$; $C$ denotes constants depending only on $\vartheta,k,l,d$.
+\item $\Ih:\bV\to\bV_h$, $\Iq:Q\to Q_h$ Scott--Zhang type quasi-interpolants with $\Ih\bv_h=\bv_h$, $\Iq q_h=q_h$, and
 \begin{align}
 |\bv-\Ih\bv|_{\bm H^s(K)}&\le C h_K^{t-s}|\bv|_{\bm H^t(\omega_K)},\qquad s\in\{0,1\},\ \max\{1,s\}\le t\le k+1,\label{eq:interp}\\
 \norm{\Delta\bv_h}_K&\le C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\bv_h}_K\qquad\forall\bv_h\in\bV_h,\label{eq:inv}\\
-\norm{\bv}_{L^4(\Omega)}&\le C_S\norm{\nabla\bv}\qquad\forall\bv\in\bV .\label{eq:sobolev}
+\norm{\bv}_{L^4(\Omega)}&\le C_S\norm{\nabla\bv}\qquad\forall\bv\in\bV,\label{eq:sobolev}\\
+\norm{q}_F&\le C\bigl(h_F^{-1/2}\norm{q}_K+\norm{q}_K^{1/2}\norm{\nabla q}_K^{1/2}\bigr)\qquad\forall q\in H^1(K),\ F\subset\partial K .\label{eq:trace}
 \end{align}
-For $t=1$, the patch $\omega_K$ on the right of \eqref{eq:interp} cannot be replaced by $K$.
+\cite[Section~2]{AAJ27} states \eqref{eq:interp} with $|\bv|_{\bm H^t(K)}$ on the right; for $t=1$ and Scott--Zhang operators the patch $\omega_K$
+is needed.
+\end{itemize}
 
 \subsection{SUPG/PSPG/grad-div forms}
 
 \begin{definition}\label{def:forms}
-Let $\bb\in\bm L^\infty(\Omega)$, $\bb|_K\in\bm W^{1,\infty}(K)$ for $K\in\Th$, $\bF\in\bm L^2(\Omega)$, $\bg\in\bm L^2(\Gamma_N)$,
-$\delta_K>0$, $\mu_K\ge0$. On $(\tilde\bV\times\tilde Q)\times(\bV\times(Q\cap H^1))$,
+For $\bb\in\bm L^\infty(\Omega)$ with $\bb|_K\in\bm W^{1,\infty}(K)$, $\bF\in\bm L^2(\Omega)$, $\bg\in\bm L^2(\Gamma_N)$, $\delta_K>0$, $\mu_K\ge0$:
 \begin{align}
 A^{\bb}((\bu,p),(\bv,q))&=\nu(\nabla\bu,\nabla\bv)+((\bb\cdot\nabla)\bu,\bv)-(\dive\bv,p)+(\dive\bu,q)
 +\sum_{K}\mu_K(\dive\bu,\dive\bv)_K\notag\\
 &\quad+\sum_{K}\delta_K\bigl(-\nu\Delta\bu+(\bb\cdot\nabla)\bu+\nabla p,\,(\bb\cdot\nabla)\bv+\nabla q\bigr)_K,\label{eq:Aspg}\\
-L^{\bb}_{\bF,\bg}((\bv,q))&=(\bF,\bv)+(\bg,\bv)_{\Gamma_N}+\sum_{K}\delta_K\bigl(\bF,(\bb\cdot\nabla)\bv+\nabla q\bigr)_K .\label{eq:Lspg}
+L^{\bb}_{\bF,\bg}((\bv,q))&=(\bF,\bv)+(\bg,\bv)_{\Gamma_N}+\sum_{K}\delta_K\bigl(\bF,(\bb\cdot\nabla)\bv+\nabla q\bigr)_K ,\label{eq:Lspg}\\
+\norm{(\bv,q)}_{\spg,\bb}^2&=\nu\norm{\nabla\bv}^2+\sum_{K}\mu_K\norm{\dive\bv}_K^2+\sum_{K}\delta_K\norm{(\bb\cdot\nabla)\bv+\nabla q}_K^2 .\label{eq:normb}
 \end{align}
 \end{definition}
-These are \cite[(7)--(8)]{AAJ27} with reaction coefficient $\sigma\equiv0$ (Remark~\ref{rem:sigma}). Parameters:
+These are the forms and the norm of \cite[Section~2]{AAJ27} with reaction $\sigma\equiv0$ and, since $Q_h\subset C(\bar\Omega)$, without pressure
+jump term. Parameters:
 \begin{equation}\label{eq:params}
-(\delta_K,\mu_K)=\begin{cases}(\delta_0h_K^2,\ \mu_0),&\text{inf-sup stable pairs},\\
-(\delta_0h_K,\ \mu_0h_K),&\text{equal order pairs, }\nu<h_K,\\
-(\delta_0h_K^2,\ \mu_0h_K),&\text{equal order pairs, }\nu\ge h_K,\end{cases}
-\qquad\delta_0=\mu_0=\tfrac12,\qquad \dmax:=\max_{K\in\Th}\delta_K .
+(\delta_K,\mu_K)=\begin{cases}(\delta_0h_K^2,\ \mu_0),&\text{inf-sup stable},\\
+(\delta_0h_K,\ \mu_0h_K),&\text{equal order, }\nu<h_K,\\
+(\delta_0h_K^2,\ \mu_0h_K),&\text{equal order, }\nu\ge h_K,\end{cases}
+\qquad\delta_0=\mu_0=\tfrac12,\qquad \dmax:=\max_{K}\delta_K ,
 \end{equation}
-They depend on $\Th$ and $\nu$, not on $\bb$; they are recomputed after each mesh change. The analysis uses
+recomputed after each mesh change, independent of $\bb$. The analysis uses
 \begin{equation}\label{eq:deltacond}
 \delta_K\le\frac{h_K^2}{8C_{\mathrm{inv}}^2\nu}\qquad\forall K\in\Th ,
 \end{equation}
-which holds for $\delta_K=\delta_0h_K^2$ iff $\nu\le(8C_{\mathrm{inv}}^2\delta_0)^{-1}$, and for $\delta_K=\delta_0h_K$ iff
-$\nu\le h_K(8C_{\mathrm{inv}}^2\delta_0)^{-1}$. With the inverse inequality in the form \eqref{eq:inv}, the proof of Lemma~\ref{lem:prelim} needs $C_{\mathrm{inv}}^2$ in
-\eqref{eq:deltacond}; \cite[(16)]{AAJ27} is written with $C_{\mathrm{inv}}$, which corresponds to a different normalization of the constant.
-Condition \eqref{eq:deltacond} is not checked in the computations ($C_{\mathrm{inv}}$
-is not computed). The a posteriori analysis does not couple $\delta_K$ and $\dt_n$; the bound $\dt_n\ge\alpha_t\min_K\delta_K$ of
-Section~\ref{sec:algo} is a stability requirement of the time stepping (Remark~\ref{rem:dtsupg}(ii)).
+i.e.\ $\nu\le(8C_{\mathrm{inv}}^2\delta_0)^{-1}$ for $\delta_K=\delta_0h_K^2$ and $\nu\le h_K(8C_{\mathrm{inv}}^2\delta_0)^{-1}$ for $\delta_K=\delta_0h_K$
+(not checked in the computations).
 
-\subsection{Semidiscretization}
+\subsection{Results used from \texorpdfstring{\cite{AAJ27}}{[AAJ27]} and \texorpdfstring{\cite{FGJN14}}{[FGJN14]}}\label{sec:cited}
 
-Find $(\bu_h,p_h)\colon(0,T]\to\bV_h\times Q_h$, $\bu_h(0)=\bu_{0,h}$, with, for all $(\bv_h,q_h)\in\bV_h\times Q_h$,
+\paragraph{The steady Oseen problem \cite{AAJ27}.} $-\nu\Delta\bu+(\bb\cdot\nabla)\bu+\sigma\bu+\nabla p=\bf$, $\dive\bu=0$, boundary conditions as in
+\eqref{eq:nse}, with $\dive\bb=0$, $\bb\cdot\bn\ge0$ on $\Gamma_N$, $\sigma\ge0$; then
+$((\bb\cdot\nabla)\bv,\bv)=\frac12\int_{\Gamma_N}(\bb\cdot\bn)|\bv|^2\ge0$ for $\bv\in\bV$. Its SUPG/PSPG/grad-div solution $(\bu_h,p_h)$ satisfies, here
+for $\sigma=0$, $A^{\bb}((\bu-\bu_h,p-p_h),(\bv_h,q_h))=0$ for all $(\bv_h,q_h)\in\bV_h\times Q_h$. With
+$\br_K=(\bf+\nu\Delta\bu_h-(\bb\cdot\nabla)\bu_h-\nabla p_h)|_K$ and $\br_F$ as in \eqref{eq:rF} below:
+
+\begin{theorem}[{\cite[Lemma~1]{AAJ27}}]\label{thm:AAJlem1}
+If $(\bu,p)\in\bm H^2(\Omega)\times H^1(\Omega)$ and $\delta_K\le h_K^2/(8C_{\mathrm{inv}}\nu)$ for all $K$ ($\sigma=0$), then, with $\be=(\bu-\bu_h,p-p_h)$,
+\[
+\norm{\be}_{\spg,\bb}^2\le2A^{\bb}(\be,\be)+8\sum_K\delta_KC_{\mathrm{inv}}^2\nu^2h_K^{-2}\norm{\nabla(\bu-\Ih\bu)}_K^2+4\sum_K\delta_K\nu^2\norm{\Delta(\bu-\Ih\bu)}_K^2 .
+\]
+\end{theorem}
+
+\begin{hypothesis}[{\cite[Hypothesis~1]{AAJ27}}]\label{hyp:AAJ}
+With $\bm\eta_{\bu}=\bu-\Ih\bu$, $\eta_p=p-\Iq p$, $E=\norm{(\bu-\bu_h,p-p_h)}_{\spg,\bb}$,
+$\alpha=1$ if $\nu<h$ and equal order, $\alpha=0$ otherwise:
+\[
+\begin{gathered}
+\textstyle\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2E^2,\qquad\sum_K\delta_K^{\alpha}\norm{\nabla\bm\eta_{\bu}}_K^2\le2E^2,\qquad
+\sum_F\norm{\bb}_{L^\infty(F)}^2\norm{\bm\eta_{\bu}}_F^2\le2E^2,\\
+\textstyle\sum_K\delta_K\norm{(\bb\cdot\nabla)\bm\eta_{\bu}+\nabla\eta_p}_K^2\le2E^2,\\
+\norm{\eta_p}\le2\norm{\bm\eta_{\bu}}\ \text{(equal order)},\qquad\norm{\eta_p}\le2h^{-1}\norm{\bm\eta_{\bu}}\ \text{(inf-sup stable)}.
+\end{gathered}
+\]
+\end{hypothesis}
+
+\begin{theorem}[{\cite[Theorem~1]{AAJ27}}, $\sigma=0$]\label{thm:AAJ}
+Under the assumptions of Theorem~\ref{thm:AAJlem1} and Hypothesis~\ref{hyp:AAJ},
+\[
+E^2\le\sum_K\bigl(\eta_{K,\mathrm{res}}^2+\eta_{K,\mathrm{div}}^2+\eta_{K,\delta}^2+\eta_{K,\mu}^2\bigr)+\sum_F\eta_F^2
++16\sum_K\delta_KC_{\mathrm{inv}}^2\nu^2h_K^{-2}\norm{\nabla\bm\eta_{\bu}}_K^2+8\sum_K\delta_K\nu^2\norm{\Delta\bm\eta_{\bu}}_K^2,
+\]
+\[
+\begin{aligned}
+\eta_{K,\mathrm{res}}^2&=\min\bigl\{Ch_K^2\nu^{-1},40\delta_K\bigr\}\norm{\br_K}_K^2, \qquad \eta_{K,\delta}^2=40\delta_K\norm{\br_K}_K^2,\\
+\eta_{K,\mathrm{div}}^2&=160\,\gamma_h\,\dmax\norm{\dive\bu_h}_K^2,\qquad\gamma_h=1\ \text{(equal order)},\quad\gamma_h=h^{-2}\ \text{(inf-sup stable)},\\
+\eta_{K,\mu}^2&=\min\bigl\{40d\mu_K^2\delta_K^{-\alpha},Cd\mu_K^2\nu^{-1}\bigr\}\norm{\dive\bu_h}_K^2,\qquad
+\eta_F^2=\min\bigl\{Ch_F\nu^{-1},40\norm{\bb}_{L^\infty(F)}^{-2}\bigr\}\norm{\br_F}_F^2 .
+\end{aligned}
+\]
+\end{theorem}
+The last two terms carry $\nu^2$ and are not computable \cite[Remark~3]{AAJ27}, \cite[Remark~3]{JN13}. For local lower bounds
+\cite[Appendix~A]{AAJ27} gives the bubble function argument (no theorem): for each $K$, $\norm{\br_K}_K$ is bounded by the local error in
+$\norm{\cdot}_{\spg,\bb}$, the local pressure gradient error $\norm{\nabla(p-p_h)}_K$, data approximation errors and terms with a factor $\nu$,
+under the asymptotics $\delta_K\sim h_K^2$, $\mu_K\sim1$ (inf-sup stable), $\delta_K\sim h_K$, $\mu_K\sim h_K$ ($\nu<h_K$, equal order) with
+sufficiently small constants; explicitly, $\eta_{K,\mathrm{div}}+\eta_{K,\mu}\le C\mu_K^{1/2}\norm{\dive(\bu-\bu_h)}_K$ (uses $\dive\bu=0$).
+
+\paragraph{The evolutionary convection--diffusion problem \cite{FGJN14}.} $\partial_tu-\epsilon\Delta u+\bb\cdot\nabla u+cu=f$ with
+$c-\frac12\dive\bb\ge\mu_0>0$; semidiscrete $P_1$-SUPG $u_h$:
+$(\partial_tu_h,v_h)+a_{\mathrm{SUPG}}(u_h,v_h)=(f,v_h)+\sum_K\delta_K(f-\partial_tu_h,\bb\cdot\nabla v_h)_K$. At fixed $t$, $\tilde u$ solves the steady problem with
+datum $f-\partial_tu_h$, so $u_h$ is its SUPG solution, and $\norm{u-u_h}_{\mathrm{SUPG}}\le\norm{u-\tilde u}_{\mathrm{SUPG}}+\norm{\tilde u-u_h}_{\mathrm{SUPG}}$;
+the second term is estimated by the steady residual estimator with $R_K=(f-\partial_tu_h+\epsilon\Delta u_h-\bb\cdot\nabla u_h-cu_h)|_K$, the first one is
+neglected \cite[Section~3]{FGJN14}.
+
+\begin{theorem}[{\cite[Theorem~1]{FGJN14}}]\label{thm:FGJN}
+$d=1$, $\partial_tu-\epsilon u_{xx}+u_x+u=f$ on $(0,1)$, $u(0)=u(1)=0$, uniform mesh, $\delta_K=h/2$, $\epsilon\ll h$, $u_h$ the $P_1$-SUPG solution,
+$u_h(0)=\Pi_hu_0$ ($\Pi_h$ the $P_1$-SUPG projection of the steady problem), $\tilde u_h$ the $P_2$-SUPG solution of the auxiliary problem with datum
+$f-\partial_tu_h$. If $u\in H^3(0,1)$ and $u,\partial_tu,\partial_t^2u\in C^2([0,1])$, then $\norm{(u-\tilde u_h)(t)}_{\mathrm{SUPG}}\le Ch^2$, $t\in[0,T]$.
+\end{theorem}
+In the same setting $\norm{u-u_h}_{\mathrm{SUPG}}=\mathcal O(h^{3/2})$ \cite[Section~3.2]{FGJN14}.
+The proof uses $\norm{\tilde u_h-w_h}_{\mathrm{SUPG}}^2\le(1+\delta)\norm{\partial_tu-\partial_tu_h}^2$ ($w_h$: $P_2$-SUPG solution with datum $f-\partial_tu$)
+and $\norm{\partial_tu-\partial_tu_h}\le Ch^2$; the latter rests on $(\Pi_hu)_t=\Pi_h(\partial_tu)$, true since $\Pi_h$ does not depend on $t$
+\cite[Lemma~2, Theorem~1]{FGJN14}.
+
+\subsection{Semidiscretization and fully discrete scheme}
+
+Semidiscrete problem: $\bu_h(0)=\bu_{0,h}$ and, for all $(\bv_h,q_h)\in\bV_h\times Q_h$,
 \begin{equation}\label{eq:semi}
 (\partial_t\bu_h,\bv_h)+\sum_{K}\delta_K\bigl(\partial_t\bu_h,(\bu_h\cdot\nabla)\bv_h+\nabla q_h\bigr)_K
-+A^{\bu_h}((\bu_h,p_h),(\bv_h,q_h))=L^{\bu_h}_{\bf,\bg}((\bv_h,q_h)).
++A^{\bu_h}((\bu_h,p_h),(\bv_h,q_h))=L^{\bu_h}_{\bf,\bg}((\bv_h,q_h)),
 \end{equation}
+i.e.\ $A^{\bu_h}((\bu_h,p_h),\cdot)=L^{\bu_h}_{\bf-\partial_t\bu_h,\bg}(\cdot)$ on $\bV_h\times Q_h$: the datum $\bf-\partial_t\bu_h$ enters the Galerkin and the
+SUPG/PSPG part, as $f-\partial_tu_h$ in \cite{FGJN14}.
 
 \begin{remark}[The time derivative in the SUPG/PSPG term]\label{rem:dtsupg}
-The SUPG/PSPG term tests the strong momentum residual $\partial_t\bu_h-\nu\Delta\bu_h+(\bu_h\cdot\nabla)\bu_h+\nabla p_h-\bf$
-with $(\bu_h\cdot\nabla)\bv_h+\nabla q_h$; without $\partial_t\bu_h$ the method is inconsistent, with consistency error
-$\sum_K\delta_K(\partial_t\bu,(\bu\cdot\nabla)\bv_h+\nabla q_h)_K=\mathcal O(\delta^{1/2})$ in the norm \eqref{eq:norm}. As in
-\cite[(4)]{FGJN14}, the discrete time derivative enters Galerkin and SUPG/PSPG parts through the same datum
-$\bf-\partial_t\bu_h$; this gives Lemma~\ref{lem:exact}. Compared with \cite{FGJN14}:
 \begin{enumerate}
-\item[(i)] the ``mass form'' $(\bw_h,\bv_h)+\sum_K\delta_K(\bw_h,(\bu_h\cdot\nabla)\bv_h)_K$ is nonsymmetric and depends on $\bu_h$;
-\item[(ii)] $\sum_K\delta_K(\partial_t\bu_h,\nabla q_h)_K$ enters the discrete continuity equation. For $\bb=\bm0$, $\mu_K=0$, $\delta_K\equiv\delta$,
-elimination of $\partial_t\bu_h$ gives the pressure operator $\delta((I-\Pi_h^{L^2})\nabla p_h,\nabla q_h)$, $\Pi_h^{L^2}$ the $\bm L^2$
-projection onto $\bV_h$, which is not uniformly coercive in $h$ \cite{BGL07}. Stability of the fully discrete method requires
-$\dt\ge\alpha_t\delta$ \cite{BGL07};
-\item[(iii)] $\partial_t(\Pi_h\bu)\neq\Pi_h(\partial_t\bu)$ for the SUPG projection $\Pi_h$, since $\bu_h$ depends on $t$; the argument
-of the proof of \cite[Lemma~2]{FGJN14} (used for \cite[(27)]{FGJN14}), which uses $(\Pi_hu)_t=\Pi_h(\partial_tu)$, does not carry over (Section~\ref{sec:neglected}).
+\item[(i)] Without $\partial_t\bu_h$ in the stabilization the consistency error is
+$\sum_K\delta_K(\partial_t\bu,(\bu\cdot\nabla)\bv_h+\nabla q_h)_K\le\dmax^{1/2}\norm{\partial_t\bu}\,\norm{(\bv_h,q_h)}_{\spg,\bu}$.
+\item[(ii)] Mass form $m_{\bu_h}(\bw_h,(\bv_h,q_h))=(\bw_h,\bv_h)+\sum_K\delta_K(\bw_h,(\bu_h\cdot\nabla)\bv_h+\nabla q_h)_K$: nonsymmetric, depends on $\bu_h$,
+couples $\partial_t\bu_h$ to the discrete continuity equation.
+\item[(iii)] Model case $\bb=\bm0$, $\mu_K=0$, $\delta_K\equiv\delta$, $\Pi$ the $\bm L^2(\Omega)$ projection onto $\bV_h$: eliminating $\partial_t\bu_h$ (formally)
+gives the pressure operator $\delta((I-\Pi)\nabla p_h,\nabla q_h)$, not uniformly coercive in $h$; for the fully discrete method
+\cite{BGL07} requires $\dt\gtrsim\delta$ (pinpoint: TODO).
+\item[(iv)] $\Pi_h(t)$ (SUPG projection with field $\bu_h(t)$) depends on $t$: $\partial_t(\Pi_h\bu)\ne\Pi_h\partial_t\bu$, so the proof of
+Theorem~\ref{thm:FGJN} does not carry over.
 \end{enumerate}
-Theorem~\ref{thm:upper} uses only Lemma~\ref{lem:exact}, not (i)--(iii).
 \end{remark}
 
-\subsection{Fully discrete scheme}
-
-Let $0=t_0<\dots<t_N=T$, $\dt_n=t_{n+1}-t_n$, $\bf^{n+1}=\bf(t_{n+1})$, $\bg^{n+1}=\bg(t_{n+1})$. The variable step trapezoidal
-rule (TR) in the form of \cite{GGS08,FGJN14} carries $(\bU^n,\bud^n)\in\bV_h^2$, $\bud^n\approx\partial_t\bu_h(t_n)$.
+$0=t_0<\dots<t_N=T$, $\dt_n=t_{n+1}-t_n$, $\bf^{n+1}=\bf(t_{n+1})$, $\bg^{n+1}=\bg(t_{n+1})$; $(\bU^n,\bud^n)\in\bV_h^2$, $\bud^n\approx\partial_t\bu_h(t_n)$
+(trapezoidal rule as in \cite{GGS08,FGJN14}).
 
 \begin{definition}[TR and BE steps]\label{def:steps}
-\emph{TR step.} Given $(\bU^n,\bud^n)$, find $(\bU^{n+1},P^{n+1})\in\bV_h\times Q_h$ with, for all $(\bv_h,q_h)\in\bV_h\times Q_h$,
+\emph{TR step}: find $(\bU^{n+1},P^{n+1})\in\bV_h\times Q_h$ with, for all $(\bv_h,q_h)$,
 \begin{equation}\label{eq:TR}
 \begin{aligned}
-&\tfrac{2}{\dt_n}\Bigl[(\bU^{n+1},\bv_h)+\sum_{K}\delta_K\bigl(\bU^{n+1},(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\bigr)_K\Bigr]
-+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))\\
-&\quad=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h))
-+\Bigl(\tfrac{2}{\dt_n}\bU^n+\bud^n,\bv_h\Bigr)+\sum_{K}\delta_K\Bigl(\tfrac{2}{\dt_n}\bU^n+\bud^n,(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\Bigr)_K,
+&\tfrac{2}{\dt_n}\,m_{\bU^{n+1}}\bigl(\bU^{n+1},(\bv_h,q_h)\bigr)+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))\\
+&\quad=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h))+m_{\bU^{n+1}}\bigl(\tfrac{2}{\dt_n}\bU^n+\bud^n,(\bv_h,q_h)\bigr),
 \end{aligned}
 \end{equation}
-and set
-\begin{equation}\label{eq:udot}
-\bud^{n+1}:=\tfrac{2}{\dt_n}\bigl(\bU^{n+1}-\bU^n\bigr)-\bud^n .
-\end{equation}
-\emph{BE step.} Given $\bU^n$, find $(\bU^{n+1},P^{n+1})\in\bV_h\times Q_h$ with
+and $\bud^{n+1}:=\tfrac{2}{\dt_n}(\bU^{n+1}-\bU^n)-\bud^n$.
+\emph{BE step}:
 \begin{equation}\label{eq:BE}
-\begin{aligned}
-&\tfrac{1}{\dt_n}\Bigl[(\bU^{n+1}-\bU^n,\bv_h)+\sum_{K}\delta_K\bigl(\bU^{n+1}-\bU^n,(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\bigr)_K\Bigr]\\
-&\quad+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h)),
-\end{aligned}
+\tfrac{1}{\dt_n}m_{\bU^{n+1}}\bigl(\bU^{n+1}-\bU^n,(\bv_h,q_h)\bigr)+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h)),
 \end{equation}
-and set $\bud^{n+1}:=(\bU^{n+1}-\bU^n)/\dt_n$.
+and $\bud^{n+1}:=(\bU^{n+1}-\bU^n)/\dt_n$.
 \end{definition}
-
-The first step and the first step after each mesh change are BE steps; all others are TR steps (Remark~\ref{rem:first}, Lemma~
-\ref{lem:transfer}). $\bU^0$ is the $\bm L^2$ projection of $\bu_0$. The nonlinear problems are solved by Picard iteration (convection
-field and SUPG/PSPG test function at the current iterate) from the AB2 predictor of Section~\ref{sec:algo}; $\delta_K,\mu_K$ do not
-depend on the iterate.
+BE for $n=0$ and after each mesh change, TR otherwise; $\bU^0$ the $\bm L^2$ projection of $\bu_0$; nonlinear problems by Picard iteration
+(field and test function at the current iterate) from the AB2 predictor \eqref{eq:AB2}; $\delta_K,\mu_K$ independent of the iterate.
 
 \begin{lemma}[TR steps are steps of the trapezoidal rule]\label{lem:TR}
-Fix $\Th$. For $t\in[0,T]$, $\bv_h\in\bV_h$, assume that the linear problem: find $(\bw_h,r_h)\in\bV_h\times Q_h$ with
-\[
-\begin{aligned}
-&(\bw_h,\bz_h)+\sum_K\delta_K\bigl(\bw_h,(\bv_h\cdot\nabla)\bz_h+\nabla s_h\bigr)_K+A^{\bv_h}((\bv_h,r_h),(\bz_h,s_h))\\
-&\quad=L^{\bv_h}_{\bf(t),\bg(t)}((\bz_h,s_h))\quad\forall(\bz_h,s_h)\in\bV_h\times Q_h,
-\end{aligned}
-\]
-has a unique solution, and set $\Phi(t,\bv_h):=\bw_h$. Then each TR step and each BE step gives
+Fix $\Th$, $t\in[0,T]$, $\bv_h\in\bV_h$; assume $(\bw_h,r_h)\in\bV_h\times Q_h$ with
+$m_{\bv_h}(\bw_h,(\bz_h,s_h))+A^{\bv_h}((\bv_h,r_h),(\bz_h,s_h))=L^{\bv_h}_{\bf(t),\bg(t)}((\bz_h,s_h))$ $\forall(\bz_h,s_h)$ is unique, and set
+$\Phi(t,\bv_h):=\bw_h$. Then for TR and BE steps
 \begin{equation}\label{eq:Phi}
-\bud^{n+1}=\Phi(t_{n+1},\bU^{n+1}).
+\bud^{n+1}=\Phi(t_{n+1},\bU^{n+1}),
 \end{equation}
-If moreover $\bud^n=\Phi(t_n,\bU^n)$, the TR step satisfies
-$\bU^{n+1}=\bU^n+\tfrac{\dt_n}{2}\bigl(\Phi(t_n,\bU^n)+\Phi(t_{n+1},\bU^{n+1})\bigr)$.
+and $\bud^n=\Phi(t_n,\bU^n)$ implies $\bU^{n+1}=\bU^n+\tfrac{\dt_n}{2}\bigl(\Phi(t_n,\bU^n)+\Phi(t_{n+1},\bU^{n+1})\bigr)$.
 \end{lemma}
 \begin{proof}
-By \eqref{eq:udot}, $\tfrac{2}{\dt_n}\bU^{n+1}-\tfrac{2}{\dt_n}\bU^n-\bud^n=\bud^{n+1}$. Hence \eqref{eq:TR} is equivalent to
+By the definition of $\bud^{n+1}$, $\frac2{\dt_n}\bU^{n+1}-\frac2{\dt_n}\bU^n-\bud^n=\bud^{n+1}$, and $m$ is linear in its first argument; hence \eqref{eq:TR} $\iff$
 \[
-\begin{aligned}
-&(\bud^{n+1},\bv_h)+\sum_K\delta_K\bigl(\bud^{n+1},(\bU^{n+1}\cdot\nabla)\bv_h+\nabla q_h\bigr)_K+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))\\
-&\quad=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h)),
-\end{aligned}
+m_{\bU^{n+1}}(\bud^{n+1},(\bv_h,q_h))+A^{\bU^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bU^{n+1}}_{\bf^{n+1},\bg^{n+1}}((\bv_h,q_h))\quad\forall(\bv_h,q_h),
 \]
-i.e.\ $(\bud^{n+1},P^{n+1})$ solves the linear problem with $t=t_{n+1}$, $\bv_h=\bU^{n+1}$. Uniqueness gives \eqref{eq:Phi}, for any $\bud^n$.
-For \eqref{eq:BE} the same holds with $\bud^{n+1}=(\bU^{n+1}-\bU^n)/\dt_n$. Finally, \eqref{eq:udot} is
-$\bU^{n+1}=\bU^n+\frac{\dt_n}{2}(\bud^n+\bud^{n+1})$; insert $\bud^n=\Phi(t_n,\bU^n)$ and \eqref{eq:Phi}.
+so $(\bud^{n+1},P^{n+1})$ is the solution for $(t,\bv_h)=(t_{n+1},\bU^{n+1})$; uniqueness gives \eqref{eq:Phi}. Same for \eqref{eq:BE}. Finally
+$\bU^{n+1}=\bU^n+\frac{\dt_n}2(\bud^n+\bud^{n+1})$.
 \end{proof}
-
-Consequently, on a fixed mesh every TR step after a BE step is a step of the trapezoidal rule for $\partial_t\bu_h=\Phi(t,\bu_h)$,
-which is \eqref{eq:semi}. Unique solvability needs the mass form of Remark~\ref{rem:dtsupg}(i) to be nonsingular on $\bV_h$ (e.g.\
-$\delta_K\norm{\bv_h}_{L^\infty(K)}h_K^{-1}$ small) and the pressure Schur complement of Remark~\ref{rem:dtsupg}(ii) to be nonsingular;
-the latter may be ill-conditioned \cite{BGL07}. Since $\delta_K,\mu_K$ do not depend on the velocity, TR steps have local error
-$\mathcal O(\dt_n^3)$; a BE step has local error $\mathcal O(\dt_n^2)$.
+Hence on a fixed mesh, after a BE step, TR steps are trapezoidal steps for $\partial_t\bu_h=\Phi(t,\bu_h)$, i.e.\ \eqref{eq:semi}: local error
+$\mathcal O(\dt_n^3)$ (TR), $\mathcal O(\dt_n^2)$ (BE). Uniqueness requires $m_{\bv_h}$ nonsingular (e.g.\ $\max_K\delta_K\norm{\bv_h}_{L^\infty(K)}Ch_K^{-1}<1$, $C$ from $\norm{\nabla\bw_h}_K\le Ch_K^{-1}\norm{\bw_h}_K$)
+and a nonsingular pressure Schur complement (Remark~\ref{rem:dtsupg}(iii)).
 
 \begin{remark}[First step]\label{rem:first}
-A TR first step needs $\bud^0=\Phi(0,\bU^0)$. Since $\bU^0$ is inconsistent with the discrete PSPG constraint and the TR amplification
-factor tends to $-1$ for stiff modes, a TR start leaves an $\mathcal O(1)$ pressure error that does not decrease under mesh refinement
-(TODO: document the test, solution of \cite[(35)--(36)]{AAJ27} with time factors, $\bm P_2/P_1$, $h=1/16,1/32,1/64$, in Section~\ref{sec:numerics}).
-The BE step needs no $\bud^0$ and damps the stiff part of $\bU^0$ (cf.\ \cite{Ran84}).
+TR at $n=0$ needs $\bud^0=\Phi(0,\bU^0)$, and $\bU^0$ does not satisfy the discrete continuity equation. TR amplification
+$R(z)=\frac{1+z/2}{1-z/2}\to-1$, BE amplification $(1-z)^{-1}\to0$ as $z\to-\infty$; so BE damps the inconsistent stiff part of $\bU^0$, TR does not
+(cf.\ \cite{Ran84}; numerical test: TODO in Section~\ref{sec:numerics}).
 \end{remark}
 
 %======================================================================
@@ -237,444 +271,391 @@ The BE step needs no $\bud^0$ and damps the stiff part of $\bU^0$ (cf.\ \cite{Ra
 
 \subsection{Auxiliary problem and error splitting}\label{sec:aux}
 
-Following \cite{FGJN14}, $(\bU^{n+1},P^{n+1})$ is regarded as the stabilized solution of a steady problem. Set
 \begin{equation}\label{eq:data}
-\bb^{n+1}:=\bU^{n+1},\qquad \bF^{n+1}:=\bf^{n+1}-\bud^{n+1}\in\bm L^2(\Omega),
+\bb^{n+1}:=\bU^{n+1},\qquad \bF^{n+1}:=\bf^{n+1}-\bud^{n+1}\in\bm L^2(\Omega),\qquad\norm{\cdot}_{\spg}:=\norm{\cdot}_{\spg,\bb^{n+1}} .
 \end{equation}
-and consider the steady Navier--Stokes problem: find $(\tu,\tp)\in\bV\times Q$ with
+Auxiliary steady problem (as in \cite[Section~3]{FGJN14}: $\partial_t\bu(t_{n+1})\mapsto\bud^{n+1}$): find $(\tu,\tp)\in\bV\times Q$ with
 \begin{equation}\label{eq:aux}
 -\nu\Delta\tu+(\tu\cdot\nabla)\tu+\nabla\tp=\bF^{n+1},\quad\dive\tu=0\ \text{ in }\Omega,\qquad
-\tu=\bm0\ \text{ on }\Gamma_D,\quad(\nu\nabla\tu-\tp\mathbb{I})\bn=\bg^{n+1}\ \text{ on }\Gamma_N .
+\tu|_{\Gamma_D}=\bm0,\quad(\nu\nabla\tu-\tp\mathbb{I})\bn|_{\Gamma_N}=\bg^{n+1} .
 \end{equation}
-It differs from \eqref{eq:nse} at $t_{n+1}$ only by $\partial_t\bu\mapsto\bud^{n+1}$, as in \cite[Section~3.2]{FGJN14}.
 
 \begin{assumption}\label{ass:aux}
 \begin{itemize}
-\item[(A1)] $\bU^{n+1}\cdot\bn\ge0$ on $\Gamma_N$ (no discrete backflow; void if $\Gamma_N=\emptyset$). (A1) concerns the computed solution
-and can be checked after each step.
-\item[(A2)] \eqref{eq:aux} has a solution $(\tu,\tp)\in(\tilde\bV\cap\bm H^2(\Omega))\times(\tilde Q\cap H^1(\Omega))$; if there are several, one
-satisfying (H6) of Hypothesis~\ref{hyp:all} is fixed.
+\item[(A1)] $\bU^{n+1}\cdot\bn\ge0$ on $\Gamma_N$ (computable; void if $\Gamma_N=\emptyset$).
+\item[(A2)] \eqref{eq:aux} has a solution $(\tu,\tp)\in(\tilde\bV\cap\bm H^2(\Omega))\times(\tilde Q\cap H^1(\Omega))$; among several, one with (H6) is fixed.
 \end{itemize}
 \end{assumption}
 
-On (A2): if $\Gamma_D=\partial\Omega$, a weak solution exists for all $\bF^{n+1}\in\bm L^2$ (Leray--Schauder); it is unique if
-$C_S^2\norm{\bF^{n+1}}_{\bV'}<\nu^2$, and any solution with $C_S^2\norm{\nabla\tu}<\nu$ is the only one: for a second solution $\bu_2$,
-$\bw=\tu-\bu_2$ satisfies $\nu\norm{\nabla\bw}^2=-((\bw\cdot\nabla)\tu,\bw)\le C_S^2\norm{\nabla\tu}\norm{\nabla\bw}^2$. Regularity
-$\bm H^2\times H^1$ holds on convex domains with $\Gamma_D=\partial\Omega$ ($d=2$; $d=3$ for convex polyhedra) by bootstrapping
-$(\tu\cdot\nabla)\tu\in\bm L^{3/2}\to\bm L^2$. If $\Gamma_N\neq\emptyset$, existence is known only for small data.
+\begin{remark}[On (A2), $\Gamma_D=\partial\Omega$]\label{rem:A2}
+Existence for all $\bF^{n+1}\in\bm H^{-1}$ (Leray--Schauder). If $(\tu,\tp)$, $(\bu_2,p_2)$ are solutions, $\bw=\tu-\bu_2$:
+\[
+\nu\norm{\nabla\bw}^2=-((\bw\cdot\nabla)\tu,\bw)\le C_S^2\norm{\nabla\tu}\,\norm{\nabla\bw}^2\ \Longrightarrow\ \bigl(C_S^2\norm{\nabla\tu}<\nu\Rightarrow\bw=\bm0\bigr);
+\]
+$C_S^2\norm{\bF^{n+1}}_{\bm H^{-1}}<\nu^2$ suffices, since $\norm{\nabla\tu}\le\nu^{-1}\norm{\bF^{n+1}}_{\bm H^{-1}}$. $\bm H^2\times H^1$: convex $\Omega$ (reference: TODO).
+If $\Gamma_N\ne\emptyset$: existence for small data only.
+\end{remark}
 
-\begin{lemma}[Skew part of the convection]\label{lem:skew}
-Under (A1), for all $\bv\in\bV$,
-\begin{equation}\label{eq:skew}
-((\bb^{n+1}\cdot\nabla)\bv,\bv)=\tfrac12\int_{\Gamma_N}(\bb^{n+1}\cdot\bn)|\bv|^2\,ds-\tfrac12\bigl((\dive\bU^{n+1})\bv,\bv\bigr)
-\ \ge\ -\tfrac12\bigl|\bigl((\dive\bU^{n+1})\bv,\bv\bigr)\bigr| .
-\end{equation}
+\begin{lemma}[Skew part]\label{lem:skew}
+Under (A1), for all $\bv\in\bV$:
+$\displaystyle ((\bb^{n+1}\cdot\nabla)\bv,\bv)=\tfrac12\int_{\Gamma_N}(\bb^{n+1}\cdot\bn)|\bv|^2\,ds-\tfrac12\bigl((\dive\bU^{n+1})\bv,\bv\bigr)
+\ge-\tfrac12\bigl|\bigl((\dive\bU^{n+1})\bv,\bv\bigr)\bigr|$.
 \end{lemma}
 \begin{proof}
-$(\bb\cdot\nabla)\bv\cdot\bv=\frac12\bb\cdot\nabla|\bv|^2=\frac12\dive(\bb|\bv|^2)-\frac12(\dive\bb)|\bv|^2$; integrate, use $\bv=\bm0$ on
-$\Gamma_D$ and (A1). ($\bb^{n+1}\in\bm W^{1,\infty}(\Omega)$ as a continuous piecewise polynomial.)
+$(\bb\cdot\nabla)\bv\cdot\bv=\frac12\dive(\bb|\bv|^2)-\frac12(\dive\bb)|\bv|^2$, $\bb^{n+1}\in\bm W^{1,\infty}(\Omega)$; Gauss, $\bv|_{\Gamma_D}=\bm0$, (A1).
 \end{proof}
+Compared with the Oseen case of Section~\ref{sec:cited}: $\dive\bb^{n+1}\ne0$ in general, whence (H0) below.
 
 \begin{lemma}[Exactness and perturbed orthogonality]\label{lem:exact}
-Let $(\bU^{n+1},P^{n+1})$ solve \eqref{eq:TR} with $\bud^{n+1}$ from \eqref{eq:udot}, or \eqref{eq:BE} with
-$\bud^{n+1}=(\bU^{n+1}-\bU^n)/\dt_n$. Then
+For \eqref{eq:TR} and \eqref{eq:BE}:
 \begin{equation}\label{eq:disc-aux}
-A^{\bb^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bv_h,q_h))\qquad\forall(\bv_h,q_h)\in\bV_h\times Q_h ,
+A^{\bb^{n+1}}((\bU^{n+1},P^{n+1}),(\bv_h,q_h))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bv_h,q_h))\qquad\forall(\bv_h,q_h)\in\bV_h\times Q_h .
 \end{equation}
-i.e.\ $(\bU^{n+1},P^{n+1})$ is the SUPG/PSPG/grad-div solution of \eqref{eq:aux} with convection field and test function at the
-discrete solution, and equally of the Oseen problem with frozen field $\bb^{n+1}$ and datum $\bF^{n+1}$. Under (A2), with
-$\be=(\be_{\bu},e_p):=(\tu-\bU^{n+1},\tp-P^{n+1})$ and
+Under (A2), with $\be=(\be_{\bu},e_p):=(\tu-\bU^{n+1},\tp-P^{n+1})$ and
 \begin{equation}\label{eq:Psi}
 \Psi(\bv,q):=((\be_{\bu}\cdot\nabla)\tu,\bv)+\sum_K\delta_K\bigl((\be_{\bu}\cdot\nabla)\tu,(\bb^{n+1}\cdot\nabla)\bv+\nabla q\bigr)_K,
 \end{equation}
-we have, for all $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$,
+for all $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$:
 \begin{equation}\label{eq:consist}
-A^{\bb^{n+1}}((\tu,\tp),(\bv,q))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bv,q))-\Psi(\bv,q),
-\end{equation}
-and in particular
-\begin{equation}\label{eq:GO}
-A^{\bb^{n+1}}(\be,(\bv_h,q_h))=-\Psi(\bv_h,q_h)\qquad\forall(\bv_h,q_h)\in\bV_h\times Q_h .
+A^{\bb^{n+1}}((\tu,\tp),(\bv,q))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bv,q))-\Psi(\bv,q),\qquad
+A^{\bb^{n+1}}(\be,(\bv_h,q_h))=-\Psi(\bv_h,q_h)\ \ \forall(\bv_h,q_h).
 \end{equation}
 \end{lemma}
 \begin{proof}
-\eqref{eq:disc-aux}: the first display in the proof of Lemma~\ref{lem:TR} with \eqref{eq:Lspg} and $\bF^{n+1}=\bf^{n+1}-\bud^{n+1}$.
-\eqref{eq:consist}: $(\tu\cdot\nabla)\tu=(\bb^{n+1}\cdot\nabla)\tu+(\be_{\bu}\cdot\nabla)\tu$, so $(\tu,\tp)$ is a strong solution of
+\eqref{eq:disc-aux}: the display in the proof of Lemma~\ref{lem:TR} and $m_{\bb}(\bud^{n+1},\cdot)$ moved to the right: $L^{\bb}_{\bf^{n+1},\bg^{n+1}}-m_{\bb}(\bud^{n+1},\cdot)
+=L^{\bb}_{\bf^{n+1}-\bud^{n+1},\bg^{n+1}}$ by \eqref{eq:Lspg}. \eqref{eq:consist}: $(\tu\cdot\nabla)\tu=(\bb^{n+1}\cdot\nabla)\tu+(\be_{\bu}\cdot\nabla)\tu$, so
 \[
--\nu\Delta\tu+(\bb^{n+1}\cdot\nabla)\tu+\nabla\tp=\bG:=\bF^{n+1}-(\be_{\bu}\cdot\nabla)\tu\in\bm L^2(\Omega),\qquad\dive\tu=0,
+-\nu\Delta\tu+(\bb^{n+1}\cdot\nabla)\tu+\nabla\tp=\bG:=\bF^{n+1}-(\be_{\bu}\cdot\nabla)\tu\in\bm L^2(\Omega),\qquad\dive\tu=0 .
 \]
-with the boundary conditions of \eqref{eq:aux}. Multiply by $\bv$, integrate by parts, add $(\dive\tu,q)=0$,
-$\sum_K\mu_K(\dive\tu,\dive\bv)_K=0$ and $\sum_K\delta_K(-\nu\Delta\tu+(\bb^{n+1}\cdot\nabla)\tu+\nabla\tp-\bG,(\bb^{n+1}\cdot\nabla)\bv+\nabla q)_K=0$:
-$A^{\bb^{n+1}}((\tu,\tp),(\bv,q))=L^{\bb^{n+1}}_{\bG,\bg^{n+1}}((\bv,q))$. No use of $\dive\bb^{n+1}=0$ is made. By \eqref{eq:Lspg},
-$L^{\bb^{n+1}}_{\bG,\bg^{n+1}}=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}-\Psi$. \eqref{eq:GO}: subtract \eqref{eq:disc-aux} from \eqref{eq:consist}.
+Test with $\bv$, integrate by parts; add $(\dive\tu,q)=0$, $\sum_K\mu_K(\dive\tu,\dive\bv)_K=0$,
+$\sum_K\delta_K(-\nu\Delta\tu+(\bb^{n+1}\cdot\nabla)\tu+\nabla\tp-\bG,(\bb^{n+1}\cdot\nabla)\bv+\nabla q)_K=0$: $A^{\bb^{n+1}}((\tu,\tp),\cdot)=L^{\bb^{n+1}}_{\bG,\bg^{n+1}}
+=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}-\Psi$ ($\dive\bb^{n+1}=0$ not used). Second identity: subtract \eqref{eq:disc-aux}.
 \end{proof}
 
-Errors at $t_{n+1}$: $\bE^{n+1}=\bu(t_{n+1})-\bU^{n+1}$, $E_p^{n+1}=p(t_{n+1})-P^{n+1}$, split as
+Errors at $t_{n+1}$ and splitting (as in \cite[Section~3]{FGJN14}):
 \begin{equation}\label{eq:split}
-(\bE^{n+1},E_p^{n+1})=\underbrace{\bigl(\bu(t_{n+1})-\tu,\,p(t_{n+1})-\tp\bigr)}_{=:(\bd,\pi)}+\underbrace{\bigl(\tu-\bU^{n+1},\,\tp-P^{n+1}\bigr)}_{=(\be_{\bu},e_p)} .
+(\bE^{n+1},E_p^{n+1}):=(\bu(t_{n+1})-\bU^{n+1},\,p(t_{n+1})-P^{n+1})=\underbrace{(\bu(t_{n+1})-\tu,\,p(t_{n+1})-\tp)}_{=:(\bd,\pi)}+(\be_{\bu},e_p).
 \end{equation}
-The estimator bounds $(\be_{\bu},e_p)$ (Theorem~\ref{thm:upper}); $(\bd,\pi)$ is treated in Section~\ref{sec:neglected}, as in \cite[(7)]{FGJN14}.
 
-\begin{remark}[Why $\sigma\equiv0$]\label{rem:sigma}
-Moving $\frac2{\dt_n}\bU^{n+1}$ to the operator gives the reaction problem with $\sigma=2/\dt_n$ and datum
-$\bf^{n+1}+\frac2{\dt_n}\bU^n+\bud^n$; the discrete solution is the same. Its exact solution $\to\mathbb{P}\bU^n$ (Leray projection) as
-$\dt_n\to0$, $h$ fixed, so its discretization error $\to\mathbb{P}\bU^n-\bU^n$, which measures only $\dive\bU^n$, whereas
-$\bE^{n+1}\to\bu-\bu_h$. With $\sigma\equiv0$, \eqref{eq:aux} tends to the problem of \cite{FGJN14} with datum $\bf-\partial_t\bu_h$,
-whose discretization error is the spatial error.
+\begin{remark}[$\sigma\equiv0$ instead of $\sigma=2/\dt_n$]\label{rem:sigma}
+\eqref{eq:TR} is also the discretization of $-\nu\Delta\hat\bu+(\hat\bu\cdot\nabla)\hat\bu+\frac2{\dt_n}\hat\bu+\nabla\hat p=\bf^{n+1}+\frac2{\dt_n}\bU^n+\bud^n$.
+For $h$ fixed and $\dt_n\to0$: $\hat\bu\to\mathbb{P}\bU^n$ ($\mathbb{P}$ the Leray projection), so $\hat\bu-\bU^{n+1}\to\mathbb{P}\bU^n-\bU^n$, which
+vanishes iff $\dive\bU^n=0$; whereas $\tu-\bU^{n+1}$ is the error of the steady problem with datum $\bf-\partial_t\bu_h$, as in \cite{FGJN14}.
 \end{remark}
 
-\subsection{Norm, residuals, coercivity, residual identity}
+\subsection{Residuals, coercivity, residual identity}
 
-\begin{definition}\label{def:norm}
-For $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$,
 \begin{equation}\label{eq:norm}
-\norm{(\bv,q)}_{\spg}^2:=\nu\norm{\nabla\bv}^2+\sum_{K}\mu_K\norm{\dive\bv}_K^2+\sum_{K}\delta_K\norm{(\bb^{n+1}\cdot\nabla)\bv+\nabla q}_K^2
+\norm{(\bv,q)}_{\spg}^2=\nu\norm{\nabla\bv}^2+\sum_{K}\mu_K\norm{\dive\bv}_K^2+\sum_{K}\delta_K\norm{(\bU^{n+1}\cdot\nabla)\bv+\nabla q}_K^2
 \end{equation}
-(\cite[(9)]{AAJ27} with $\sigma=0$; a norm if $\Gamma_N=\emptyset$, a seminorm vanishing on $(\bm0,c)$ otherwise). The residuals of
-$(\bU^{n+1},P^{n+1})$ with respect to \eqref{eq:aux} are
+(a seminorm, vanishing on $(\bm0,c)$, if $|\Gamma_N|>0$),
 \begin{align}
 \br_K&:=\bigl(\bf^{n+1}-\bud^{n+1}+\nu\Delta\bU^{n+1}-(\bU^{n+1}\cdot\nabla)\bU^{n+1}-\nabla P^{n+1}\bigr)\big|_K,\label{eq:rK}\\
 \br_F&:=\begin{cases}[|-\nu\nabla\bU^{n+1}+P^{n+1}\mathbb{I}|]_F\,\bn_F,&F\in\Fh^{\mathrm{in}},\\
 \bg^{n+1}-(\nu\nabla\bU^{n+1}-P^{n+1}\mathbb{I})\bn_F,&F\subset\Gamma_N,\\ \bm0,&F\subset\Gamma_D.\end{cases}\label{eq:rF}
 \end{align}
-\end{definition}
-$\br_K$ is the steady residual \cite[(40)]{AAJ27} plus the discrete time derivative, as \cite[(9)]{FGJN14} contains $\partial_tu_h$;
-$\bud^{n+1}\in\bV_h$ needs no data approximation.
+$\br_K$ is the residual of Section~\ref{sec:cited} with $\bb=\bu_h=\bU^{n+1}$, $\bf=\bF^{n+1}$; $\bud^{n+1}\in\bV_h$ (no data approximation).
 
-\begin{lemma}[Coercivity up to computable and interpolation terms]\label{lem:prelim}
-Assume (A1), (A2), \eqref{eq:deltacond}. Let $\bm\eta_{\bu}:=\tu-\Ih\tu$. Then
+\begin{lemma}[Coercivity]\label{lem:prelim}
+Assume (A1), (A2), \eqref{eq:deltacond}; $\bm\eta_{\bu}:=\tu-\Ih\tu$. Then
 \begin{equation}\label{eq:prelim}
 \norm{\be}_{\spg}^2\le 2A^{\bb^{n+1}}(\be,\be)+\bigl|\bigl((\dive\bU^{n+1})\be_{\bu},\be_{\bu}\bigr)\bigr|+\tfrac14\Theta_h^2,
 \end{equation}
 \begin{equation}\label{eq:Theta}
-\Theta_h^2:=16\sum_{K}\delta_K\nu^2\Bigl(C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\bm\eta_{\bu}}_K^2+\norm{\Delta\bm\eta_{\bu}}_K^2\Bigr).
+\Theta_h^2:=16\sum_{K}\delta_K\nu^2\bigl(C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\bm\eta_{\bu}}_K^2+\norm{\Delta\bm\eta_{\bu}}_K^2\bigr).
 \end{equation}
 \end{lemma}
 \begin{proof}
-Let $\bw:=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$. The pressure terms of $A^{\bb^{n+1}}(\be,\be)$ cancel:
+$\bw:=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$. The pressure terms cancel:
 \[
 A^{\bb^{n+1}}(\be,\be)=\nu\norm{\nabla\be_{\bu}}^2+((\bb^{n+1}\cdot\nabla)\be_{\bu},\be_{\bu})+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\sum_K\delta_K\norm{\bw}_K^2
 -\sum_K\delta_K\nu(\Delta\be_{\bu},\bw)_K .
 \]
-Write $\Delta\be_{\bu}=\Delta\bm\eta_{\bu}+\Delta(\Ih\tu-\bU^{n+1})$; by \eqref{eq:inv} and
-$\norm{\nabla(\Ih\tu-\bU^{n+1})}_K\le\norm{\nabla\bm\eta_{\bu}}_K+\norm{\nabla\be_{\bu}}_K$,
+$\Ih\tu-\bU^{n+1}\in\bV_h$, \eqref{eq:inv}:
+$\nu\norm{\Delta\be_{\bu}}_K\le\nu\norm{\Delta\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\be_{\bu}}_K$.
+With $\delta_Kab\le2\delta_Ka^2+\frac18\delta_Kb^2$ three times,
 \[
-\nu\norm{\Delta\be_{\bu}}_K\le\nu\norm{\Delta\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\be_{\bu}}_K .
+\sum_K\delta_K\nu|(\Delta\be_{\bu},\bw)_K|\le\tfrac38\sum_K\delta_K\norm{\bw}_K^2+\sum_K2\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\be_{\bu}}_K^2+\tfrac18\Theta_h^2,
+\qquad2\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\overset{\eqref{eq:deltacond}}{\le}\tfrac\nu4 .
 \]
-For each of the three products with $\delta_K\norm{\bw}_K$, $\delta_Kab\le2\delta_Ka^2+\frac18\delta_Kb^2$:
-\[
-\sum_K\delta_K\nu|(\Delta\be_{\bu},\bw)_K|\le\tfrac38\sum_K\delta_K\norm{\bw}_K^2+2\sum_K\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\be_{\bu}}_K^2+\tfrac18\Theta_h^2 .
-\]
-By \eqref{eq:deltacond}, $2\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\le\frac\nu4$. With \eqref{eq:skew},
-\[
-\begin{aligned}
-A^{\bb^{n+1}}(\be,\be)&\ge\tfrac34\nu\norm{\nabla\be_{\bu}}^2+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\tfrac58\sum_K\delta_K\norm{\bw}_K^2
--\tfrac12\bigl|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})\bigr|-\tfrac18\Theta_h^2\\
-&\ge\tfrac12\norm{\be}_{\spg}^2-\tfrac12|\cdots|-\tfrac18\Theta_h^2 .
-\end{aligned}
-\]
-Multiply by $2$.
+With Lemma~\ref{lem:skew}:
+$A^{\bb^{n+1}}(\be,\be)\ge\frac34\nu\norm{\nabla\be_{\bu}}^2+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\frac58\sum_K\delta_K\norm{\bw}_K^2
+-\frac12|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})|-\frac18\Theta_h^2\ge\frac12\norm{\be}_{\spg}^2-\frac12|\cdots|-\frac18\Theta_h^2$.
 \end{proof}
+For $\dive\bb=0$ this is Theorem~\ref{thm:AAJlem1} with $(8,4)$ replaced by $(4,4)$ and $C_{\mathrm{inv}}$ by $C_{\mathrm{inv}}^2$ in the condition on $\delta_K$;
+with \eqref{eq:inv} as stated, the proof needs $C_{\mathrm{inv}}^2$.
 
 \begin{lemma}[Residual identity]\label{lem:resid}
-Under (A2), with $\bm\eta_{\bv}:=\bv-\Ih\bv$, $\eta_q:=q-\Iq q$, for all $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$,
+Under (A2), with $\bm\eta_{\bv}:=\bv-\Ih\bv$, $\eta_q:=q-\Iq q$, for all $(\bv,q)\in\bV\times(Q\cap H^1(\Omega))$:
 \begin{equation}\label{eq:resid-id}
 \begin{aligned}
-A^{\bb^{n+1}}(\be,(\bv,q))&=\sum_K(\br_K,\bm\eta_{\bv})_K-(\dive\bU^{n+1},\eta_q)+\sum_{F\in\Fh}(\br_F,\bm\eta_{\bv})_F\\
-&\quad+\sum_K\delta_K\bigl(\br_K,(\bb^{n+1}\cdot\nabla)\bm\eta_{\bv}+\nabla\eta_q\bigr)_K\\
-&\quad-\sum_K\mu_K\bigl(\dive\bU^{n+1},\dive\bm\eta_{\bv}\bigr)_K-\Psi(\bv,q) .
+A^{\bb^{n+1}}(\be,(\bv,q))&=\underbrace{\sum_K(\br_K,\bm\eta_{\bv})_K}_{T_1}\underbrace{-(\dive\bU^{n+1},\eta_q)}_{T_2}+\underbrace{\sum_{F}(\br_F,\bm\eta_{\bv})_F}_{T_3}
++\underbrace{\sum_K\delta_K\bigl(\br_K,(\bb^{n+1}\cdot\nabla)\bm\eta_{\bv}+\nabla\eta_q\bigr)_K}_{T_4}\\
+&\quad\underbrace{-\sum_K\mu_K\bigl(\dive\bU^{n+1},\dive\bm\eta_{\bv}\bigr)_K}_{T_5}-\Psi(\bv,q) .
 \end{aligned}
 \end{equation}
 \end{lemma}
 \begin{proof}
-Split $(\bv,q)=(\Ih\bv,\Iq q)+(\bm\eta_{\bv},\eta_q)$. By \eqref{eq:GO}, $A^{\bb^{n+1}}(\be,(\Ih\bv,\Iq q))=-\Psi(\Ih\bv,\Iq q)$. By \eqref{eq:consist},
+$(\bv,q)=(\Ih\bv,\Iq q)+(\bm\eta_{\bv},\eta_q)$. By \eqref{eq:consist}, $A^{\bb^{n+1}}(\be,(\Ih\bv,\Iq q))=-\Psi(\Ih\bv,\Iq q)$ and
 \[
 A^{\bb^{n+1}}(\be,(\bm\eta_{\bv},\eta_q))=L^{\bb^{n+1}}_{\bF^{n+1},\bg^{n+1}}((\bm\eta_{\bv},\eta_q))-A^{\bb^{n+1}}((\bU^{n+1},P^{n+1}),(\bm\eta_{\bv},\eta_q))-\Psi(\bm\eta_{\bv},\eta_q).
 \]
-Cellwise integration by parts, $\bm\eta_{\bv}=\bm0$ on $\Gamma_D$:
-$\nu(\nabla\bU^{n+1},\nabla\bm\eta_{\bv})-(\dive\bm\eta_{\bv},P^{n+1})=\sum_K(-\nu\Delta\bU^{n+1}+\nabla P^{n+1},\bm\eta_{\bv})_K
-+\sum_{F\in\Fh^{\mathrm{in}}}([|\nu\nabla\bU^{n+1}-P^{n+1}\mathbb{I}|]_F\bn_F,\bm\eta_{\bv})_F+\sum_{F\subset\Gamma_N}((\nu\nabla\bU^{n+1}-P^{n+1}\mathbb{I})\bn,\bm\eta_{\bv})_F$.
-Collect terms with \eqref{eq:rK}, \eqref{eq:rF} and $\bb^{n+1}=\bU^{n+1}$: the Galerkin, facet and convective parts give the first and third sums,
-$(\dive\bU^{n+1},\eta_q)$ enters with a minus sign, the SUPG/PSPG parts combine to $\sum_K\delta_K(\br_K,(\bb^{n+1}\cdot\nabla)\bm\eta_{\bv}+\nabla\eta_q)_K$,
-the grad-div part remains. $\Psi$ is linear, so $\Psi(\Ih\bv,\Iq q)+\Psi(\bm\eta_{\bv},\eta_q)=\Psi(\bv,q)$.
+Cellwise integration by parts, $\bm\eta_{\bv}|_{\Gamma_D}=\bm0$:
+\[
+\nu(\nabla\bU^{n+1},\nabla\bm\eta_{\bv})-(\dive\bm\eta_{\bv},P^{n+1})=\sum_K(-\nu\Delta\bU^{n+1}+\nabla P^{n+1},\bm\eta_{\bv})_K
+-\sum_{F\not\subset\Gamma_D}(\br_F,\bm\eta_{\bv})_F+(\bg^{n+1},\bm\eta_{\bv})_{\Gamma_N} .
+\]
+Insert, use \eqref{eq:rK}, $\bb^{n+1}=\bU^{n+1}$, $(\dive\tu,\eta_q)=0$, and linearity of $\Psi$.
 \end{proof}
+This is the identity of \cite[Section~3]{AAJ27} (there with $\Psi\equiv0$ by Galerkin orthogonality).
 
 \subsection{Hypotheses}
 
 \begin{hypothesis}\label{hyp:all}
-With $(\tu,\tp)$ from (A2), $\bm\eta_{\bu}=\tu-\Ih\tu$, $\eta_p=\tp-\Iq\tp$, $\alpha$ from \cite[(23)]{AAJ27}:
+With $(\tu,\tp)$ from (A2), $\bm\eta_{\bu}=\tu-\Ih\tu$, $\eta_p=\tp-\Iq\tp$, $E=\norm{\be}_{\spg}$, $\alpha$ and $\gamma_h$ as in Section~\ref{sec:cited}:
 \begin{align}
-&\text{(H0)}\quad\bigl|\bigl((\dive\bU^{n+1})\be_{\bu},\be_{\bu}\bigr)\bigr|\le\tfrac12\norm{\be}_{\spg}^2, \label{eq:H0}\\
-&\text{(H1)}\quad\textstyle\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2\norm{\be}_{\spg}^2,\qquad
-\text{(H2)}\quad\textstyle\sum_K\delta_K^{\alpha}\norm{\nabla\bm\eta_{\bu}}_K^2\le2\norm{\be}_{\spg}^2,\label{eq:H12}\\
-&\text{(H3)}\quad\textstyle\sum_{F}\norm{\bU^{n+1}}_{L^\infty(F)}^2\norm{\bm\eta_{\bu}}_F^2\le2\norm{\be}_{\spg}^2,\\
-&\text{(H4)}\quad\textstyle\sum_K\delta_K\norm{(\bU^{n+1}\cdot\nabla)\bm\eta_{\bu}+\nabla\eta_p}_K^2\le2\norm{\be}_{\spg}^2,\label{eq:H34}\\
-&\text{(H5)}\quad\norm{\eta_p}\le2\norm{\bm\eta_{\bu}}\ \text{(equal order)},\quad \norm{\eta_p}\le2h^{-1}\norm{\bm\eta_{\bu}}\ \text{(inf-sup stable)},\label{eq:H5}\\
+&\text{(H0)}\quad\bigl|\bigl((\dive\bU^{n+1})\be_{\bu},\be_{\bu}\bigr)\bigr|\le\tfrac12E^2, \label{eq:H0}\\
+&\text{(H1)--(H5)}\quad\text{Hypothesis~\ref{hyp:AAJ} for }(\tu,\tp),\ \bb=\bU^{n+1},\ \text{i.e.}\label{eq:H15}\\
+&\qquad\textstyle\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2E^2,\ \ \sum_K\delta_K^{\alpha}\norm{\nabla\bm\eta_{\bu}}_K^2\le2E^2,\ \
+\sum_F\norm{\bU^{n+1}}_{L^\infty(F)}^2\norm{\bm\eta_{\bu}}_F^2\le2E^2,\notag\\
+&\qquad\textstyle\sum_K\delta_K\norm{(\bU^{n+1}\cdot\nabla)\bm\eta_{\bu}+\nabla\eta_p}_K^2\le2E^2,\ \ \norm{\eta_p}\le2\gamma_h^{1/2}\norm{\bm\eta_{\bu}},\notag\\
 &\text{(H6)}\quad\kappa:=\frac{C_S^2\norm{\nabla\tu}}{\nu}+C_S\Bigl(\frac{\dmax}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4(\Omega)}<\frac18 .\label{eq:H6}
 \end{align}
 \end{hypothesis}
 
 \begin{remark}[On the hypotheses]\label{rem:hyp}
 \begin{enumerate}
-\item[(a)] (H1)--(H5) are \cite[Hypothesis~1]{AAJ27} for $\tu$. Since $\bud^{n+1}\in\bV_h$, $\bF^{n+1}\in\bm H^1(\Omega)$ at best, so
-$\tu\in\bm H^{k+1}$ is not implied by elliptic regularity for $k\ge3$; for $k=2$ it needs more than convexity. The asymptotic comparison
-in (H1)--(H4) is formal for higher order pairs, as in \cite{FGJN14}.
-\item[(b)] (H0) is new. Formal argument on quasi-uniform meshes, for smooth divergence-free $\tu$ and the a priori rates of the method:
-$\norm{\dive\bU^{n+1}}_{L^\infty}\le\norm{\dive(\bU^{n+1}-\Ih\tu)}_{L^\infty}+\norm{\dive(\Ih\tu-\tu)}_{L^\infty}=\mathcal O(h^{k-d/2})$ by a global
-inverse inequality, so the left side of (H0) is $\mathcal O(h^{k-d/2})\norm{\be_{\bu}}^2$; if $\norm{\be_{\bu}}\lesssim\norm{\be}_{\spg}$ with a
-$\nu$-independent constant (an a priori statement, not implied by the norm, which only gives $\norm{\be_{\bu}}\le C\nu^{-1/2}\norm{\be}_{\spg}$),
-(H0) holds asymptotically with any constant for $k\ge2$ ($d\le3$). For $k=1$ and on locally refined meshes it is a genuine hypothesis. (H0) is void for a divergence-free reconstruction $\bb^{n+1}=\Pi_{\mathrm{div}}\bU^{n+1}$, at the
-price of a changed scheme, a changed $\Psi$ (with $\tu-\bb^{n+1}$ in place of $\be_{\bu}$), and a residual containing
-$(\bb^{n+1}\cdot\nabla)\bU^{n+1}$.
-\item[(c)] (H6) is a small-data condition; its first part has threshold $\frac18$ against the uniqueness threshold $1$, its second part
-comes from the SUPG/PSPG part of $\Psi$. It is not computable and not $\nu$-robust. If $\Gamma_D=\partial\Omega$:
-$\norm{\nabla\tu}\le\nu^{-1}\norm{\bF^{n+1}}_{\bV'}$, and by \eqref{eq:deltacond}
-$C_S(\dmax/\nu)^{1/2}\norm{\nabla\tu}_{L^4}\le C_S h\norm{\nabla\tu}_{L^4}/(\sqrt8C_{\mathrm{inv}}\nu)$.
-\item[(d)] $h=\max_Kh_K$ in (H5) and $\eta_{\mathrm{div}}$ (as implemented). On graded meshes the inf-sup variant of (H5) is then stronger
-than with $\min_Kh_K$.
+\item[(a)] (H1)--(H5): both sides have equal orders for uniform meshes, $\bu\in\bm H^{k+1}$ \cite[Hypothesis~1]{AAJ27}. Here
+$\bF^{n+1}\in\bm H^1(\Omega)$ at best ($\bud^{n+1}\in\bV_h$), so $\tu\in\bm H^{k+1}$ does not follow from elliptic regularity for $k\ge3$.
+\item[(b)] (H0), formal: quasi-uniform meshes, $\dive\tu=0$, a priori rate $\norm{\nabla(\tu-\bU^{n+1})}_{L^2}=\mathcal O(h^k)$. Global inverse
+inequality:
+\[
+\begin{aligned}
+\norm{\dive\bU^{n+1}}_{L^\infty}&\le\norm{\dive(\bU^{n+1}-\Ih\tu)}_{L^\infty}+\norm{\dive(\Ih\tu-\tu)}_{L^\infty}\\
+&\le Ch^{-d/2}\norm{\nabla(\bU^{n+1}-\Ih\tu)}+Ch^{k}=\mathcal O(h^{k-d/2}),
+\end{aligned}
+\]
+\[
+\bigl|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})\bigr|\le\norm{\dive\bU^{n+1}}_{L^\infty}\norm{\be_{\bu}}^2,\qquad\norm{\be_{\bu}}\le C_F\norm{\nabla\be_{\bu}}\le C_F\nu^{-1/2}E .
+\]
+($C_F$ the Friedrichs constant.) So (H0) holds if $Ch^{k-d/2}C_F^2\le\nu/2$, i.e.\ for $h\le h_0(\nu)$ if $k>d/2$, with $h_0\to0$ as $\nu\to0$; a $\nu$-independent $h_0$ needs $\norm{\be_{\bu}}\le CE$ (not implied by
+\eqref{eq:norm}). (H0) is void if $\bb^{n+1}$ is replaced by a divergence-free reconstruction (changes the scheme and $\Psi$).
+\item[(c)] (H6): if $\Gamma_D=\partial\Omega$, $\frac{C_S^2\norm{\nabla\tu}}\nu\le\frac{C_S^2\norm{\bF^{n+1}}_{\bm H^{-1}}}{\nu^2}$ (Remark~\ref{rem:A2}) and, by
+\eqref{eq:deltacond}, $C_S(\dmax/\nu)^{1/2}\norm{\nabla\tu}_{L^4}\le\frac{C_Sh}{\sqrt8C_{\mathrm{inv}}\nu}\norm{\nabla\tu}_{L^4}$: not computable, not
+$\nu$-robust. Threshold $\frac18$ against the uniqueness threshold $1$.
+\item[(d)] $h=\max_Kh_K$ in $\gamma_h$ (as implemented); on graded meshes the inf-sup case of (H5) is then stronger than with $\min_Kh_K$.
 \end{enumerate}
 \end{remark}
 
 \subsection{Upper bound}
 
 \begin{theorem}[Upper bound for the auxiliary error]\label{thm:upper}
-Assume (A1), (A2), \eqref{eq:deltacond} and Hypothesis~\ref{hyp:all}. Then
+Assume (A1), (A2), \eqref{eq:deltacond}, Hypothesis~\ref{hyp:all}. Then
 \begin{equation}\label{eq:upper}
 \norm{(\tu-\bU^{n+1},\tp-P^{n+1})}_{\spg}^2\le\frac{1}{1-8\kappa}\Bigl(\sum_{K}\bigl(\eta_{K,\mathrm{res}}^2+\eta_{K,\delta}^2+\eta_{K,\mu}^2\bigr)+\eta_{\mathrm{div}}^2+\sum_{F\in\Fh}\eta_F^2+\Theta_h^2\Bigr),
 \end{equation}
-with $\Theta_h$ from \eqref{eq:Theta}, constants $C$ independent of $h$, $\dt_n$, $\nu$, $\bU^{n+1}$, $\delta_K$, $\mu_K$, and
+$\Theta_h$ from \eqref{eq:prelim}, $C$ independent of $h$, $\dt_n$, $\nu$, $\bU^{n+1}$, $\delta_K$, $\mu_K$:
 \begin{align*}
-\eta_{K,\mathrm{res}}^2&=\min\Bigl\{\frac{Ch_K^2}{\nu},\,320\delta_K\Bigr\}\norm{\br_K}_K^2,\qquad
-\eta_{K,\delta}^2=160\delta_K\norm{\br_K}_K^2,\\
-\eta_{K,\mu}^2&=\min\Bigl\{320d\mu_K^2\delta_K^{-\alpha},\,\frac{Cd\mu_K^2}{\nu}\Bigr\}\norm{\dive\bU^{n+1}}_K^2,\\
-\eta_{\mathrm{div}}^2&=640\,\gamma_h\,\dmax\norm{\dive\bU^{n+1}}^2,\quad\gamma_h=\begin{cases}1&\text{equal order},\\ h^{-2}&\text{inf-sup stable},\end{cases}\\
-\eta_F^2&=\min\Bigl\{\frac{Ch_F}{\nu},\,\frac{320}{\norm{\bU^{n+1}}_{L^\infty(F)}^2}\Bigr\}\norm{\br_F}_F^2 .
+\eta_{K,\mathrm{res}}^2&=\min\bigl\{Ch_K^2\nu^{-1},\,320\delta_K\bigr\}\norm{\br_K}_K^2,&
+\eta_{K,\delta}^2&=160\delta_K\norm{\br_K}_K^2,\\
+\eta_{K,\mu}^2&=\min\bigl\{320d\mu_K^2\delta_K^{-\alpha},\,Cd\mu_K^2\nu^{-1}\bigr\}\norm{\dive\bU^{n+1}}_K^2,&
+\eta_{\mathrm{div}}^2&=640\,\gamma_h\,\dmax\norm{\dive\bU^{n+1}}^2,\\
+\eta_F^2&=\min\bigl\{Ch_F\nu^{-1},\,320\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\bigr\}\norm{\br_F}_F^2 .
 \end{align*}
-If $\kappa\le\frac1{16}$, then $(1-8\kappa)^{-1}\le2$.
+$\kappa\le\frac1{16}\Rightarrow(1-8\kappa)^{-1}\le2$.
 \end{theorem}
 \begin{proof}
-Let $E:=\norm{\be}_{\spg}$. Then $\nu^{1/2}\norm{\nabla\be_{\bu}}\le E$ and $(\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2)^{1/2}\le E$.
-Since $\Ih$, $\Iq$ reproduce discrete functions, $\bm\eta_{\bu}=\be_{\bu}-\Ih\be_{\bu}$, $\eta_p=e_p-\Iq e_p$.
+$E:=\norm{\be}_{\spg}$; $\nu^{1/2}\norm{\nabla\be_{\bu}}\le E$, $(\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2)^{1/2}\le E$; $\bm\eta_{\bu}=\be_{\bu}-\Ih\be_{\bu}$,
+$\eta_p=e_p-\Iq e_p$. Young: $xy\le10x^2+\frac1{40}y^2$.
 
-\emph{Step 0.} By \eqref{eq:prelim} and (H0),
-\begin{equation}\label{eq:prelim2}
-E^2\le4A^{\bb^{n+1}}(\be,\be)+\tfrac12\Theta_h^2 .
-\end{equation}
-By \eqref{eq:resid-id} with $(\bv,q)=\be$: $A^{\bb^{n+1}}(\be,\be)=T_1+T_2+T_3+T_4+T_5-\Psi(\be)$, $T_i$ the five terms of \eqref{eq:resid-id} in order.
-We show $|T_i|\le W_i+\frac1{40}E^2$, $i=1,\dots,5$, using $xy\le10x^2+\frac1{40}y^2$.
+\emph{Step 0.} \eqref{eq:prelim}, (H0): $E^2\le4A^{\bb^{n+1}}(\be,\be)+\frac12\Theta_h^2$. \eqref{eq:resid-id} with $(\bv,q)=\be$:
+$A^{\bb^{n+1}}(\be,\be)=\sum_{i=1}^5T_i-\Psi(\be)$. Claim: $|T_i|\le W_i+\frac1{40}E^2$.
 
-\emph{Step 1 ($T_1$).} Let $C_1$ be such that, by \eqref{eq:interp} ($s=0$, $t=1$) and finite overlap of the patches,
-$\sum_{K\in S}\|\bm\eta_{\bu}\|_K h_K^{-1}a_K\le C_1(\sum_{K\in S}a_K^2)^{1/2}\norm{\nabla\be_{\bu}}$ for any $S\subset\Th$, $a_K\ge0$. Let
-$S_1:=\{K:20C_1^2h_K^2/\nu\le40\delta_K\}$, $S_2:=\Th\setminus S_1$. Then
+\emph{Step 1 ($T_1$).} By \eqref{eq:interp} ($s=0$, $t=1$) and finite overlap of patches there is $C_1$ with
+$\sum_{K\in S}h_K^{-1}\norm{\bm\eta_{\bu}}_Ka_K\le C_1(\sum_{K\in S}a_K^2)^{1/2}\norm{\nabla\be_{\bu}}$ for all $S\subset\Th$, $a_K\ge0$.
+$S_1:=\{K:20C_1^2h_K^2\nu^{-1}\le40\delta_K\}$, $S_2:=\Th\setminus S_1$,
+$a_i^2:=\sum_{S_i}\varrho_K\norm{\br_K}_K^2$ with $\varrho_K=h_K^2\nu^{-1}$ on $S_1$,
+$\varrho_K=\delta_K$ on $S_2$:
 \[
-|T_1|\le C_1\Bigl(\sum_{S_1}\frac{h_K^2}{\nu}\norm{\br_K}_K^2\Bigr)^{1/2}E+\Bigl(\sum_{S_2}\delta_K\norm{\br_K}_K^2\Bigr)^{1/2}\Bigl(\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\Bigr)^{1/2}
-\overset{\text{(H1)}}{\le}\Bigl(C_1a_1+\sqrt2a_2\Bigr)E,
+\begin{aligned}
+|T_1|&\le C_1a_1E+a_2\Bigl(\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\Bigr)^{1/2}\overset{\text{(H1)}}{\le}(C_1a_1+\sqrt2a_2)E
+\le20C_1^2a_1^2+40a_2^2+\tfrac1{40}E^2\\&=\sum_K\min\{20C_1^2h_K^2\nu^{-1},40\delta_K\}\norm{\br_K}_K^2+\tfrac1{40}E^2 .
+\end{aligned}
 \]
-$a_1^2=\sum_{S_1}h_K^2\nu^{-1}\norm{\br_K}_K^2$, $a_2^2=\sum_{S_2}\delta_K\norm{\br_K}_K^2$. With $(x+y)^2\le2x^2+2y^2$:
-$|T_1|\le20C_1^2a_1^2+40a_2^2+\frac1{40}E^2=\sum_K\min\{20C_1^2h_K^2/\nu,\,40\delta_K\}\norm{\br_K}_K^2+\frac1{40}E^2=:W_1+\frac1{40}E^2$.
 
-\emph{Step 2 ($T_2$).} By (H1), $\norm{\bm\eta_{\bu}}^2\le\dmax\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2\dmax E^2$; by (H5),
-$\norm{\eta_p}\le2\gamma_h^{1/2}\norm{\bm\eta_{\bu}}\le2\sqrt2(\gamma_h\dmax)^{1/2}E$. Hence
-$|T_2|\le\norm{\dive\bU^{n+1}}\norm{\eta_p}\le80\gamma_h\dmax\norm{\dive\bU^{n+1}}^2+\frac1{40}E^2=:W_2+\frac1{40}E^2$.
+\emph{Step 2 ($T_2$).} (H1): $\norm{\bm\eta_{\bu}}^2\le\dmax\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2\dmax E^2$; (H5): $\norm{\eta_p}\le2\sqrt2(\gamma_h\dmax)^{1/2}E$;
+$|T_2|\le80\gamma_h\dmax\norm{\dive\bU^{n+1}}^2+\frac1{40}E^2$.
 
-\emph{Step 3 ($T_3$).} The local trace inequality and \eqref{eq:interp} give $\norm{\bm\eta_{\bu}}_F\le C_2h_F^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}}$,
-$F\subset\partial K_F$. On the complementary facets, (H3) with $\norm{\bU^{n+1}}_{L^\infty(F)}$ moved to the residual. As in Step 1:
-$|T_3|\le\sum_F\min\{20C_2^2h_F/\nu,\,40\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\}\norm{\br_F}_F^2+\frac1{40}E^2=:W_3+\frac1{40}E^2$.
+\emph{Step 3 ($T_3$).} \eqref{eq:trace}, \eqref{eq:interp}: $\norm{\bm\eta_{\bu}}_F\le C_2h_F^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}}$, $F\subset\partial K_F$;
+otherwise (H3). As in Step 1: $|T_3|\le\sum_F\min\{20C_2^2h_F\nu^{-1},40\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\}\norm{\br_F}_F^2+\frac1{40}E^2$.
 
-\emph{Step 4 ($T_4$).} Cauchy--Schwarz and (H4) ($\bb^{n+1}=\bU^{n+1}$):
-$|T_4|\le\sqrt2(\sum_K\delta_K\norm{\br_K}_K^2)^{1/2}E\le20\sum_K\delta_K\norm{\br_K}_K^2+\frac1{40}E^2=:W_4+\frac1{40}E^2$.
+\emph{Step 4 ($T_4$).} Cauchy--Schwarz, (H4): $|T_4|\le\sqrt2(\sum_K\delta_K\norm{\br_K}_K^2)^{1/2}E\le20\sum_K\delta_K\norm{\br_K}_K^2+\frac1{40}E^2$.
 
-\emph{Step 5 ($T_5$).} $\norm{\dive\bm\eta_{\bu}}_K\le\sqrt d\norm{\nabla\bm\eta_{\bu}}_K$; on one set of cells (H2), on the other
-$\norm{\nabla\bm\eta_{\bu}}_K\le C_3\norm{\nabla\be_{\bu}}_{\omega_K}$ (\eqref{eq:interp}, $s=t=1$). As in Step 1:
-\[|T_5|\le\sum_K\min\{20C_3^2d\mu_K^2/\nu,\,40d\mu_K^2\delta_K^{-\alpha}\}\norm{\dive\bU^{n+1}}_K^2+\frac1{40}E^2=:W_5+\tfrac1{40}E^2 .\]
+\emph{Step 5 ($T_5$).} $\norm{\dive\bm\eta_{\bu}}_K\le\sqrt d\norm{\nabla\bm\eta_{\bu}}_K$; (H2) or $\norm{\nabla\bm\eta_{\bu}}_K\le C_3\norm{\nabla\be_{\bu}}_{\omega_K}$; as in Step 1:
+$|T_5|\le\sum_K\min\{20C_3^2d\mu_K^2\nu^{-1},40d\mu_K^2\delta_K^{-\alpha}\}\norm{\dive\bU^{n+1}}_K^2+\frac1{40}E^2$.
 
-\emph{Step 6 ($\Psi$).} With $\bw=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$, H\"older and \eqref{eq:sobolev}:
+\emph{Step 6 ($\Psi$).} $\bw=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$, H\"older, \eqref{eq:sobolev}:
 \[
-|((\be_{\bu}\cdot\nabla)\tu,\be_{\bu})|\le\norm{\be_{\bu}}_{L^4}^2\norm{\nabla\tu}\le\frac{C_S^2\norm{\nabla\tu}}{\nu}E^2,\]
-\[\Bigl|\sum_K\delta_K((\be_{\bu}\cdot\nabla)\tu,\bw)_K\Bigr|\le\dmax^{1/2}\norm{\be_{\bu}}_{L^4}\norm{\nabla\tu}_{L^4}\Bigl(\sum_K\delta_K\norm{\bw}_K^2\Bigr)^{1/2}
-\le C_S\Bigl(\frac{\dmax}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4}E^2 .
+|((\be_{\bu}\cdot\nabla)\tu,\be_{\bu})|\le\norm{\be_{\bu}}_{L^4}^2\norm{\nabla\tu}\le\frac{C_S^2\norm{\nabla\tu}}{\nu}E^2,
 \]
-Hence $|\Psi(\be)|\le\kappa E^2$.
-
-\emph{Step 7.} $A^{\bb^{n+1}}(\be,\be)\le\sum_iW_i+(\frac18+\kappa)E^2$. With \eqref{eq:prelim2}:
-$(\frac12-4\kappa)E^2\le4\sum_iW_i+\frac12\Theta_h^2$, so, as $\kappa<\frac18$,
 \[
-E^2\le\frac1{1-8\kappa}\Bigl(8\sum_iW_i+\Theta_h^2\Bigr).
+\Bigl|\sum_K\delta_K((\be_{\bu}\cdot\nabla)\tu,\bw)_K\Bigr|\le\dmax^{1/2}\norm{\be_{\bu}}_{L^4}\norm{\nabla\tu}_{L^4}\Bigl(\sum_K\delta_K\norm{\bw}_K^2\Bigr)^{1/2}
+\le C_S\Bigl(\frac{\dmax}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4}E^2,
 \]
-$8W_1\le\sum_K\eta_{K,\mathrm{res}}^2$ with $C=160C_1^2$; $8W_2=\eta_{\mathrm{div}}^2$; $8W_3\le\sum_F\eta_F^2$ with $C=160C_2^2$; $8W_4=\sum_K\eta_{K,\delta}^2$;
-$8W_5\le\sum_K\eta_{K,\mu}^2$ with $C=160C_3^2$.
+so $|\Psi(\be)|\le\kappa E^2$.
+
+\emph{Step 7.} $A^{\bb^{n+1}}(\be,\be)\le\sum_iW_i+(\frac18+\kappa)E^2$, so $(\frac12-4\kappa)E^2\le4\sum_iW_i+\frac12\Theta_h^2$ and, $\kappa<\frac18$,
+$E^2\le(1-8\kappa)^{-1}(8\sum_iW_i+\Theta_h^2)$; $8W_1\le\sum_K\eta_{K,\mathrm{res}}^2$ ($C=160C_1^2$), $8W_2=\eta_{\mathrm{div}}^2$,
+$8W_3\le\sum_F\eta_F^2$ ($C=160C_2^2$), $8W_4=\sum_K\eta_{K,\delta}^2$, $8W_5\le\sum_K\eta_{K,\mu}^2$ ($C=160C_3^2$).
 \end{proof}
 
 \begin{remark}\label{rem:thm}
 \begin{enumerate}
-\item[(a)] Constants vs.\ \cite[Theorem~1]{AAJ27} ($40$, $160$): the absorption of (H0) replaces the factor $2$ of \cite[(17)]{AAJ27} by $4$ in
-\eqref{eq:prelim2}, and to keep the absorbed total at $\frac12E^2$ each term may absorb only half as much ($\frac1{40}E^2$ instead of
-$\frac1{20}E^2$): factor $4$ on all weights. A cellwise minimum of two options needs the splitting of Step~1 (both parts absorb): factor $2$ on
-the two-option weights. Hence $320=8\cdot40$ ($\eta_{K,\mathrm{res}}$, $\eta_F$, $\eta_{K,\mu}$), $160=4\cdot40$ ($\eta_{K,\delta}$),
-$640=4\cdot160$ ($\eta_{\mathrm{div}}$). $\Psi$ gives $(1-8\kappa)^{-1}$ ($=1$ for $\kappa=0$). The equal Young constants are not optimal.
-\item[(b)] $\eta_{K,\mathrm{res}}^2\le2\eta_{K,\delta}^2$; $\eta_{K,\mathrm{res}}$ is kept for comparability with \cite{AAJ27}.
-\item[(c)] For marking, $\eta_{\mathrm{div},K}^2:=640\gamma_h\dmax\norm{\dive\bU^{n+1}}_K^2$, $\sum_K\eta_{\mathrm{div},K}^2=\eta_{\mathrm{div}}^2$.
-\item[(d)] $\Theta_h$ carries $\nu^2$ (\cite[Remark~3]{AAJ27}, \cite[Remark~3]{JN13}) and is not computed.
-\item[(e)] Local lower bounds (not proved here): the bubble function technique of \cite[Appendix~A]{AAJ27} uses $\dive\tu=0$, not
-$\dive\bb=0$ or $\sigma>0$, and applies with $\bb=\bU^{n+1}$ and \eqref{eq:rK}, the identity \eqref{eq:consist} replacing the Oseen consistency.
-The local bound then contains, besides the local error in $\norm{\cdot}_{\spg}$, the stand-alone local pressure error $\norm{\nabla e_p}_K$ (as in
-\cite[Appendix~A]{AAJ27}), the local part of $\Psi$, data approximation of $\bf^{n+1}$, $\bg^{n+1}$, and terms with a factor $\nu$. It requires
-the asymptotic parameter choices \cite[(11)--(12)]{AAJ27} with small constants.
+\item[(a)] Weights against Theorem~\ref{thm:AAJ}: (H0) gives $E^2\le4A+\dots$ instead of $2A+\dots$ (factor $2$), and the absorbed total
+$5\cdot\frac1{40}E^2\cdot4=\frac12E^2$ forces $\frac1{40}$ instead of $\frac1{20}$ (factor $2$); a cellwise minimum requires the splitting of Step~1
+(factor $2$ on two-option weights):
+\[
+\begin{array}{l|ccccc}
+ & \eta_{K,\mathrm{res}},\ \eta_F,\ \eta_{K,\mu} & \eta_{K,\delta} & \eta_{\mathrm{div}} & \Theta\text{-terms} & \Psi\\\hline
+\text{Theorem~\ref{thm:AAJ}} & 40 & 40 & 160 & (16,8) & -\\
+\text{Theorem~\ref{thm:upper}} & 320 & 160 & 640 & (16,16) & (1-8\kappa)^{-1}
+\end{array}
+\]
+\item[(b)] $\eta_{K,\mathrm{res}}^2\le2\eta_{K,\delta}^2$.
+\item[(c)] Marking: $\eta_{\mathrm{div},K}^2:=640\gamma_h\dmax\norm{\dive\bU^{n+1}}_K^2$, $\sum_K\eta_{\mathrm{div},K}^2=\eta_{\mathrm{div}}^2$.
+\item[(d)] Local lower bounds: not proved. The argument of \cite[Appendix~A]{AAJ27} (Section~\ref{sec:cited}) uses $\dive\tu=0$, not $\dive\bb=0$;
+with \eqref{eq:consist} in place of Galerkin orthogonality, the bound for $\norm{\br_K}_K$ contains in addition the local part of $\Psi$.
 \end{enumerate}
 \end{remark}
 
 \subsection{\texorpdfstring{The neglected part $(\bd,\pi)$}{The neglected part (d, pi)}}\label{sec:neglected}
 
-At $t_{n+1}$, with $\bu=\bu(t_{n+1})$, $(\bu\cdot\nabla)\bu-(\tu\cdot\nabla)\tu=(\bu\cdot\nabla)\bd+(\bd\cdot\nabla)\tu$; subtracting \eqref{eq:aux}
-from \eqref{eq:nse},
+With $\bu=\bu(t_{n+1})$, $(\bu\cdot\nabla)\bu-(\tu\cdot\nabla)\tu=(\bu\cdot\nabla)\bd+(\bd\cdot\nabla)\tu$; \eqref{eq:nse}$-$\eqref{eq:aux}:
 \begin{equation}\label{eq:d-eq}
 -\nu\Delta\bd+(\bu\cdot\nabla)\bd+(\bd\cdot\nabla)\tu+\nabla\pi=\bm s^{n+1}:=\bud^{n+1}-\partial_t\bu(t_{n+1}),\qquad\dive\bd=0,
 \end{equation}
-with homogeneous boundary data.
+homogeneous boundary data.
 
 \begin{proposition}\label{prop:d}
-Let $\Gamma_D=\partial\Omega$, (A2) and $C_S^2\norm{\nabla\tu}\le\kappa\nu$ with $\kappa<\frac18$. Then
+Let $\Gamma_D=\partial\Omega$, (A2), $C_S^2\norm{\nabla\tu}\le\kappa\nu$, $\kappa<\frac18$. Then
 \[
-\nu^{1/2}\norm{\nabla\bd}\le\frac{1}{1-\kappa}\,\nu^{-1/2}\norm{\bm s^{n+1}}_{\bV'}\le\frac87\,\nu^{-1/2}\norm{\bm s^{n+1}}_{\bV'} .
+\nu^{1/2}\norm{\nabla\bd}\le(1-\kappa)^{-1}\nu^{-1/2}\norm{\bm s^{n+1}}_{\bm H^{-1}}\le\tfrac87\nu^{-1/2}\norm{\bm s^{n+1}}_{\bm H^{-1}} .
 \]
 \end{proposition}
 \begin{proof}
-Test \eqref{eq:d-eq} with $\bd\in\bV$; $((\bu\cdot\nabla)\bd,\bd)=0$ since $\dive\bu=0$, $\bd|_{\partial\Omega}=\bm0$; $(\nabla\pi,\bd)=0$;
-$|((\bd\cdot\nabla)\tu,\bd)|\le C_S^2\norm{\nabla\tu}\norm{\nabla\bd}^2\le\kappa\nu\norm{\nabla\bd}^2$. So
-$(1-\kappa)\nu\norm{\nabla\bd}^2\le\norm{\bm s^{n+1}}_{\bV'}\norm{\nabla\bd}$.
+Test with $\bd$: $((\bu\cdot\nabla)\bd,\bd)=0$, $(\nabla\pi,\bd)=0$, $|((\bd\cdot\nabla)\tu,\bd)|\le C_S^2\norm{\nabla\tu}\norm{\nabla\bd}^2\le\kappa\nu\norm{\nabla\bd}^2$;
+$(1-\kappa)\nu\norm{\nabla\bd}^2\le\norm{\bm s^{n+1}}_{\bm H^{-1}}\norm{\nabla\bd}$.
 \end{proof}
-
-Proposition~\ref{prop:d} does not bound the SUPG/PSPG part of $\norm{(\bd,\pi)}_{\spg}$ (it contains $\nabla\pi$) and is not $\nu$-robust. The
-step from \eqref{eq:upper} to the full error rests on the unproved assumption
+Proposition~\ref{prop:d} bounds neither $\sum_K\delta_K\norm{(\bU^{n+1}\cdot\nabla)\bd+\nabla\pi}_K^2$ nor robustly in $\nu$. The step to the full error is the
+assumption
 \begin{equation}\label{eq:heur}
 \norm{(\bd,\pi)}_{\spg}\le c\,\norm{(\be_{\bu},e_p)}_{\spg},\qquad c\text{ moderate},
 \end{equation}
-the analogue of the higher order assumption of \cite[Section~3.2]{FGJN14} ($c\to0$ as $h\to0$). What is proved there
-\cite[Theorem~1]{FGJN14}: for $\partial_tu-\epsilon u_{xx}+u_x+u=f$ on $(0,1)$, uniform mesh, $\delta=h/2$, $\epsilon\ll h$, semidiscrete
-$P_1$-SUPG $u_h$ with $u_h(0)=\Pi_hu_0$, the $P_2$-SUPG approximation $\tilde u_h$ of the auxiliary problem satisfies
-$\norm{u-\tilde u_h}_{\mathrm{SUPG}}=\mathcal O(h^2)$, against $\mathcal O(h^{3/2})$ for $\norm{u-u_h}_{\mathrm{SUPG}}$; $\tilde u$ itself is replaced by
-$\tilde u_h$ under an additional assumption. Obstacles here:
-(i) $\bm s^{n+1}$ contains the temporal error of $\bud^{n+1}$, including the undamped $(-1)^n$ mode of TR (hence the averaging of
-\cite{GGS08}); (ii) $\bU^0$ is the $\bm L^2$ projection, so $\bm s^{n+1}$ may have an initial layer; (iii) a $\nu$-robust bound for
-\eqref{eq:d-eq} needs dual norms of the convective derivative \cite{Verf05}; (iv) $d=1$ has no incompressible counterpart. Support for
-\eqref{eq:heur} is numerical (effectivity indices, Section~\ref{sec:numerics}). For the evolutionary Oseen problem with given
-divergence-free $\bb$: $\Psi\equiv0$, (H0) and (H6) are void, (A1) reads $\bb\cdot\bn\ge0$ on $\Gamma_N$, and the setting is that of \cite{FGJN14}.
+the analogue of $\norm{u-\tilde u}_{\mathrm{SUPG}}\ll\norm{\tilde u-u_h}_{\mathrm{SUPG}}$ in \cite[Section~3]{FGJN14}, proved there only in the setting of
+Theorem~\ref{thm:FGJN}. Differences: (i) $\bm s^{n+1}$ contains the time error of $\bud^{n+1}$, including the $(-1)^n$ mode of TR \cite{GGS08};
+(ii) $\bU^0$ is the $\bm L^2$ projection ($\bm s^{n+1}$ may have an initial layer); (iii) Remark~\ref{rem:dtsupg}(iv); (iv) a $\nu$-robust bound
+for \eqref{eq:d-eq} needs dual norms of the convective derivative \cite{Verf05}. For the evolutionary Oseen problem with given $\bb$, $\dive\bb=0$:
+$\Psi\equiv0$, (H0), (H6) void, (A1): $\bb\cdot\bn\ge0$ on $\Gamma_N$.
 
 \begin{remark}[Frozen Oseen auxiliary problem]\label{rem:oseen}
-Let $(\hat\bu,\hat p)$ solve $-\nu\Delta\hat\bu+(\bb^{n+1}\cdot\nabla)\hat\bu+\nabla\hat p=\bF^{n+1}$, $\dive\hat\bu=0$, with the boundary conditions of
-\eqref{eq:aux}. By Lemma~\ref{lem:exact}, $(\bU^{n+1},P^{n+1})$ is its discrete solution with $\Psi\equiv0$. The proof of Theorem~\ref{thm:upper}
-holds without (H6), with $\kappa=0$ and $(\hat\bu,\hat p)$ in (H0)--(H5), $\Theta_h$: a $\nu$-robust bound. But $\bu(t_{n+1})-\hat\bu$ solves the frozen
-Oseen problem with source $\bm s^{n+1}-(\bE^{n+1}\cdot\nabla)\bu(t_{n+1})$, whose second term is of the order of the full error times
-$\norm{\nabla\bu}_{L^\infty}$, so \eqref{eq:heur} cannot hold with small $c$. Both auxiliary problems give the same indicator \eqref{eq:etaK}.
+$(\hat\bu,\hat p)$: $-\nu\Delta\hat\bu+(\bb^{n+1}\cdot\nabla)\hat\bu+\nabla\hat p=\bF^{n+1}$, $\dive\hat\bu=0$, boundary data of \eqref{eq:aux}. By
+\eqref{eq:disc-aux}, $(\bU^{n+1},P^{n+1})$ is its discrete solution and $A^{\bb^{n+1}}((\hat\bu-\bU^{n+1},\hat p-P^{n+1}),(\bv_h,q_h))=0$; so
+\eqref{eq:upper} holds with $\kappa=0$, without (H6), with $(\hat\bu,\hat p)$ in (H0)--(H5), $\Theta_h$. But
+\[
+-\nu\Delta(\bu-\hat\bu)+(\bb^{n+1}\cdot\nabla)(\bu-\hat\bu)+\nabla(p-\hat p)=\bm s^{n+1}-(\bE^{n+1}\cdot\nabla)\bu(t_{n+1}),
+\]
+whose second term is of the size of $\norm{\nabla\bu}_{L^\infty}\norm{\bE^{n+1}}$: \eqref{eq:heur} with small $c$ fails. Both auxiliary problems give the
+same indicator \eqref{eq:etaK}.
 \end{remark}
 
 \begin{remark}[Algebraic error]\label{rem:algebraic}
-Lemma~\ref{lem:exact} and Theorem~\ref{thm:upper} assume that the nonlinear problem \eqref{eq:TR} (or \eqref{eq:BE}) is solved exactly. With the
-Picard iteration stopped at the residual vector $\bm\rho$, \eqref{eq:disc-aux} holds up to $\bm\rho$, and \eqref{eq:GO} gets the additional
-term $\bm\rho\cdot\underline{(\bv_h,q_h)}$ (coefficient vector). Its contribution to \eqref{eq:upper} is not estimated here.
+Picard iteration stopped with residual vector $\bm\rho$: \eqref{eq:disc-aux} becomes $A^{\bb}((\bU,P),\bz)-L^{\bb}(\bz)=\bm\rho\cdot\underline{\bz}$
+($\underline{\bz}$ the coefficient vector of $\bz\in\bV_h\times Q_h$), and the right side of \eqref{eq:consist} gets $-\bm\rho\cdot\underline{(\bv_h,q_h)}$. Not
+included in \eqref{eq:upper}. The averaged pair of \eqref{eq:stepsize} does not satisfy \eqref{eq:disc-aux}; $\eta^{n+1}$ is evaluated before averaging.
 \end{remark}
 
 \begin{todolist}[TODO (analysis)]
-\item Shape regularity and the boundary facet condition are now stated in the notation; check that every constant in Steps 1, 3, 5 of the proof of
-Theorem~\ref{thm:upper} ($C_1,C_2,C_3$: interpolation, trace inequality \cite[(14)]{AAJ27}, finite overlap of patches) is covered.
-\item \cite[Theorem~1]{AAJ27}: the cellwise minimum after three global estimates needs the splitting of Step~1 of Theorem~\ref{thm:upper}, which
-doubles the hypothesis-based weights ($40\to80$ in \cite{AAJ27}). Decide whether to mention this or to restate the comparison in
-Remark~\ref{rem:thm}(a) without it.
-\item \cite[(16)]{AAJ27} has $C_{\mathrm{inv}}$, our \eqref{eq:deltacond} $C_{\mathrm{inv}}^2$ (needed with \eqref{eq:inv}); keep the remark after
-\eqref{eq:deltacond} or align the normalization of $C_{\mathrm{inv}}$.
-\item (H0): only a formal justification (Remark~\ref{rem:hyp}(b)); either prove a version for quasi-uniform meshes with explicit a priori rates, or
-remove (H0) by a divergence-free reconstruction of $\bb^{n+1}$ (changes the scheme).
-\item (H6) and $\kappa$: not computable and not $\nu$-robust; check whether the SUPG/PSPG part of $\Psi$ can be bounded by $\norm{\be}_{\spg}$ with a
-factor that does not contain $(\dmax/\nu)^{1/2}$.
-\item Local lower bound: state and prove the local estimate including the $\Psi$ term and $\norm{\nabla e_p}_K$ (Remark~\ref{rem:thm}(e)), or keep
-it as a remark.
-\item Algebraic error (Remark~\ref{rem:algebraic}) and the averaging step: the averaged pair does not satisfy \eqref{eq:disc-aux}, so
-Theorem~\ref{thm:upper} does not apply to it; state in the algorithm on which pair $\eta$ is evaluated and decide whether the stopping criterion of the Picard iteration needs to be tied to $\eta$.
-\item Neglected part: Proposition~\ref{prop:d} is not $\nu$-robust and does not cover the SUPG/PSPG part of $\norm{(\bd,\pi)}_{\spg}$; \eqref{eq:heur}
-remains an assumption. A proof would need dual norms of the convective derivative \cite{Verf05}.
-\item Inhomogeneous Dirichlet data (Examples 3) and curved boundaries: lifting argument and boundary approximation are not in the analysis
-(Remark~\ref{rem:ex3theory}).
-\item Remark~\ref{rem:dtsupg}(ii): the statement $\dt\ge\alpha_t\delta$ is quoted from \cite{BGL07} without a pinpoint; add theorem number after
-checking \cite{BGL07}. Same for the step size formulas of \cite{GGS08} in Section~\ref{sec:algo}.
-\item Regularity statement after Assumption~\ref{ass:aux} ($\bm H^2\times H^1$ on convex domains, $d=3$ convex polyhedra): add a reference.
+\item Constants $C_1,C_2,C_3$ (Steps 1, 3, 5): write out the trace/interpolation/finite overlap argument with \eqref{eq:trace}.
+\item Theorem~\ref{thm:AAJ}: a cellwise minimum after three global estimates needs the set splitting of Step~1, which doubles the
+two-option weights ($40\to80$). Decide whether to state this.
+\item $C_{\mathrm{inv}}$ vs.\ $C_{\mathrm{inv}}^2$ in the condition on $\delta_K$ (Lemma~\ref{lem:prelim} vs.\ Theorem~\ref{thm:AAJlem1}): align the normalization.
+\item (H0): prove a version on quasi-uniform meshes with explicit a priori rates, or use a divergence-free reconstruction of $\bb^{n+1}$.
+\item (H6): bound the SUPG/PSPG part of $\Psi$ without $(\dmax/\nu)^{1/2}$.
+\item Local lower bound with the $\Psi$ term (Remark~\ref{rem:thm}(d)).
+\item Algebraic error and averaging (Remark~\ref{rem:algebraic}): tie the Picard stopping criterion to $\eta$?
+\item \eqref{eq:heur}: unproved; dual norm approach \cite{Verf05}.
+\item Inhomogeneous Dirichlet data and curved boundaries (Remark~\ref{rem:ex3theory}).
+\item Pinpoints to check: \cite{BGL07} ($\dt\gtrsim\delta$), \cite{GGS08} (step size formula \eqref{eq:stepsize}, averaging), regularity in
+Remark~\ref{rem:A2}.
 \end{todolist}
 
 %======================================================================
 \section{The adaptive algorithm}\label{sec:algo}
 %======================================================================
 
-\paragraph{Indicator.} With $C=1$ in Theorem~\ref{thm:upper} (as in \cite{AAJ27,FGJN14}), $\omega_F=\frac12$ ($F\in\Fh^{\mathrm{in}}$), $\omega_F=1$ (boundary),
+\paragraph{Indicator.} $C=1$ in Theorem~\ref{thm:upper} (as in \cite{AAJ27,FGJN14}), $\omega_F=\frac12$ ($F\in\Fh^{\mathrm{in}}$), $\omega_F=1$ otherwise:
 \begin{equation}\label{eq:etaK}
 \eta_K^{n+1}:=\Bigl(\eta_{K,\mathrm{res}}^2+\eta_{\mathrm{div},K}^2+\sum_{F\subset\partial K}\omega_F\eta_F^2+\eta_{K,\delta}^2+\eta_{K,\mu}^2\Bigr)^{1/2},\qquad
-\eta^{n+1}:=\Bigl(\sum_K(\eta_K^{n+1})^2\Bigr)^{1/2}.
+\eta^{n+1}:=\Bigl(\sum_K(\eta_K^{n+1})^2\Bigr)^{1/2};
 \end{equation}
-$(1-8\kappa)^{-1}$, $\Theta_h$ and the generic constants are omitted.
+$(1-8\kappa)^{-1}$ and $\Theta_h$ omitted.
 
-\paragraph{Step size \cite{GGS08}.} AB2 predictor and local error estimate of a TR step:
-\[
+\paragraph{Step size.} AB2 predictor, TR local error estimate \cite{GGS08}:
+\begin{equation}\label{eq:AB2}
 \bU^{n+1}_{\mathrm{AB2}}=\bU^n+\tfrac{\dt_n}{2}\Bigl[\Bigl(2+\tfrac{\dt_n}{\dt_{n-1}}\Bigr)\bud^n-\tfrac{\dt_n}{\dt_{n-1}}\bud^{n-1}\Bigr],\qquad
 \bm\epsilon^{n+1}=\frac{\bU^{n+1}-\bU^{n+1}_{\mathrm{AB2}}}{3(1+\dt_{n-1}/\dt_n)},
-\]
-\begin{equation}\label{eq:stepsize}
-\dt_{n+1}=\min\Bigl\{\max\Bigl\{0.85\,\dt_n\Bigl(\TOL_T/\norm{\bm\epsilon^{n+1}}\Bigr)^{1/3},\ \dt_{\min}\Bigr\},\ \dt_{\max}\Bigr\},\qquad \dt_{\min}=\alpha_t\min_K\delta_K .
 \end{equation}
-A TR step is rejected iff $\norm{\bm\epsilon^{n+1}}>\TOL_T$ and $\dt_n>\dt_{\min}$, and repeated with \eqref{eq:stepsize}. The factor $0.85$ is
-that of \cite[Section~3.3]{FGJN14}. $\dt_{\min}$ enforces the bound of Remark~\ref{rem:dtsupg}(ii) only on the finest cells
-($\alpha_t\max_K\delta_K$ would exclude the small steps needed during the switches). Every $n^*$ accepted TR steps, $(\bU,\bud)$ is replaced by
-$(\frac12(\bU^{n+1}+\bU^n),\frac12(\bud^{n+1}+\bud^n))$ at $t_n+\frac12\dt_n$ \cite{GGS08}; since the averaged pair does not satisfy
-\eqref{eq:disc-aux}, $\eta^{n+1}$ is evaluated before averaging. A BE step is accepted without error estimate; in the next prediction its
-derivative replaces $\bud^n$ and $\bud^{n-1}$. $\dt_0$ is prescribed ($\dt_0=10^{-10}$ of \cite{GGS08} conflicts with $\dt_{\min}$).
+\begin{equation}\label{eq:stepsize}
+\dt_{n+1}=\min\Bigl\{\max\Bigl\{0.85\,\dt_n\Bigl(\frac{\TOL_T}{\norm{\bm\epsilon^{n+1}}}\Bigr)^{1/3},\ \dt_{\min}\Bigr\},\ \dt_{\max}\Bigr\},\qquad \dt_{\min}=\alpha_t\min_K\delta_K ;
+\end{equation}
+the factor $0.85$ on the updates of \cite{GGS08} is that of \cite[Section~3.3]{FGJN14}. Reject iff $\norm{\bm\epsilon^{n+1}}>\TOL_T$ and $\dt_n>\dt_{\min}$.
+Every $n^*$ accepted TR steps: $(\bU,\bud)\leftarrow(\frac12(\bU^{n+1}+\bU^n),\frac12(\bud^{n+1}+\bud^n))$ at $t_n+\frac12\dt_n$ \cite{GGS08}. After a BE step its
+$\bud$ replaces $\bud^n$ and $\bud^{n-1}$ in \eqref{eq:AB2}. $\dt_0$ prescribed.
 
-\paragraph{Coarsening rules.} A parent cell $K_P$ with children $K_1,\dots,K_m$ (all leaves, no further refinement, conforming closure kept, not a
-cell of $\Th^0$) is \emph{derefinable} if
+\paragraph{Coarsening.} A parent $K_P$ with leaf children $K_1,\dots,K_m$ (not in $\Th^0$, conforming closure kept) is derefinable if
 \begin{align}
-&\text{(S)}\quad \eta_{K_i}^{n+1}<\TOL_2,\quad i=1,\dots,m,\qquad\text{or}\label{eq:coarsenS}\\
-&\text{(P)}\quad C_P\Bigl(\sum_{i=1}^m(\eta_{K_i}^{n+1})^2\Bigr)^{1/2}<\TOL_2,\qquad C_P>0 .\label{eq:coarsenP}
+&\text{(S)}\quad \max_i\eta_{K_i}^{n+1}<\TOL_2,\qquad\text{or}\label{eq:coarsenS}\\
+&\text{(P)}\quad C_P\Bigl(\sum_{i=1}^m(\eta_{K_i}^{n+1})^2\Bigr)^{1/2}<\TOL_2,\qquad C_P>0 ;\label{eq:coarsenP}
 \end{align}
-(P) predicts the indicator of $K_P$ after coarsening by $C_P$ times the $\ell^2$ sum of the children; $C_P$ is calibrated from the observed
-ratios $\eta_{K_P}/(\sum_i\eta_{K_i}^2)^{1/2}$ of cells that are refined again (Section~\ref{sec:ex3}).
+(P) models $\eta_{K_P}\approx C_P(\sum_i\eta_{K_i}^2)^{1/2}$ after coarsening, $C_P$ calibrated from observed ratios (Section~\ref{sec:ex3}). For $m=4$
+equal indicators, (P) $\iff\eta_{K_i}<\TOL_2/(2C_P)$.
 
 \paragraph{Algorithm.}
 \begin{enumerate}
 \setcounter{enumi}{-1}
-\item \emph{Initial mesh.} From $\Th^0$: compute $\bU^0$, a trial BE step of length $\dt_0$, $\eta_K$; mark and change the mesh as in 4--5; recompute
-$\bU^0$. Repeat until the number of cells changes by $<0.5\%$, at most $10$ times. Discard the trial step.
-\item \emph{Time step.} BE step \eqref{eq:BE} if $n=0$ or the mesh changed in the previous step, else TR step \eqref{eq:TR}--\eqref{eq:udot}.
-\item \emph{Step size.} After a TR step: $\bm\epsilon^{n+1}$, accept or reject (back to 1).
+\item \emph{Initial mesh.} From $\Th^0$: $\bU^0$, trial BE step of length $\dt_0$, $\eta_K$, steps 4--5, recompute $\bU^0$; repeat until the number of
+cells changes by $<0.5\%$ (at most $10$ times); discard the trial step.
+\item \emph{Time step.} BE \eqref{eq:BE} if $n=0$ or the mesh changed in the previous step; else TR \eqref{eq:TR}.
+\item \emph{Step size.} After TR: $\bm\epsilon^{n+1}$, accept or reject (back to 1).
 \item \emph{Averaging} after $n^*$ accepted TR steps since the last averaging or BE step.
-\item \emph{Marking.} Refine $K$ if $\eta_K^{n+1}>\TOL_1$ and $\mathrm{level}(K)<L_{\max}$. Find the derefinable parents by (S) or (P).
-\item \emph{Mesh change} iff a cell is marked for refinement or the children of derefinable parents are at least the fraction $\theta_c$ of the cells.
-\item \emph{Transfer.} Red refinement with conforming green closure, derefinement, interpolation of $\bU^{n+1}$, $P^{n+1}$, $\bud^{n+1}$, $\bud^n$ to
-$\Th^{n+1}$; Dirichlet values from the data; recompute $\delta_K$, $\mu_K$, $\dt_{\min}$. Back to 1 until $t=T$.
+\item \emph{Marking.} Refine $K$ iff $\eta_K^{n+1}>\TOL_1$ and $\mathrm{level}(K)<L_{\max}$; derefinable parents by (S) or (P).
+\item \emph{Mesh change} iff a cell is marked for refinement or $\#\{\text{children of derefinable parents}\}\ge\theta_c\#\Th$.
+\item \emph{Transfer.} Red refinement, green closure, derefinement; interpolate $\bU^{n+1},P^{n+1},\bud^{n+1},\bud^n$; Dirichlet values from the data;
+recompute $\delta_K,\mu_K,\dt_{\min}$. Back to 1 until $t=T$.
 \end{enumerate}
-Step 0: an unresolved initial condition is transported and decays only on the viscous time scale; the trial step damps the inconsistent part of
-$\bU^0$, which otherwise enlarges $\eta_K$ everywhere. Step 5 prevents mesh changes that coarsen only a few cells.
 
 \begin{lemma}[Defect after a transfer; linear model]\label{lem:transfer}
-Let $M\dot{\bm y}=-S\bm y+\bm g$ be a linear model of \eqref{eq:semi} on $\Th^{n+1}$, $M$ nonsingular, $L:=-M^{-1}S$, and let a TR step of
-length $\tau$ start from $(\bm y^0,\dot{\bm y}^0)=(\bI\bU^{n+1},\bI\bud^{n+1})$ with defect $\bd:=\dot{\bm y}^0-(L\bm y^0+M^{-1}\bm g)$. Compared
-with the TR step from $(\bm y^0,L\bm y^0+M^{-1}\bm g)$, the results differ by
+$M\dot{\bm y}=-S\bm y+\bm g$ a linear model of \eqref{eq:semi} on $\Th^{n+1}$, $M$ nonsingular, $L:=-M^{-1}S$. TR step of length $\tau$ from
+$(\bm y^0,\dot{\bm y}^0)=(\bI\bU^{n+1},\bI\bud^{n+1})$, defect $\bd:=\dot{\bm y}^0-(L\bm y^0+M^{-1}\bm g)$. Against the TR step from
+$(\bm y^0,L\bm y^0+M^{-1}\bm g)$:
 \[
 \delta\bm y=\Bigl(I-\tfrac\tau2L\Bigr)^{-1}\tfrac\tau2\,\bd,\qquad \delta\dot{\bm y}=\tfrac2\tau\delta\bm y-\bd .
 \]
-For an eigenpair $L\bm\phi=\lambda\bm\phi$, $\bd=d\bm\phi$, $z=\lambda\tau$: $\delta\bm y=\frac{\tau/2}{1-z/2}d\bm\phi$, $\delta\dot{\bm y}=\frac{z/2}{1-z/2}d\bm\phi$;
-as $z\to-\infty$, $\delta\bm y\to\bm0$ and $\delta\dot{\bm y}\to-d\bm\phi$, which is then propagated with $R(z)=\frac{1+z/2}{1-z/2}\to-1$.
-A BE step from $\bm y^0$ does not use $\dot{\bm y}^0$, and its amplification factor $(1-z)^{-1}\to0$.
+For $L\bm\phi=\lambda\bm\phi$, $\bd=d\bm\phi$, $z=\lambda\tau$: $\delta\bm y=\frac{\tau/2}{1-z/2}d\bm\phi\to\bm0$, $\delta\dot{\bm y}=\frac{z/2}{1-z/2}d\bm\phi\to-d\bm\phi$
+($z\to-\infty$), propagated with $R(z)\to-1$. BE from $\bm y^0$ does not use $\dot{\bm y}^0$; $(1-z)^{-1}\to0$.
 \end{lemma}
 \begin{proof}
-The TR step is $(I-\frac\tau2L)\bm y^1=\bm y^0+\frac\tau2\dot{\bm y}^0+\frac\tau2M^{-1}\bm g$, $\dot{\bm y}^1=\frac2\tau(\bm y^1-\bm y^0)-\dot{\bm y}^0$; it is affine in
-$\dot{\bm y}^0$. Insert $\dot{\bm y}^0$ and $\dot{\bm y}^0-\bd$ and subtract. The eigen-representation follows by diagonalization.
+TR: $(I-\frac\tau2L)\bm y^1=\bm y^0+\frac\tau2\dot{\bm y}^0+\frac\tau2M^{-1}\bm g$, $\dot{\bm y}^1=\frac2\tau(\bm y^1-\bm y^0)-\dot{\bm y}^0$, affine in $\dot{\bm y}^0$;
+subtract the steps from $\dot{\bm y}^0$ and $\dot{\bm y}^0-\bd$; diagonalize.
 \end{proof}
-
-The defect $\bd$ is a commutator of interpolation and discrete operator plus the interpolation error of $\bud^{n+1}$, of size
-$\nu h^{-2}$ and $\norm{\bU^{n+1}}_{L^\infty}h^{-1}$ times the interpolation error of $\bU^{n+1}$, so not small. By Lemma~\ref{lem:transfer}, after
-a TR step it persists with alternating sign in all later data $\bF^m$, $m\ge n+2$, and pollutes $\bm\epsilon^{n+2}$ by $\mathcal O(\tau\bd)$
-instead of $\mathcal O(\tau^3)$; neither is seen by $\eta$. This is why step 1 takes a BE step after every mesh change; by Lemma~\ref{lem:TR}
-it restores $\bud=\Phi(t,\bU)$ on the new mesh, at the price of a local error $\mathcal O(\dt^2)$.
+$\bd$ is a commutator of interpolation and discrete operator plus the interpolation error of $\bud^{n+1}$:
+$\norm{\bd}\sim(\nu h^{-2}+\norm{\bU^{n+1}}_{L^\infty}h^{-1})\times$(interpolation error of $\bU^{n+1}$). After a TR step: $(-1)^m$-persistence in
+$\bF^m$, $m\ge n+2$, and $\bm\epsilon^{n+2}=\mathcal O(\tau\norm{\bd})$ instead of $\mathcal O(\tau^3)$. Hence BE after each mesh change; by
+Lemma~\ref{lem:TR}, it restores $\bud=\Phi(t,\bU)$ (local error $\mathcal O(\dt^2)$).
 
 \begin{remark}[Example 3 and the theory]\label{rem:ex3theory}
-Example~3 lies outside Theorem~\ref{thm:upper}: $\bu|_{\Gamma_D}\neq\bm0$ on the inlets (the indicator is used with the residuals
-\eqref{eq:rK}--\eqref{eq:rF}; the Dirichlet data interpolation error is not estimated); $\Gamma_N\neq\emptyset$ and (A1) is not monitored in the runs so far (it is computable, see TODO);
-$\Omega$ has a curved boundary, approximated by the polygon $\Omega_h$ through the boundary vertices, which changes under refinement.
+Example~3 violates the assumptions of Theorem~\ref{thm:upper}: $\bu|_{\Gamma_D}\ne\bm0$ on the inlets (Dirichlet interpolation error not estimated);
+$\Gamma_N\ne\emptyset$ with (A1) not monitored so far; curved boundary, $\Omega_h\ne\Omega$, $\Omega_h$ changes under refinement.
 \end{remark}
 
 %======================================================================
@@ -682,9 +663,9 @@ $\Omega$ has a curved boundary, approximated by the polygon $\Omega_h$ through t
 %======================================================================
 
 This version contains the definitions, the settings and the descriptions of the examples; the results are to be (re)produced and are listed as TODO
-items. Runs: ParMooN-2026, \texttt{scripts/navier\_stokes/time\_dependent/condor/} (\texttt{ls\_*.sub} for Examples 1--2,
-\texttt{two\_inlets.sub} for Example 3); figures: galerkit-latex, \texttt{navier\_stokes/adaptive\_supg\_nse/scripts} and
-\texttt{navier\_stokes/two\_inlets}.
+items. Runs: ParMooN-2026, \nolinkurl{scripts/navier_stokes/time_dependent/condor/} (\nolinkurl{ls_*.sub} for Examples 1--2,
+\nolinkurl{two_inlets.sub} for Example 3); figures: galerkit-latex, \nolinkurl{navier_stokes/adaptive_supg_nse/scripts} and
+\nolinkurl{navier_stokes/two_inlets}.
 
 All computations: \textsc{ParMooN} \cite{ParMooN}, pairs $\bm P_2/P_1$, $\bm P_3/P_2$ (inf-sup stable), $\bm P_2/P_2$, $\bm P_1/P_1$ (equal order),
 parameters \eqref{eq:params}, Picard iteration until the Euclidean residual norm is $<10^{-10}$ (at most $30$ iterations), $\alpha_t=\frac12$,
