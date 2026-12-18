@@ -688,6 +688,29 @@ Theorem~\ref{thm:FGJN}. Differences: (i) $\bm s^{n+1}$ contains the time error o
 for \eqref{eq:d-eq} needs dual norms of the convective derivative \cite{Verf05}. For the evolutionary Oseen problem with given $\bb$, $\dive\bb=0$:
 $\Psi\equiv0$, (H0), (H6) void, (A1): $\bb\cdot\bn\ge0$ on $\Gamma_N$.
 
+\begin{remark}[Fully discrete solution; time error]\label{rem:fullydiscrete}
+\begin{enumerate}
+\item[(a)] Theorem~\ref{thm:upper} holds for the computed pair $(\bU^{n+1},P^{n+1})$ of a TR or BE step: by Lemma~\ref{lem:exact} it is the
+SUPG/PSPG/grad-div solution of \eqref{eq:aux}, with no semidiscrete intermediate. In \cite{FGJN14} the estimator is derived for the semidiscrete
+$u_h(t)$ and then evaluated with the fully discrete $U_h^n$ in place of $u_h$ \cite[Section~3.3]{FGJN14}. The semidiscrete version of
+Theorem~\ref{thm:upper} is the same proof with $(\bU^{n+1},P^{n+1},\bud^{n+1})\mapsto(\bu_h,p_h,\partial_t\bu_h)(t)$. Conditions for
+\eqref{eq:disc-aux}: the SUPG/PSPG term contains the same $\bud^{n+1}$ as the Galerkin term (Definition~\ref{def:steps}); exact solution of the
+nonlinear problem (Remark~\ref{rem:algebraic}); $\eta^{n+1}$ evaluated before averaging.
+\item[(b)] On a fixed mesh, with $\bu_h$ the solution of \eqref{eq:semi} with $\bu_h(0)=\bU^0$, the source of \eqref{eq:d-eq} splits as
+\[
+\bm s^{n+1}=\underbrace{\bud^{n+1}-\partial_t\bu_h(t_{n+1})}_{\text{time error of }\bud}+\underbrace{\partial_t\bu_h(t_{n+1})-\partial_t\bu(t_{n+1})}_{\text{space error}},
+\]
+and, under the assumptions of Proposition~\ref{prop:d},
+\[
+\nu^{1/2}\norm{\nabla\bd}\le\tfrac87\nu^{-1/2}\Bigl(\norm{\bud^{n+1}-\partial_t\bu_h(t_{n+1})}_{\bm H^{-1}}+\norm{\partial_t(\bu_h-\bu)(t_{n+1})}_{\bm H^{-1}}\Bigr).
+\]
+In the semidiscrete setting of \cite{FGJN14} only the second term is present. The first term contains the $(-1)^n$ mode of TR and is not measured
+by $\eta^{n+1}$; it is controlled only through $\norm{\bm\epsilon^{n+1}}\le\TOL_T$ in \eqref{eq:stepsize}, a local error estimate for $\bU$, not for
+$\bud$ (heuristic). Hence \eqref{eq:heur} includes the assumption that the time error is not dominant; numerical check: Section~\ref{sec:numerics}
+(TODO, Example~1).
+\end{enumerate}
+\end{remark}
+
 \begin{remark}[Frozen Oseen auxiliary problem]\label{rem:oseen}
 $(\hat\bu,\hat p)$: $-\nu\Delta\hat\bu+(\bb^{n+1}\cdot\nabla)\hat\bu+\nabla\hat p=\bF^{n+1}$, $\dive\hat\bu=0$, boundary data of \eqref{eq:aux}. By
 \eqref{eq:disc-aux}, $(\bU^{n+1},P^{n+1})$ is its discrete solution and $A^{\bb^{n+1}}((\hat\bu-\bU^{n+1},\hat p-P^{n+1}),(\bv_h,q_h))=0$; so
@@ -716,6 +739,9 @@ two-option weights ($40\to80$). Decide whether to state this.
 \item Algebraic error and averaging (Remark~\ref{rem:algebraic}): tie the Picard stopping criterion to $\eta$?
 \item \eqref{eq:heur}: unproved; dual norm approach \cite{Verf05}.
 \item Inhomogeneous Dirichlet data and curved boundaries (Remark~\ref{rem:ex3theory}).
+\item Time error (Remark~\ref{rem:fullydiscrete}(b)): a rigorous fully discrete bound including the time error would need a reconstruction in
+time (elliptic reconstruction literature for linear parabolic problems, in particular for Crank--Nicolson; references to be checked before citing)
+and a $\nu$-robust treatment of the convective derivative.
 \item Pinpoints to check: \cite{BGL07} ($\dt\gtrsim\delta$), \cite{GGS08} (step size formula \eqref{eq:stepsize}, averaging), regularity in
 Remark~\ref{rem:A2}.
 \end{todolist}
@@ -855,6 +881,9 @@ $L^2(u)$ for $\nu=10^{-4}$ after $t=0.3$ (reason for stopping).
 \item Meshes at $t\approx0.25$ and $t=1$ for all pairs; maps of $\eta_K$ against the local error, share of the error captured by the marked cells.
 \item Uniform meshes, $t\le0.02$: observed orders between $h=1/32$ and $h=1/64$ of all error parts and of $\eta$ against the expected orders.
 \item Time steps: $\dt_n$ over $t$, rejections, BE steps; dependence on $\TOL_T$ (\texttt{ls\_time.sub}).
+\item Time error against space error (Remark~\ref{rem:fullydiscrete}(b)): rerun with $\TOL_T/10$ and $\TOL_T/100$ on the same tolerance $\TOL_1$;
+compare $\norm{(\bE^{n+1},E_p^{n+1})}_{\spg}$, $\eta^{n+1}$ and the effectivity over $t$; the time error is not dominant if the errors change by
+little.
 \item First step (Remark~\ref{rem:first}): pressure error at $t=0.006$ for TR and BE start, $h=1/16,1/32,1/64$.
 \end{todolist}
 
