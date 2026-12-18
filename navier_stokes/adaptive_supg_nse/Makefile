@@ -27,6 +27,10 @@ full:
 	pdflatex -interaction=nonstopmode adaptive_supg_nse_full.tex >/dev/null
 	pdflatex -interaction=nonstopmode adaptive_supg_nse_full.tex | grep -E "Output|Error" || true
 
+main:
+	pdflatex -interaction=nonstopmode main.tex >/dev/null
+	pdflatex -interaction=nonstopmode main.tex | grep -E "Output|Error" || true
+
 TI = ../two_inlets
 ex3-figures:
 	$(MAKE) -C $(TI) figures
@@ -41,4 +45,4 @@ ex3-figures:
 clean:
 	rm -f *.aux *.log *.out
 
-.PHONY: all figures fig pdf full ex3-figures clean
+.PHONY: all figures fig pdf full main ex3-figures clean
