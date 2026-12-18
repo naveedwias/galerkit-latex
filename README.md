@@ -29,3 +29,8 @@ The two ParMooN documents in `navier_stokes/adaptive_supg_nse/` and `navier_stok
 plotting scripts (`scripts/`, kept only here) and run data (`runs/`, copied from ParMooN-2026 runs), so that
 their figures are regenerated in place (`make figures`). The running side (program, input files, mesh
 generator, run and Condor scripts) stays in ParMooN-2026.
+
+`tools/plot_vtk.py`: plots 2D fields from legacy ASCII VTK files (ParMooN output), all files in one figure
+(`--mode together`, one row per file) or one image per file and field (`--mode separate`); scalars, vector
+magnitudes and components, vorticity and divergence, mesh overlay, shared color ranges, zoom, arrows.
+Needs numpy and matplotlib only. `python3 tools/plot_vtk.py -h` lists the options and examples.
