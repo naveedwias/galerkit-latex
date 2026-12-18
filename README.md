@@ -34,3 +34,7 @@ generator, run and Condor scripts) stays in ParMooN-2026.
 (`--mode together`, one row per file) or one image per file and field (`--mode separate`); scalars, vector
 magnitudes and components, vorticity and divergence, mesh overlay, shared color ranges, zoom, arrows.
 Needs numpy and matplotlib only. `python3 tools/plot_vtk.py -h` lists the options and examples.
+
+`tools/vtk_video.py`: video (mp4, needs ffmpeg or `pip install imageio-ffmpeg`) or animated GIF from a sequence
+of such VTK files, one frame per file, with the fields and options of `plot_vtk.py`, color ranges fixed over
+all frames and a time stamp from the file names (`--time-scale`, `--time-regex`). `-h` lists examples.

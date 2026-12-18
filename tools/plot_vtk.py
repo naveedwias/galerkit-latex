@@ -160,6 +160,20 @@ def _grad(d, f):
     return fx, fy
 
 
+def robust_abs(d, where, v, pct):
+    """pct-percentile of |v| weighted by area (triangle values) so that the many small cells of a locally
+    refined mesh do not dominate; point values are weighted equally"""
+    a = np.abs(v)
+    if where != 'tri':
+        return np.percentile(a, pct)
+    P, T = d.points, d.tris
+    w = 0.5 * np.abs((P[T[:, 1], 0] - P[T[:, 0], 0]) * (P[T[:, 2], 1] - P[T[:, 0], 1])
+                     - (P[T[:, 2], 0] - P[T[:, 0], 0]) * (P[T[:, 1], 1] - P[T[:, 0], 1]))
+    i = np.argsort(a)
+    c = np.cumsum(w[i])
+    return a[i][min(np.searchsorted(c, pct / 100 * c[-1]), len(a) - 1)]
+
+
 def _lookup(d, name):
     if name in d.point_data:
         return 'point', d.point_data[name]
@@ -203,7 +217,7 @@ def safe(s):
     return re.sub(r'[^A-Za-z0-9._-]+', '_', s).strip('_') or 'field'
 
 
-def draw(ax, fig, d, spec, args, vlim, label):
+def draw(ax, fig, d, spec, args, vlim, label, cax=None, title=None):
     tr = mtri.Triangulation(d.points[:, 0], d.points[:, 1], d.tris)
     where, v = evaluate(d, spec)
     m = None
@@ -239,10 +253,13 @@ def draw(ax, fig, d, spec, args, vlim, label):
         ext = 'neither'
         if where != 'none' and lo is not None and hi is not None:
             ext = {(0, 0): 'neither', (1, 0): 'min', (0, 1): 'max', (1, 1): 'both'}[(int(v.min() < lo), int(v.max() > hi))]
-        fig.colorbar(m, ax=ax, fraction=0.025, pad=0.01, extend=ext)
+        if cax is not None:
+            fig.colorbar(m, cax=cax, extend=ext)
+        else:
+            fig.colorbar(m, ax=ax, fraction=0.025, pad=0.01, extend=ext)
     if not args.no_title:
         what = 'mesh' if where == 'none' else spec
-        ax.set_title(f'{label}: {what} ({d.n_cells} cells)', loc='left', fontsize=9)
+        ax.set_title(title if title is not None else f'{label}: {what} ({d.n_cells} cells)', loc='left', fontsize=9)
     ax.set_aspect('equal')
     if args.xlim:
         ax.set_xlim(*args.xlim)
@@ -277,7 +294,7 @@ def main():
     ap.add_argument('--vmax', type=float)
     ap.add_argument('--cmap')
     ap.add_argument('--clip', type=float, default=98.0,
-                    help='vort/div: symmetric color range at this percentile of |value| over the cells (default 98)')
+                    help='vort/div: symmetric color range at this area-weighted percentile of |value| (default 98)')
     ap.add_argument('--mesh', action='store_true', help='draw the mesh over the field')
     ap.add_argument('--levels', type=int, help='filled contours with this many levels instead of smooth shading')
     ap.add_argument('--contours', type=int, help='add this many black contour lines')
@@ -326,11 +343,12 @@ def main():
         if f == 'mesh':
             continue
         if args.shared or args.vmin is not None or args.vmax is not None:
-            vals = [evaluate(d, f)[1] for d in data] if args.shared else []
+            ev = [evaluate(d, f) for d in data] if args.shared else []
+            vals = [v for _, v in ev]
             lo = args.vmin if args.vmin is not None else (min(v.min() for v in vals) if vals else None)
             hi = args.vmax if args.vmax is not None else (max(v.max() for v in vals) if vals else None)
             if f.startswith(('vort', 'div')) and args.vmin is None and args.vmax is None and vals:
-                hi = max(np.percentile(np.abs(v), CLIP) for v in vals); lo = -hi
+                hi = max(robust_abs(d, w, v, CLIP) for d, (w, v) in zip(data, ev)); lo = -hi
             lims[f] = (lo, hi)
     lim = lambda f, d: lims.get(f) or (_sym(d, f) if f.startswith(('vort', 'div')) else None)
 
@@ -364,7 +382,7 @@ def main():
 
 
 def _sym(d, f):
-    a = np.percentile(np.abs(evaluate(d, f)[1]), CLIP)   # robust: wall and corner peaks dominate the max
+    a = robust_abs(d, *evaluate(d, f), CLIP)   # robust: wall and corner peaks dominate the max
     return (-a, a)
 
 
