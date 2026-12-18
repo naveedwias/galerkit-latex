@@ -269,6 +269,45 @@ $R(z)=\frac{1+z/2}{1-z/2}\to-1$, BE amplification $(1-z)^{-1}\to0$ as $z\to-\inf
 \section{The a posteriori error estimator}\label{sec:estimator}
 %======================================================================
 
+\paragraph{Roadmap.}
+\begin{enumerate}
+\item[1.] \emph{Each time step is a steady problem} (Lemma~\ref{lem:exact}): $(\bU^{n+1},P^{n+1})$ is the SUPG/PSPG/grad-div solution of the steady
+Navier--Stokes problem \eqref{eq:aux} with datum $\bF^{n+1}=\bf^{n+1}-\bud^{n+1}$, with convection field and SUPG test function at $\bU^{n+1}$.
+\item[2.] \emph{Splitting} \eqref{eq:split}: $\bu(t_{n+1})-\bU^{n+1}=(\bu(t_{n+1})-\tu)+(\tu-\bU^{n+1})$. The estimator bounds the second part
+(Theorem~\ref{thm:upper}); the first part is assumed not to dominate (\eqref{eq:heur}, Section~\ref{sec:neglected}).
+\item[3.] \emph{Differences to the Oseen setting of Theorem~\ref{thm:AAJ}}, and what each costs:
+\[
+\begin{array}{lll}
+\text{difference} & \text{effect in the proof} & \text{cost}\\\hline
+\dive\bU^{n+1}\ne0 & ((\bb^{n+1}\cdot\nabla)\be_{\bu},\be_{\bu})\not\ge0 & \text{(H0); }E^2\le4A+\dots\\
+ & \text{(Lemma~\ref{lem:skew})} & \text{instead of }2A+\dots\\[2pt]
+(\tu\cdot\nabla)\tu\ne(\bU^{n+1}\cdot\nabla)\tu & A^{\bb^{n+1}}(\be,(\bv_h,q_h))=-\Psi(\bv_h,q_h) & \text{(H6); factor }(1-8\kappa)^{-1}\\
+ & \text{\eqref{eq:consist}} &
+\end{array}
+\]
+\item[4.] \emph{Proof of Theorem~\ref{thm:upper}}, with $E=\norm{\be}_{\spg}$:
+\[
+\underbrace{E^2\le4A(\be,\be)+\tfrac12\Theta_h^2}_{\text{A: coercivity, Lemma~\ref{lem:prelim}, (H0)}}
+\qquad
+\underbrace{A(\be,\be)=\textstyle\sum_{i=1}^5T_i-\Psi(\be)}_{\text{B: residual identity, Lemma~\ref{lem:resid}}}
+\]
+\[
+\underbrace{|T_i|\le W_i+\tfrac1{40}E^2,\quad|\Psi(\be)|\le\kappa E^2}_{\text{C: each term, (H1)--(H6)}}
+\qquad
+\underbrace{E^2\le\tfrac{1}{1-8\kappa}\bigl(8\textstyle\sum_iW_i+\Theta_h^2\bigr)}_{\text{D: absorption}}
+\]
+$W_i$: computable (residuals times weights); $\Theta_h$: interpolation errors of $\tu$ times $\nu^2$, not computable.
+\item[5.] \emph{The mechanism of C.} Since $\Ih,\Iq$ reproduce discrete functions, $\be_{\bu}-\Ih\be_{\bu}=\tu-\Ih\tu$, $e_p-\Iq e_p=\tp-\Iq\tp$:
+each $T_i$ is (computable residual)$\,\times\,$(interpolation error of $(\tu,\tp)$). The interpolation error is bounded cell by cell by the cheaper of
+\[
+\text{(i) } \norm{\tu-\Ih\tu}_K\le Ch_K\norm{\nabla\be_{\bu}}_{\omega_K}\le Ch_K\nu^{-1/2}E\quad\text{(always valid, weight }h_K^2/\nu\text{, not $\nu$-robust)},
+\]
+\[
+\text{(ii) (H1)--(H5), e.g.\ }\textstyle\sum_K\delta_K^{-1}\norm{\tu-\Ih\tu}_K^2\le2E^2\quad\text{(hypothesis, weight }\delta_K\text{, $\nu$-robust)};
+\]
+hence the minima in the indicators.
+\end{enumerate}
+
 \subsection{Auxiliary problem and error splitting}\label{sec:aux}
 
 \begin{equation}\label{eq:data}
@@ -366,21 +405,28 @@ Assume (A1), (A2), \eqref{eq:deltacond}; $\bm\eta_{\bu}:=\tu-\Ih\tu$. Then
 \end{equation}
 \end{lemma}
 \begin{proof}
-$\bw:=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$. The pressure terms cancel:
+\emph{(a) Expansion.} $\bw:=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$. In $A^{\bb^{n+1}}(\be,\be)$ the terms $-(\dive\be_{\bu},e_p)+(\dive\be_{\bu},e_p)$ cancel:
 \[
 A^{\bb^{n+1}}(\be,\be)=\nu\norm{\nabla\be_{\bu}}^2+((\bb^{n+1}\cdot\nabla)\be_{\bu},\be_{\bu})+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\sum_K\delta_K\norm{\bw}_K^2
 -\sum_K\delta_K\nu(\Delta\be_{\bu},\bw)_K .
 \]
-$\Ih\tu-\bU^{n+1}\in\bV_h$, \eqref{eq:inv}:
+The last term is not controlled by $\norm{\be}_{\spg}$.
+
+\emph{(b) The term with $\Delta\be_{\bu}$.} $\be_{\bu}=\bm\eta_{\bu}+(\Ih\tu-\bU^{n+1})$ with $\Ih\tu-\bU^{n+1}\in\bV_h$; \eqref{eq:inv} and
+$\norm{\nabla(\Ih\tu-\bU^{n+1})}_K\le\norm{\nabla\bm\eta_{\bu}}_K+\norm{\nabla\be_{\bu}}_K$ give
 $\nu\norm{\Delta\be_{\bu}}_K\le\nu\norm{\Delta\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\bm\eta_{\bu}}_K+\nu C_{\mathrm{inv}}h_K^{-1}\norm{\nabla\be_{\bu}}_K$.
-With $\delta_Kab\le2\delta_Ka^2+\frac18\delta_Kb^2$ three times,
+With $\delta_Kab\le2\delta_Ka^2+\frac18\delta_Kb^2$ for each of the three products with $b=\norm{\bw}_K$:
 \[
 \sum_K\delta_K\nu|(\Delta\be_{\bu},\bw)_K|\le\tfrac38\sum_K\delta_K\norm{\bw}_K^2+\sum_K2\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\norm{\nabla\be_{\bu}}_K^2+\tfrac18\Theta_h^2,
 \qquad2\delta_K\nu^2C_{\mathrm{inv}}^2h_K^{-2}\overset{\eqref{eq:deltacond}}{\le}\tfrac\nu4 .
 \]
-With Lemma~\ref{lem:skew}:
+The middle sum is absorbed by $\frac14\nu\norm{\nabla\be_{\bu}}^2$; $\frac18\Theta_h^2$ remains.
+
+\emph{(c) Convection.} Lemma~\ref{lem:skew}: $((\bb^{n+1}\cdot\nabla)\be_{\bu},\be_{\bu})\ge-\frac12|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})|$.
+
+\emph{(d) Collect.}
 $A^{\bb^{n+1}}(\be,\be)\ge\frac34\nu\norm{\nabla\be_{\bu}}^2+\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2+\frac58\sum_K\delta_K\norm{\bw}_K^2
--\frac12|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})|-\frac18\Theta_h^2\ge\frac12\norm{\be}_{\spg}^2-\frac12|\cdots|-\frac18\Theta_h^2$.
+-\frac12|((\dive\bU^{n+1})\be_{\bu},\be_{\bu})|-\frac18\Theta_h^2\ge\frac12\norm{\be}_{\spg}^2-\frac12|\cdots|-\frac18\Theta_h^2$; multiply by $2$.
 \end{proof}
 For $\dive\bb=0$ this is Theorem~\ref{thm:AAJlem1} with $(8,4)$ replaced by $(4,4)$ and $C_{\mathrm{inv}}$ by $C_{\mathrm{inv}}^2$ in the condition on $\delta_K$;
 with \eqref{eq:inv} as stated, the proof needs $C_{\mathrm{inv}}^2$.
@@ -465,48 +511,116 @@ $\Theta_h$ from \eqref{eq:prelim}, $C$ independent of $h$, $\dt_n$, $\nu$, $\bU^
 $\kappa\le\frac1{16}\Rightarrow(1-8\kappa)^{-1}\le2$.
 \end{theorem}
 \begin{proof}
-$E:=\norm{\be}_{\spg}$; $\nu^{1/2}\norm{\nabla\be_{\bu}}\le E$, $(\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2)^{1/2}\le E$; $\bm\eta_{\bu}=\be_{\bu}-\Ih\be_{\bu}$,
-$\eta_p=e_p-\Iq e_p$. Young: $xy\le10x^2+\frac1{40}y^2$.
+\emph{Notation and tools.} $E:=\norm{\be}_{\spg}$, $\bm\eta_{\bu}=\tu-\Ih\tu$, $\eta_p=\tp-\Iq\tp$. Used throughout:
+\begin{align}
+&\nu^{1/2}\norm{\nabla\be_{\bu}}\le E,\qquad\Bigl(\sum_K\mu_K\norm{\dive\be_{\bu}}_K^2\Bigr)^{1/2}\le E,\label{eq:pf-norm}\\
+&\bm\eta_{\bu}=\be_{\bu}-\Ih\be_{\bu},\qquad\eta_p=e_p-\Iq e_p\qquad(\Ih,\Iq\text{ reproduce }\bV_h,Q_h),\label{eq:pf-repro}\\
+&\norm{\bm\eta_{\bu}}_K\le c_1h_K\norm{\nabla\be_{\bu}}_{\omega_K},\quad\norm{\nabla\bm\eta_{\bu}}_K\le c_1\norm{\nabla\be_{\bu}}_{\omega_K},\quad
+\norm{\bm\eta_{\bu}}_F\le c_2h_F^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}},\label{eq:pf-interp}\\
+&\textstyle\sum_K\norm{\nabla\be_{\bu}}_{\omega_K}^2\le N\norm{\nabla\be_{\bu}}^2,\quad\sum_F\norm{\nabla\be_{\bu}}_{\omega_{K_F}}^2\le N\norm{\nabla\be_{\bu}}^2,\label{eq:pf-overlap}\\
+&xy\le10x^2+\tfrac1{40}y^2,\qquad(x+y)^2\le2x^2+2y^2 .\label{eq:pf-young}
+\end{align}
+\eqref{eq:pf-interp}: \eqref{eq:interp} applied to $\be_{\bu}$ by \eqref{eq:pf-repro}, and \eqref{eq:trace} ($F\subset\partial K_F$, $h_F\sim h_{K_F}$);
+\eqref{eq:pf-overlap}: shape regularity ($N$ bounds the number of patches containing a cell). Set $C_1:=c_1N^{1/2}$, $C_2:=c_2N^{1/2}$.
 
-\emph{Step 0.} \eqref{eq:prelim}, (H0): $E^2\le4A^{\bb^{n+1}}(\be,\be)+\frac12\Theta_h^2$. \eqref{eq:resid-id} with $(\bv,q)=\be$:
-$A^{\bb^{n+1}}(\be,\be)=\sum_{i=1}^5T_i-\Psi(\be)$. Claim: $|T_i|\le W_i+\frac1{40}E^2$.
+\emph{Step A (coercivity).} Claim: $E^2\le4A^{\bb^{n+1}}(\be,\be)+\frac12\Theta_h^2$.
+By \eqref{eq:prelim} and (H0): $E^2\le2A^{\bb^{n+1}}(\be,\be)+\frac12E^2+\frac14\Theta_h^2$.
 
-\emph{Step 1 ($T_1$).} By \eqref{eq:interp} ($s=0$, $t=1$) and finite overlap of patches there is $C_1$ with
-$\sum_{K\in S}h_K^{-1}\norm{\bm\eta_{\bu}}_Ka_K\le C_1(\sum_{K\in S}a_K^2)^{1/2}\norm{\nabla\be_{\bu}}$ for all $S\subset\Th$, $a_K\ge0$.
-$S_1:=\{K:20C_1^2h_K^2\nu^{-1}\le40\delta_K\}$, $S_2:=\Th\setminus S_1$,
-$a_i^2:=\sum_{S_i}\varrho_K\norm{\br_K}_K^2$ with $\varrho_K=h_K^2\nu^{-1}$ on $S_1$,
-$\varrho_K=\delta_K$ on $S_2$:
+\emph{Step B (residual identity).} \eqref{eq:resid-id} with $(\bv,q)=\be$ and \eqref{eq:pf-repro}: $\bm\eta_{\bv}=\bm\eta_{\bu}$, $\eta_q=\eta_p$, and
+\[
+A^{\bb^{n+1}}(\be,\be)=T_1+\dots+T_5-\Psi(\be),
+\]
 \[
 \begin{aligned}
-|T_1|&\le C_1a_1E+a_2\Bigl(\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\Bigr)^{1/2}\overset{\text{(H1)}}{\le}(C_1a_1+\sqrt2a_2)E
-\le20C_1^2a_1^2+40a_2^2+\tfrac1{40}E^2\\&=\sum_K\min\{20C_1^2h_K^2\nu^{-1},40\delta_K\}\norm{\br_K}_K^2+\tfrac1{40}E^2 .
+T_1&=\textstyle\sum_K(\br_K,\bm\eta_{\bu})_K, & T_2&=-(\dive\bU^{n+1},\eta_p), \qquad T_3=\textstyle\sum_F(\br_F,\bm\eta_{\bu})_F,\\
+T_4&=\textstyle\sum_K\delta_K(\br_K,(\bU^{n+1}\cdot\nabla)\bm\eta_{\bu}+\nabla\eta_p)_K, & T_5&=-\textstyle\sum_K\mu_K(\dive\bU^{n+1},\dive\bm\eta_{\bu})_K .
 \end{aligned}
 \]
 
-\emph{Step 2 ($T_2$).} (H1): $\norm{\bm\eta_{\bu}}^2\le\dmax\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2\dmax E^2$; (H5): $\norm{\eta_p}\le2\sqrt2(\gamma_h\dmax)^{1/2}E$;
-$|T_2|\le80\gamma_h\dmax\norm{\dive\bU^{n+1}}^2+\frac1{40}E^2$.
-
-\emph{Step 3 ($T_3$).} \eqref{eq:trace}, \eqref{eq:interp}: $\norm{\bm\eta_{\bu}}_F\le C_2h_F^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}}$, $F\subset\partial K_F$;
-otherwise (H3). As in Step 1: $|T_3|\le\sum_F\min\{20C_2^2h_F\nu^{-1},40\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\}\norm{\br_F}_F^2+\frac1{40}E^2$.
-
-\emph{Step 4 ($T_4$).} Cauchy--Schwarz, (H4): $|T_4|\le\sqrt2(\sum_K\delta_K\norm{\br_K}_K^2)^{1/2}E\le20\sum_K\delta_K\norm{\br_K}_K^2+\frac1{40}E^2$.
-
-\emph{Step 5 ($T_5$).} $\norm{\dive\bm\eta_{\bu}}_K\le\sqrt d\norm{\nabla\bm\eta_{\bu}}_K$; (H2) or $\norm{\nabla\bm\eta_{\bu}}_K\le C_3\norm{\nabla\be_{\bu}}_{\omega_K}$; as in Step 1:
-$|T_5|\le\sum_K\min\{20C_3^2d\mu_K^2\nu^{-1},40d\mu_K^2\delta_K^{-\alpha}\}\norm{\dive\bU^{n+1}}_K^2+\frac1{40}E^2$.
-
-\emph{Step 6 ($\Psi$).} $\bw=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$, H\"older, \eqref{eq:sobolev}:
+\emph{Step C1 ($T_1$; options: \eqref{eq:pf-interp} or (H1)).} Claim:
 \[
-|((\be_{\bu}\cdot\nabla)\tu,\be_{\bu})|\le\norm{\be_{\bu}}_{L^4}^2\norm{\nabla\tu}\le\frac{C_S^2\norm{\nabla\tu}}{\nu}E^2,
+|T_1|\le W_1+\tfrac1{40}E^2,\qquad W_1:=\sum_K\min\bigl\{20C_1^2h_K^2\nu^{-1},40\delta_K\bigr\}\norm{\br_K}_K^2 .
+\]
+Let $S_1:=\{K:20C_1^2h_K^2\nu^{-1}\le40\delta_K\}$, $S_2:=\Th\setminus S_1$, $a_1^2:=\sum_{S_1}h_K^2\nu^{-1}\norm{\br_K}_K^2$, $a_2^2:=\sum_{S_2}\delta_K\norm{\br_K}_K^2$. On $S_1$,
+by \eqref{eq:pf-interp}, Cauchy--Schwarz, \eqref{eq:pf-overlap}, \eqref{eq:pf-norm}:
+\[
+\sum_{S_1}\norm{\br_K}_K\norm{\bm\eta_{\bu}}_K\le c_1\sum_{S_1}\bigl(h_K\nu^{-1/2}\norm{\br_K}_K\bigr)\bigl(\nu^{1/2}\norm{\nabla\be_{\bu}}_{\omega_K}\bigr)\le c_1a_1\nu^{1/2}N^{1/2}\norm{\nabla\be_{\bu}}\le C_1a_1E .
+\]
+On $S_2$, by Cauchy--Schwarz and (H1):
+$\sum_{S_2}\norm{\br_K}_K\norm{\bm\eta_{\bu}}_K\le a_2\bigl(\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\bigr)^{1/2}\le\sqrt2a_2E$. By \eqref{eq:pf-young},
+\[
+|T_1|\le(C_1a_1+\sqrt2a_2)E\le10(C_1a_1+\sqrt2a_2)^2+\tfrac1{40}E^2\le20C_1^2a_1^2+40a_2^2+\tfrac1{40}E^2=W_1+\tfrac1{40}E^2,
+\]
+the last equality by the choice of $S_1$, $S_2$.
+
+\emph{Step C2 ($T_2$; (H1), (H5)).} Claim: $|T_2|\le W_2+\frac1{40}E^2$, $W_2:=80\gamma_h\dmax\norm{\dive\bU^{n+1}}^2$.
+(H1): $\norm{\bm\eta_{\bu}}^2\le\dmax\sum_K\delta_K^{-1}\norm{\bm\eta_{\bu}}_K^2\le2\dmax E^2$; (H5): $\norm{\eta_p}\le2\gamma_h^{1/2}\norm{\bm\eta_{\bu}}\le2\sqrt2(\gamma_h\dmax)^{1/2}E$;
+\[
+|T_2|\le\bigl(2\sqrt2(\gamma_h\dmax)^{1/2}\norm{\dive\bU^{n+1}}\bigr)E\le80\gamma_h\dmax\norm{\dive\bU^{n+1}}^2+\tfrac1{40}E^2 .
+\]
+
+\emph{Step C3 ($T_3$; options: \eqref{eq:pf-interp} or (H3)).} Claim:
+\[
+|T_3|\le W_3+\tfrac1{40}E^2,\qquad W_3:=\sum_F\min\bigl\{20C_2^2h_F\nu^{-1},40\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\bigr\}\norm{\br_F}_F^2 .
+\]
+$\Phi_1:=\{F:20C_2^2h_F\nu^{-1}\le40\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\}$, $\Phi_2:=\Fh\setminus\Phi_1$, $b_1^2:=\sum_{\Phi_1}h_F\nu^{-1}\norm{\br_F}_F^2$,
+$b_2^2:=\sum_{\Phi_2}\norm{\bU^{n+1}}_{L^\infty(F)}^{-2}\norm{\br_F}_F^2$. As in C1:
+\[
+\sum_{\Phi_1}\norm{\br_F}_F\norm{\bm\eta_{\bu}}_F\le c_2\sum_{\Phi_1}\bigl(h_F^{1/2}\nu^{-1/2}\norm{\br_F}_F\bigr)\bigl(\nu^{1/2}\norm{\nabla\be_{\bu}}_{\omega_{K_F}}\bigr)\le C_2b_1E,
 \]
 \[
-\Bigl|\sum_K\delta_K((\be_{\bu}\cdot\nabla)\tu,\bw)_K\Bigr|\le\dmax^{1/2}\norm{\be_{\bu}}_{L^4}\norm{\nabla\tu}_{L^4}\Bigl(\sum_K\delta_K\norm{\bw}_K^2\Bigr)^{1/2}
-\le C_S\Bigl(\frac{\dmax}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4}E^2,
+\sum_{\Phi_2}\norm{\br_F}_F\norm{\bm\eta_{\bu}}_F=\sum_{\Phi_2}\frac{\norm{\br_F}_F}{\norm{\bU^{n+1}}_{L^\infty(F)}}\,\norm{\bU^{n+1}}_{L^\infty(F)}\norm{\bm\eta_{\bu}}_F
+\overset{\text{(H3)}}{\le}\sqrt2b_2E,
 \]
-so $|\Psi(\be)|\le\kappa E^2$.
+and $|T_3|\le(C_2b_1+\sqrt2b_2)E\le20C_2^2b_1^2+40b_2^2+\frac1{40}E^2=W_3+\frac1{40}E^2$.
 
-\emph{Step 7.} $A^{\bb^{n+1}}(\be,\be)\le\sum_iW_i+(\frac18+\kappa)E^2$, so $(\frac12-4\kappa)E^2\le4\sum_iW_i+\frac12\Theta_h^2$ and, $\kappa<\frac18$,
-$E^2\le(1-8\kappa)^{-1}(8\sum_iW_i+\Theta_h^2)$; $8W_1\le\sum_K\eta_{K,\mathrm{res}}^2$ ($C=160C_1^2$), $8W_2=\eta_{\mathrm{div}}^2$,
-$8W_3\le\sum_F\eta_F^2$ ($C=160C_2^2$), $8W_4=\sum_K\eta_{K,\delta}^2$, $8W_5\le\sum_K\eta_{K,\mu}^2$ ($C=160C_3^2$).
+\emph{Step C4 ($T_4$; (H4)).} Claim: $|T_4|\le W_4+\frac1{40}E^2$, $W_4:=20\sum_K\delta_K\norm{\br_K}_K^2$.
+\[
+\begin{aligned}
+|T_4|&\le\Bigl(\sum_K\delta_K\norm{\br_K}_K^2\Bigr)^{1/2}\Bigl(\sum_K\delta_K\norm{(\bU^{n+1}\cdot\nabla)\bm\eta_{\bu}+\nabla\eta_p}_K^2\Bigr)^{1/2}\\
+&\overset{\text{(H4)}}{\le}\sqrt2\Bigl(\sum_K\delta_K\norm{\br_K}_K^2\Bigr)^{1/2}E\le W_4+\tfrac1{40}E^2 .
+\end{aligned}
+\]
+
+\emph{Step C5 ($T_5$; options: \eqref{eq:pf-interp} or (H2)).} Claim:
+\[
+|T_5|\le W_5+\tfrac1{40}E^2,\qquad W_5:=\sum_K\min\bigl\{20C_1^2d\mu_K^2\nu^{-1},40d\mu_K^2\delta_K^{-\alpha}\bigr\}\norm{\dive\bU^{n+1}}_K^2 .
+\]
+$\norm{\dive\bm\eta_{\bu}}_K\le\sqrt d\norm{\nabla\bm\eta_{\bu}}_K$. $M_1:=\{K:20C_1^2d\mu_K^2\nu^{-1}\le40d\mu_K^2\delta_K^{-\alpha}\}$, $M_2:=\Th\setminus M_1$,
+$c_{M_1}^2:=\sum_{M_1}d\mu_K^2\nu^{-1}\norm{\dive\bU^{n+1}}_K^2$, $c_{M_2}^2:=\sum_{M_2}d\mu_K^2\delta_K^{-\alpha}\norm{\dive\bU^{n+1}}_K^2$:
+\[
+\begin{aligned}
+\sum_{M_1}\mu_K\sqrt d\norm{\dive\bU^{n+1}}_K\norm{\nabla\bm\eta_{\bu}}_K&\le c_1\sum_{M_1}\bigl(\sqrt d\mu_K\nu^{-1/2}\norm{\dive\bU^{n+1}}_K\bigr)\bigl(\nu^{1/2}\norm{\nabla\be_{\bu}}_{\omega_K}\bigr)\\
+&\le C_1c_{M_1}E,
+\end{aligned}
+\]
+\[
+\sum_{M_2}\bigl(\sqrt d\mu_K\delta_K^{-\alpha/2}\norm{\dive\bU^{n+1}}_K\bigr)\bigl(\delta_K^{\alpha/2}\norm{\nabla\bm\eta_{\bu}}_K\bigr)\overset{\text{(H2)}}{\le}\sqrt2c_{M_2}E,
+\]
+and $|T_5|\le(C_1c_{M_1}+\sqrt2c_{M_2})E\le20C_1^2c_{M_1}^2+40c_{M_2}^2+\frac1{40}E^2=W_5+\frac1{40}E^2$.
+
+\emph{Step C6 ($\Psi$; (H6)).} Claim: $|\Psi(\be)|\le\kappa E^2$. With $\bw=(\bb^{n+1}\cdot\nabla)\be_{\bu}+\nabla e_p$, H\"older, \eqref{eq:sobolev}, \eqref{eq:pf-norm}:
+\[
+|((\be_{\bu}\cdot\nabla)\tu,\be_{\bu})|\le\norm{\be_{\bu}}_{L^4}^2\norm{\nabla\tu}\le C_S^2\norm{\nabla\be_{\bu}}^2\norm{\nabla\tu}\le\frac{C_S^2\norm{\nabla\tu}}{\nu}E^2,
+\]
+\[
+\begin{aligned}
+\Bigl|\sum_K\delta_K((\be_{\bu}\cdot\nabla)\tu,\bw)_K\Bigr|&\le\dmax^{1/2}\norm{(\be_{\bu}\cdot\nabla)\tu}\Bigl(\sum_K\delta_K\norm{\bw}_K^2\Bigr)^{1/2}\\
+&\le\dmax^{1/2}\norm{\be_{\bu}}_{L^4}\norm{\nabla\tu}_{L^4}E\le C_S\Bigl(\frac{\dmax}{\nu}\Bigr)^{1/2}\norm{\nabla\tu}_{L^4}E^2 .
+\end{aligned}
+\]
+The sum of both factors is $\kappa$ \eqref{eq:H6}.
+
+\emph{Step D (absorption).} By B and C1--C6, $A^{\bb^{n+1}}(\be,\be)\le\sum_{i=1}^5W_i+\bigl(\frac5{40}+\kappa\bigr)E^2$. Insert in A:
+\[
+\begin{aligned}
+&E^2\le4\sum_iW_i+\bigl(\tfrac12+4\kappa\bigr)E^2+\tfrac12\Theta_h^2\\
+\iff{}&\bigl(\tfrac12-4\kappa\bigr)E^2\le4\sum_iW_i+\tfrac12\Theta_h^2
+\iff E^2\le\frac{8\sum_iW_i+\Theta_h^2}{1-8\kappa}\quad(\kappa<\tfrac18).
+\end{aligned}
+\]
+Finally $8W_1\le\sum_K\eta_{K,\mathrm{res}}^2$ ($C=160C_1^2$), $8W_2=\eta_{\mathrm{div}}^2$, $8W_3\le\sum_F\eta_F^2$ ($C=160C_2^2$), $8W_4=\sum_K\eta_{K,\delta}^2$,
+$8W_5\le\sum_K\eta_{K,\mu}^2$ ($C=160C_1^2$).
 \end{proof}
 
 \begin{remark}\label{rem:thm}
@@ -526,6 +640,23 @@ $5\cdot\frac1{40}E^2\cdot4=\frac12E^2$ forces $\frac1{40}$ instead of $\frac1{20
 \item[(d)] Local lower bounds: not proved. The argument of \cite[Appendix~A]{AAJ27} (Section~\ref{sec:cited}) uses $\dive\tu=0$, not $\dive\bb=0$;
 with \eqref{eq:consist} in place of Galerkin orthogonality, the bound for $\norm{\br_K}_K$ contains in addition the local part of $\Psi$.
 \end{enumerate}
+\end{remark}
+
+\begin{remark}[Status of the assumptions]\label{rem:status}
+Theorem~\ref{thm:upper} is proved under the following assumptions; only \eqref{eq:deltacond} and (A1) can be checked.
+\[
+\begin{array}{lll}
+\text{assumption} & \text{used in} & \text{status}\\\hline
+\text{(A1) } \bU^{n+1}\cdot\bn\ge0\text{ on }\Gamma_N & \text{Lemma~\ref{lem:skew}} & \text{computable}\\
+\text{(A2) solution } (\tu,\tp)\in\bm H^2\times H^1 & \text{Lemmas~\ref{lem:exact}, \ref{lem:resid}} & \text{proved for small data, convex }\Omega\text{ (Remark~\ref{rem:A2})}\\
+\eqref{eq:deltacond} & \text{Lemma~\ref{lem:prelim}} & \text{checkable; holds for }\nu\le(8C_{\mathrm{inv}}^2\delta_0)^{-1}\\
+\text{(H0)} & \text{Step A} & \text{formal argument only (Remark~\ref{rem:hyp}(b))}\\
+\text{(H1)--(H5)} & \text{Steps C1--C5} & \text{hypotheses of \cite[Hypothesis~1]{AAJ27}; not proved}\\
+\text{(H6) } \kappa<\frac18 & \text{Steps C6, D} & \text{small data; not computable}\\
+\Theta_h\text{ neglected in }\eta & \text{\eqref{eq:etaK}} & \text{factor }\nu^2\text{; not computable}\\
+\eqref{eq:heur} & \text{full error} & \text{not proved (Section~\ref{sec:neglected})}
+\end{array}
+\]
 \end{remark}
 
 \subsection{\texorpdfstring{The neglected part $(\bd,\pi)$}{The neglected part (d, pi)}}\label{sec:neglected}
@@ -575,7 +706,7 @@ included in \eqref{eq:upper}. The averaged pair of \eqref{eq:stepsize} does not 
 \end{remark}
 
 \begin{todolist}[TODO (analysis)]
-\item Constants $C_1,C_2,C_3$ (Steps 1, 3, 5): write out the trace/interpolation/finite overlap argument with \eqref{eq:trace}.
+\item Constants $c_1,c_2,N$ in \eqref{eq:pf-interp}--\eqref{eq:pf-overlap}: state the trace and interpolation estimates with explicit dependence on $\vartheta$.
 \item Theorem~\ref{thm:AAJ}: a cellwise minimum after three global estimates needs the set splitting of Step~1, which doubles the
 two-option weights ($40\to80$). Decide whether to state this.
 \item $C_{\mathrm{inv}}$ vs.\ $C_{\mathrm{inv}}^2$ in the condition on $\delta_K$ (Lemma~\ref{lem:prelim} vs.\ Theorem~\ref{thm:AAJlem1}): align the normalization.
