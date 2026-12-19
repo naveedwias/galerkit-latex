@@ -29,5 +29,10 @@ index at t = 0.006 is 19.7-19.9 on all three meshes. With the trapezoidal start 
 L2 projection the pressure error stays of order one and the effectivity values (2.8-17) are
 not meaningful; this is why `uniform_short/` should not be used for effectivities.
 
+Figures and tables of the full study (after `collect_paper.sh smooth` in ParMooN, which calls it):
+`navier_stokes/adaptive_supg_nse/scripts/smooth_paper_figures.py` (convergence against DoFs for all
+pairs and viscosities, effectivity over time, parts of eta and of the error, LaTeX tables, first-step
+table). It also reads `first_step/` here: `--root` pointing to this folder gives the first-step table.
+
 Copied from the session export (`_export/export/scratch/{ex23_check, p_diag, p_diag2,
 jsonl_up/ex23_pressure}`), which is not in any repository.
