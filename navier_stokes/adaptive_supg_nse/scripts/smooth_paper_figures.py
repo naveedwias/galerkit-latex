@@ -27,6 +27,10 @@ Output in --out (PNG 200 dpi and PDF):
   smooth_effectivity_t    effectivity index over t on the finest available level, per nu, four pairs
   smooth_eta_parts        parts of eta_ti (res, div, F, delta, mu) against the DoFs, P2/P1, per nu
   smooth_error_parts      parts of error_ti (grad, div, supg) against the DoFs, P2/P1, per nu
+  smooth_spg_t<t>, smooth_eff_t<t>, smooth_eta_t<t>   at the fixed times --times (default 1 and 2;
+                          t = 1.5 is written 1p5): SPG error, effectivity index, eta against the
+                          DoFs, one panel per pair, one line per nu (as AAJ27, Figs. 1-4)
+  smooth_eta_parts_t<t>   contributions to eta at t against the DoFs, rows nu, columns pairs
   smooth_tables.tex       one LaTeX table per nu: h, DoFs, error_ti, eta_ti (with orders), eff_ti,
                           max_t L2(u), max_t L2(p) for every pair (booktabs)
   smooth_tables.txt       the same numbers as plain text
@@ -243,6 +247,101 @@ def fig_parts(res, out, parts, total, name, ylab, pair='P2P1'):
     save(fig, out, name)
 
 
+# ----------------------------------------------------------------------------- fixed time
+VCOL = ['#9cc2ef', '#2a78d6', '#123d6e']    # nu = 1e-2, 1e-3, 1e-4: one hue, light -> dark
+VMARK = ['o', 's', 'D']
+
+
+def at_time(tab, t):
+    """row of the table at the time closest to t (None if t is outside the run)"""
+    tt = tab['time']
+    if t < tt[0] - 1e-9 or t > tt[-1] + 1e-9:
+        return None
+    i = int(np.argmin(np.abs(tt - t)))
+    return {k: float(v[i]) for k, v in tab.items()}
+
+
+def series_at(res, nu, pair, t, q):
+    pts = []
+    for (n, p, L), (_, tab) in sorted(res.items()):
+        if n == nu and p == pair:
+            r = at_time(tab, t)
+            if r is not None and q(r) is not None:
+                pts.append((r['dofs'], q(r)))
+    return [np.array(v) for v in zip(*pts)] if pts else (None, None)
+
+
+def fig_fixed_time(res, out, t):
+    """AAJ27-style figures at the time t: SPG error, effectivity index, eta against the DoFs,
+    one panel per pair, one line per nu; parts of eta per pair and nu"""
+    tag = f'{t:g}'.replace('.', 'p')
+    quantities = [('spg', 'SPG error', lambda r: r['error'], True),
+                  ('eff', 'effectivity index', lambda r: r['eta'] / r['error'] if r['error'] > 0 else None, False),
+                  ('eta', r'$\eta$', lambda r: r['eta'], True)]
+    pairs = [(p, lab) for p, lab in PAIRS if any(k[1] == p for k in res)]
+    if not pairs:
+        print(f'fixed time {t:g}: no runs, skipped')
+        return
+    for name, ylab, q, logy in quantities:
+        fig, axs = plt.subplots(1, len(pairs), figsize=(2.3 * len(pairs) + 0.9, 2.8), sharey=True, squeeze=False)
+        drawn = False
+        for j, (pair, plab) in enumerate(pairs):
+            ax = axs[0, j]
+            for c, nu in enumerate(NUS):
+                x, y = series_at(res, nu, pair, t, q)
+                if x is None:
+                    continue
+                drawn = True
+                (ax.loglog if logy else ax.semilogx)(x, y, marker=VMARK[c], color=VCOL[c], label=nu_tex(nu),
+                                                     markeredgecolor=SURF, markeredgewidth=0.8)
+                if name == 'spg' and c == 0 and len(x) > 1:
+                    k = {'P1P1': 1, 'P2P1': 2, 'P2P2': 2, 'P3P2': 3}[pair]
+                    guide(ax, x, y[0] * 0.5, k, {1: '$h$', 2: '$h^2$', 3: '$h^3$'}[k])
+            ax.set_title(plab)
+            ax.set_xlabel('DoFs')
+            if not logy:
+                ax.set_ylim(0, ax.get_ylim()[1] * 1.15)
+        if not drawn:
+            plt.close(fig)
+            print(f'smooth_{name}_t{tag}: no run reaches t = {t:g}, skipped')
+            continue
+        axs[0, 0].set_ylabel(f'{ylab}, $t={t:g}$')
+        axs[0, -1].legend(loc='center left', bbox_to_anchor=(1.0, 0.5))
+        save(fig, out, f'smooth_{name}_t{tag}')
+    # contributions of the estimator: rows nu, columns pairs
+    nus = [nu for nu in NUS if any(k[0] == nu for k in res)]
+    fig, axs = plt.subplots(len(nus), len(pairs), figsize=(2.3 * len(pairs) + 1.2, 2.3 * len(nus) + 0.4),
+                            sharex=True, sharey=True, squeeze=False)
+    drawn = False
+    for i, nu in enumerate(nus):
+        for j, (pair, plab) in enumerate(pairs):
+            ax = axs[i, j]
+            x, y = series_at(res, nu, pair, t, lambda r: r['eta'])
+            if x is None:
+                ax.set_visible(False)
+                continue
+            drawn = True
+            ax.loglog(x, y, color=INK, lw=2, label=r'$\eta$')
+            for c, (k, lab) in enumerate(ETA_PARTS):
+                xk, yk = series_at(res, nu, pair, t, lambda r, k=k: r.get(k))
+                if xk is not None and np.all(yk > 0):
+                    ax.loglog(xk, yk, marker='osD^v'[c], color=SER[c], label=lab,
+                              markeredgecolor=SURF, markeredgewidth=0.8)
+            if i == 0:
+                ax.set_title(plab)
+            if j == 0:
+                ax.set_ylabel(nu_tex(nu))
+            if i == len(nus) - 1:
+                ax.set_xlabel('DoFs')
+    if drawn:
+        h, lab = next(a for a in axs.flat if a.get_visible()).get_legend_handles_labels()
+        fig.legend(h, lab, loc='center left', bbox_to_anchor=(1.0, 0.5))
+        fig.suptitle(rf'contributions to $\eta$ at $t={t:g}$', color=INK)
+        save(fig, out, f'smooth_eta_parts_t{tag}')
+    else:
+        plt.close(fig)
+
+
 # ----------------------------------------------------------------------------- tables
 def fmt(x, f='{:.2e}'):
     return '--' if x is None or not np.isfinite(x) else f.format(x)
@@ -337,6 +436,8 @@ def main():
     ap.add_argument('--out', default='smooth_figures')
     ap.add_argument('--window', nargs=2, type=float, metavar=('T0', 'T1'), default=None,
                     help='time interval of the time-integrated measures (default: all time steps)')
+    ap.add_argument('--times', nargs='+', type=float, default=[1.0, 2.0],
+                    help='fixed times of the AAJ27-style figures against the DoFs (default 1 2)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     wtext = '' if args.window is None else f' on $[{args.window[0]:g},{args.window[1]:g}]$'
@@ -345,6 +446,8 @@ def main():
     fig_effectivity_time(res, args.out)
     fig_parts(res, args.out, ETA_PARTS, 'eta', 'smooth_eta_parts', r'parts of $\eta$' + wtext)
     fig_parts(res, args.out, ERR_PARTS, 'error', 'smooth_error_parts', 'parts of the SPG error' + wtext)
+    for t in args.times:
+        fig_fixed_time(res, args.out, t)
     tables(res, args.out, wtext)
     first_step(args.root, args.out)
 
