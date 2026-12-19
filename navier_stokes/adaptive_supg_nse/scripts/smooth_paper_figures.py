@@ -12,7 +12,7 @@ Input (relative to --root; for every nu, pair and level the first place that exi
   smooth_nu<nu>/<pair>/tnse_aaj_smooth_runs.jsonl      (collect_paper.sh smooth), run smooth_refinement_n_initial_steps-<L>
   condor_runs/smooth/nu<nu>_<pair>_L<L>/tnse_aaj_smooth_runs.jsonl   (the job folders themselves)
   first_step/tnse_aaj_smooth_runs.jsonl, or condor_runs/checks/smooth_L<L>_<start>/ (first step)
-with nu in 1e-2, 1e-3, 1e-4, pair in P2P1, P3P2, P2P2, P1P1, L = 3..6 (h = 2^-L). Missing runs
+with nu in 1e-2, 1e-3, 1e-4, pair in P2P1, P3P2, P2P2, P1P1, P3P3, L = 3..6 (h = 2^-L). Missing runs
 are left out (a message says which); a figure without any data is skipped.
 
 Measures (per run, from the table of every time step; error = SPG-norm error of the manuscript):
@@ -60,8 +60,9 @@ plt.rcParams.update({'font.size': 9, 'axes.edgecolor': MUTED, 'axes.labelcolor':
                      'lines.markersize': 5})
 PREFIX = 'tnse_aaj_smooth'
 NUS = ['1e-2', '1e-3', '1e-4']
-PAIRS = [('P2P1', r'$P_2/P_1$'), ('P3P2', r'$P_3/P_2$'), ('P2P2', r'$P_2/P_2$'), ('P1P1', r'$P_1/P_1$')]
-MARK = ['o', 's', '^', 'D']
+PAIRS = [('P2P1', r'$P_2/P_1$'), ('P3P2', r'$P_3/P_2$'), ('P2P2', r'$P_2/P_2$'), ('P1P1', r'$P_1/P_1$'),
+         ('P3P3', r'$P_3/P_3$')]
+MARK = ['o', 's', '^', 'D', 'v']
 LEVELS = [3, 4, 5, 6]
 ETA_PARTS = [('eta_res', r'$\eta_{\mathrm{res}}$'), ('eta_div', r'$\eta_{\mathrm{div}}$'), ('eta_F', r'$\eta_F$'),
              ('eta_delta', r'$\eta_\delta$'), ('eta_mu', r'$\eta_\mu$')]
@@ -295,7 +296,7 @@ def fig_fixed_time(res, out, t):
                 (ax.loglog if logy else ax.semilogx)(x, y, marker=VMARK[c], color=VCOL[c], label=nu_tex(nu),
                                                      markeredgecolor=SURF, markeredgewidth=0.8)
                 if name == 'spg' and c == 0 and len(x) > 1:
-                    k = {'P1P1': 1, 'P2P1': 2, 'P2P2': 2, 'P3P2': 3}[pair]
+                    k = {'P1P1': 1, 'P2P1': 2, 'P2P2': 2, 'P3P2': 3, 'P3P3': 3}[pair]
                     guide(ax, x, y[0] * 0.5, k, {1: '$h$', 2: '$h^2$', 3: '$h^3$'}[k])
             ax.set_title(plab)
             ax.set_xlabel('DoFs')
